@@ -25,7 +25,8 @@ const billing: typeof en = {
     },
     "pro": {
       "cta": "Pro'ya geç",
-      "tagline": "Düzenli büyümek isteyen siteler için"
+      "tagline": "Sitende her gün yayınlanan kaliteli bir SEO makalesi",
+      "badge": "Her gün 1 makale"
     },
     "proPlus": {
       "cta": "Pro+'ya geç",
@@ -75,7 +76,9 @@ const billing: typeof en = {
     "withProModel": "yüksek kaliteli {model} modeliyle",
     "onceToTry": "Bir kez, denemek için",
     "overMonths": "{months} ay boyunca · ayda {count} makale",
-    "everyMonth": "Her ay"
+    "everyMonth": "Her ay",
+    "creditsIncluded": "{credits} kredi dahil",
+    "dailyPill": "Her ay, her gün bir makale"
   },
   "cta": {
     "activating": "Etkinleştiriliyor…",
@@ -213,7 +216,8 @@ const billing: typeof en = {
     "noCommitment": "Taahhüt yok",
     "popular": "En popüler",
     "payOnce": "{months} ay için tek seferde {amount} ödeyin",
-    "saving": "{amount} tasarruf edersiniz"
+    "saving": "{amount} tasarruf edersiniz",
+    "yearly": "Yıllık"
   },
   "productSeo": {
     "title": "Ürün sayfalarınızdaki sorunları bulup düzeltiyoruz",

@@ -25,7 +25,8 @@ const billing: typeof en = {
     },
     "pro": {
       "cta": "Passa a Pro",
-      "tagline": "Per i siti che vogliono crescere con costanza"
+      "tagline": "Un articolo SEO di qualità pubblicato sul tuo sito ogni giorno",
+      "badge": "1 articolo al giorno"
     },
     "proPlus": {
       "cta": "Passa a Pro+",
@@ -75,7 +76,9 @@ const billing: typeof en = {
     "withProModel": "con il modello di alta qualità {model}",
     "onceToTry": "Una volta, per provare",
     "overMonths": "In {months} mesi · {count} articoli al mese",
-    "everyMonth": "Ogni mese"
+    "everyMonth": "Ogni mese",
+    "creditsIncluded": "{credits} crediti inclusi",
+    "dailyPill": "Un articolo al giorno, ogni mese"
   },
   "cta": {
     "activating": "Attivazione…",
@@ -213,7 +216,8 @@ const billing: typeof en = {
     "noCommitment": "Senza vincoli",
     "popular": "Il più scelto",
     "payOnce": "Paga {amount} in un'unica soluzione per {months} mesi",
-    "saving": "Risparmi {amount}"
+    "saving": "Risparmi {amount}",
+    "yearly": "Annuale"
   },
   "productSeo": {
     "title": "Troviamo e correggiamo i problemi delle tue pagine prodotto",

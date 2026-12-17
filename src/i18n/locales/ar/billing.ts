@@ -25,7 +25,8 @@ const billing: typeof en = {
     },
     "pro": {
       "cta": "اشترك في Pro",
-      "tagline": "للمواقع التي تريد نموًا منتظمًا"
+      "tagline": "مقال SEO عالي الجودة يُنشر على موقعك كل يوم",
+      "badge": "مقال واحد كل يوم"
     },
     "proPlus": {
       "cta": "اشترك في Pro+",
@@ -75,7 +76,9 @@ const billing: typeof en = {
     "withProModel": "باستخدام النموذج عالي الجودة {model}",
     "onceToTry": "مرة واحدة للتجربة",
     "overMonths": "على مدى {months} أشهر · {count} مقالات شهريًا",
-    "everyMonth": "كل شهر"
+    "everyMonth": "كل شهر",
+    "creditsIncluded": "الرصيد المشمول: {credits}",
+    "dailyPill": "مقال واحد يوميًا، كل شهر"
   },
   "cta": {
     "activating": "جارٍ التفعيل…",
@@ -213,7 +216,8 @@ const billing: typeof en = {
     "noCommitment": "بلا التزام",
     "popular": "الأكثر شيوعًا",
     "payOnce": "ادفع {amount} مرة واحدة مقابل {months} أشهر",
-    "saving": "توفّر {amount}"
+    "saving": "توفّر {amount}",
+    "yearly": "سنوي"
   },
   "productSeo": {
     "title": "نكتشف مشكلات صفحات منتجاتك ونصلحها",

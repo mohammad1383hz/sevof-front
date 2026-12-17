@@ -25,7 +25,8 @@ const billing = {
     },
     "pro": {
       "cta": "Get Pro",
-      "tagline": "For sites that want to grow steadily"
+      "tagline": "A quality SEO article published on your site every day",
+      "badge": "1 article every day"
     },
     "proPlus": {
       "cta": "Get Pro+",
@@ -72,7 +73,9 @@ const billing = {
     "withProModel": "with the high-quality {model} model",
     "onceToTry": "Once, to try it out",
     "overMonths": "Over {months} months · {count} articles a month",
-    "everyMonth": "Every month"
+    "everyMonth": "Every month",
+    "creditsIncluded": "{credits} credits included",
+    "dailyPill": "One article a day, every month"
   },
   "cta": {
     "activating": "Activating…",
@@ -210,7 +213,8 @@ const billing = {
     "noCommitment": "No commitment",
     "popular": "Most popular",
     "payOnce": "Pay {amount} once for {months} months",
-    "saving": "You save {amount}"
+    "saving": "You save {amount}",
+    "yearly": "Yearly"
   },
   "productSeo": {
     "title": "We find and fix the issues on your product pages",

@@ -2193,7 +2193,7 @@ export interface PlanCampaign {
   code?: { code: string; percent: number; months: BillingPeriodMonths[] } | null;
 }
 
-export type BillingPeriodMonths = 1 | 3 | 6;
+export type BillingPeriodMonths = 1 | 6 | 12;
 
 export interface PlanPeriod {
   months: BillingPeriodMonths;

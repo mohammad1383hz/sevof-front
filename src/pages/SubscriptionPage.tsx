@@ -210,13 +210,18 @@ const QueuedPlanBanner: React.FC<{ planName: string; planCredit: number | null }
 );
 
 /* ------------------------------------------------------------------ */
-/* مدت اشتراک: ماهانه / ۳ ماهه / ۶ ماهه                                */
+/* Billing period: monthly / 6 months / yearly                        */
 /* ------------------------------------------------------------------ */
 
-const BILLING_PERIODS: BillingPeriodMonths[] = [1, 3, 6];
-const DEFAULT_BILLING_PERIOD: BillingPeriodMonths = 6; // our suggestion; the page opens on 6 months
+const BILLING_PERIODS: BillingPeriodMonths[] = [1, 6, 12];
+const DEFAULT_BILLING_PERIOD: BillingPeriodMonths = 12; // our suggestion; the page opens on the yearly plan
 
-const periodLabel = (months: number) => (months === 1 ? t("billing.period.monthly") : t("billing.period.months", { months }));
+const periodLabel = (months: number) =>
+  months === 1
+    ? t("billing.period.monthly")
+    : months === 12
+    ? t("billing.period.yearly")
+    : t("billing.period.months", { months: formatNumber(months) });
 
 /** قیمت پلن برای مدت انتخابی؛ اگر پلن آن مدت را ندارد (مثلاً رایگان) همان ماهانه */
 const planPeriodFor = (plan: Plan, months: BillingPeriodMonths): PlanPeriod =>
@@ -288,8 +293,8 @@ const PeriodSwitcher: React.FC<{
 );
 
 /* ------------------------------------------------------------------ */
-/* پیکربندی ثابت هر پلن — دقیقاً مطابق نسخه‌ی PHP / وردپرسی            */
-/* ترتیب: [رایگان, Pro, Pro Plus] — بر اساس ترتیب صعودی قیمت           */
+/* Static copy per plan: the free trial and the single paid plan       */
+/* (Sevof Pro: one article a day). Picked by plan.is_free, not order.  */
 /* ------------------------------------------------------------------ */
 
 /** included=false یعنی این قابلیت در این پلن نیست؛ کم‌رنگ نشان داده می‌شود تا مقایسه‌ی پلن‌ها راحت باشد */
@@ -320,7 +325,7 @@ interface StaticPlanConfig {
 }
 
 // Built at render time so the copy follows the user's chosen language.
-/** Paid-plan features — Pro and Pro Plus have the same features and differ only in article volume. */
+/** Features of the paid plan (Sevof Pro). */
 const paidSeoGroup = (): PlanFeatureGroup => ({
   kind: "seo",
   title: t("billing.groups.seo"),
@@ -351,89 +356,66 @@ const paidContentItems = (): PlanFeature[] => [
   { text: t("billing.plans.features.api") },
 ];
 
-const buildStaticPlanConfig = (): StaticPlanConfig[] => [
-  {
-    badge: null,
-    highlight: false,
-    period: t("billing.plans.alwaysFree"),
-    tagline: t("billing.plans.free.tagline"),
-    articles: { perMonth: 1, model: "Sevof Mini", once: true },
-    groups: [
-      {
-        kind: "seo",
-        title: t("billing.groups.seo"),
-        items: [
-          { text: t("billing.plans.features.seoDoctorFind"), note: t("billing.plans.notes.scan50") },
-          { text: t("billing.plans.features.pastArticles"), note: t("billing.plans.notes.manualFree") },
-          { text: t("billing.plans.features.autoRefresh"), included: false },
-        ],
-      },
-      {
-        kind: "content",
-        title: t("billing.groups.content"),
-        items: [
-          { text: t("billing.plans.features.oneArticle") },
-          { text: t("billing.plans.features.initialAnalysis") },
-          { text: t("billing.plans.features.editor") },
-          { text: t("billing.plans.features.wpPublish"), included: false },
-        ],
-      },
-      {
-        kind: "product",
-        title: t("billing.groups.product"),
-        items: [
-          { text: t("billing.plans.features.productFixes"), note: t("billing.plans.notes.tryFew") },
-          { text: t("billing.plans.features.productArticles"), included: false },
-        ],
-      },
-    ],
-    ctaText: t("billing.plans.free.cta"),
-  },
-  {
-    badge: null,
-    highlight: false,
-    allFeatures: true,
-    period: t("billing.plans.perMonth"),
-    tagline: t("billing.plans.pro.tagline"),
-    articles: { perMonth: 7, model: "Sevof 2 Pro" },
-    groups: [
-      paidSeoGroup(),
-      paidProductGroup(),
-      { kind: "content", title: t("billing.groups.content"), items: paidContentItems() },
-    ],
-    ctaText: t("billing.plans.pro.cta"),
-  },
-  {
-    badge: t("billing.plans.popular"),
-    highlight: true,
-    allFeatures: true,
-    period: t("billing.plans.perMonth"),
-    tagline: t("billing.plans.proPlus.tagline"),
-    articles: { perMonth: 20, model: "Sevof 2 Pro" },
-    groups: [
-      paidSeoGroup(),
-      paidProductGroup(),
-      {
-        kind: "content",
-        title: t("billing.groups.content"),
-        items: [...paidContentItems(), { text: t("billing.plans.features.priority") }],
-      },
-    ],
-    ctaText: t("billing.plans.proPlus.cta"),
-  },
-];
-const buildFallbackConfig = (): StaticPlanConfig => ({
+const buildFreePlanConfig = (): StaticPlanConfig => ({
   badge: null,
   highlight: false,
-  period: t("billing.plans.perMonth"),
-  tagline: "",
-  articles: null,
-  groups: [],
-  ctaText: t("billing.plans.choose"),
+  period: t("billing.plans.alwaysFree"),
+  tagline: t("billing.plans.free.tagline"),
+  articles: { perMonth: 1, model: "Sevof Mini", once: true },
+  groups: [
+    {
+      kind: "seo",
+      title: t("billing.groups.seo"),
+      items: [
+        { text: t("billing.plans.features.seoDoctorFind"), note: t("billing.plans.notes.scan50") },
+        { text: t("billing.plans.features.pastArticles"), note: t("billing.plans.notes.manualFree") },
+        { text: t("billing.plans.features.autoRefresh"), included: false },
+      ],
+    },
+    {
+      kind: "content",
+      title: t("billing.groups.content"),
+      items: [
+        { text: t("billing.plans.features.oneArticle") },
+        { text: t("billing.plans.features.initialAnalysis") },
+        { text: t("billing.plans.features.editor") },
+        { text: t("billing.plans.features.wpPublish"), included: false },
+      ],
+    },
+    {
+      kind: "product",
+      title: t("billing.groups.product"),
+      items: [
+        { text: t("billing.plans.features.productFixes"), note: t("billing.plans.notes.tryFew") },
+        { text: t("billing.plans.features.productArticles"), included: false },
+      ],
+    },
+  ],
+  ctaText: t("billing.plans.free.cta"),
 });
 
-const getStaticConfig = (index: number): StaticPlanConfig =>
-  buildStaticPlanConfig()[index] ?? buildFallbackConfig();
+/** Sevof Pro: 30 articles a month (one a day); the real count comes from plan.article_limit. */
+const buildPaidPlanConfig = (): StaticPlanConfig => ({
+  badge: t("billing.plans.pro.badge"),
+  highlight: true,
+  allFeatures: true,
+  period: t("billing.plans.perMonth"),
+  tagline: t("billing.plans.pro.tagline"),
+  articles: { perMonth: 30, model: "Sevof 2 Pro" },
+  groups: [
+    paidSeoGroup(),
+    paidProductGroup(),
+    {
+      kind: "content",
+      title: t("billing.groups.content"),
+      items: [...paidContentItems(), { text: t("billing.plans.features.priority") }],
+    },
+  ],
+  ctaText: t("billing.plans.pro.cta"),
+});
+
+const getStaticConfig = (plan: Plan): StaticPlanConfig =>
+  plan.is_free ? buildFreePlanConfig() : buildPaidPlanConfig();
 
 /* ------------------------------------------------------------------ */
 /* آیکون‌های گروه‌بندی و اعتماد                                        */
@@ -1278,7 +1260,7 @@ const SubscriptionPage: React.FC = () => {
   // Highlighted plan only: monthly equivalent over the offered period vs. paying monthly
   const offerPrices = campaignMonths
     ? sortedPlans
-        .filter((p, index) => !p.is_free && getStaticConfig(index).highlight)
+        .filter((p) => !p.is_free)
         .map((p) => ({
           id: p.id,
           name: p.name,
@@ -1389,18 +1371,20 @@ const SubscriptionPage: React.FC = () => {
         )}
 
         {loading ? (
-          <div className="flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-5">
-            {[0, 1, 2].map((i) => (
+          <div className="mx-auto flex max-w-4xl flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-5">
+            {[0, 1].map((i) => (
               <div key={i} className="h-64 animate-pulse rounded-3xl bg-white/70 sm:h-[420px]" />
             ))}
           </div>
         ) : (
           <div
             ref={plansGridRef}
-            className="flex scroll-mt-20 flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-5"
+            className={`flex scroll-mt-20 flex-col gap-4 sm:grid sm:gap-5 ${
+              sortedPlans.length > 2 ? "sm:grid-cols-3" : "mx-auto max-w-4xl sm:grid-cols-2"
+            }`}
           >
-            {sortedPlans.map((plan, index) => {
-              const base = getStaticConfig(index);
+            {sortedPlans.map((plan) => {
+              const base = getStaticConfig(plan);
               // تعداد مقاله‌ی ماهانه از خود پلن (article_limit) تا با تغییر سقف در بک‌اند، صفحه هم درست بماند
               const cfg =
                 base.articles && !base.articles.once && plan.article_limit > 0
@@ -1591,8 +1575,15 @@ const SubscriptionPage: React.FC = () => {
                             ? t("billing.plans.onceToTry")
                             : isMultiMonth
                             ? t("billing.plans.overMonths", { months: formatNumber(period.months), count: formatNumber(cfg.articles.perMonth) })
+                            : cfg.articles.perMonth >= 28
+                            ? t("billing.plans.dailyPill")
                             : t("billing.plans.everyMonth")}
                         </span>
+                        {!plan.is_free && period.credit > 0 && (
+                          <span className={`mt-2 text-[11px] font-medium ${cfg.highlight ? "text-[#9A9DB8]" : "text-[#6C7193]"}`}>
+                            {t("billing.plans.creditsIncluded", { credits: formatNumber(period.credit) })}
+                          </span>
+                        )}
                       </div>
                     )}
 

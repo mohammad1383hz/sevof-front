@@ -80,7 +80,7 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
             {active && (
               <p className="text-[11px] font-medium text-[#5A5F80]">
                 {active.plan_name}
-                {!active.is_free && <> · {months === 1 ? t("billing.period.monthly") : t("billing.period.months", { months: fa(months) })}</>}
+                {!active.is_free && <> · {months === 1 ? t("billing.period.monthly") : months === 12 ? t("billing.period.yearly") : t("billing.period.months", { months: fa(months) })}</>}
                 {active.ends_at && <> · {t("billing.meter.validUntil", { date: formatDate(active.ends_at) })}</>}
               </p>
             )}
