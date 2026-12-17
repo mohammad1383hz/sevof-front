@@ -137,6 +137,19 @@ const category: typeof en = {
     "approve": "Onayla ve yayınla",
     "removeQuestion": "Bu soruyu kaldır",
     "addQuestion": "Soru ekle"
+  },
+  "taxonomy": {
+    "collections": "Koleksiyonlar",
+    "productCategories": "Ürün kategorileri",
+    "brand": "Markalar",
+    "productTag": "Ürün etiketleri",
+    "postCategories": "Yazı kategorileri",
+    "postTag": "Yazı etiketleri"
+  },
+  "hintShopify": {
+    "intro": "Koleksiyon açıklamasının başında gösterilir.",
+    "description": "Koleksiyon açıklamasına yerleştirilen ana SEO metni; sayfada nerede görüneceği Shopify temanıza bağlıdır.",
+    "faq": "Koleksiyon açıklamasının sonuna soru-cevap olarak eklenir."
   }
 };
 

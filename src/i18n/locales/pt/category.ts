@@ -137,6 +137,19 @@ const category: typeof en = {
     "approve": "Aprovar e publicar",
     "removeQuestion": "Remover esta pergunta",
     "addQuestion": "Adicionar pergunta"
+  },
+  "taxonomy": {
+    "collections": "Coleções",
+    "productCategories": "Categorias de produtos",
+    "brand": "Marcas",
+    "productTag": "Tags de produtos",
+    "postCategories": "Categorias de posts",
+    "postTag": "Tags de posts"
+  },
+  "hintShopify": {
+    "intro": "Aparece no início da descrição da coleção.",
+    "description": "O texto SEO principal, dentro da descrição da coleção; onde aparece na página depende do seu tema Shopify.",
+    "faq": "Adicionadas no final da descrição da coleção como perguntas e respostas."
   }
 };
 

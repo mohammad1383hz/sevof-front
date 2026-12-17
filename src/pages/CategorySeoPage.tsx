@@ -45,10 +45,32 @@ const FIELD_ORDER: CategorySeoField[] = [
   "focus_keyword",
 ];
 
+/** Shopify collections have no focus keyword field, so it is never offered for approval there. */
+const fieldsFor = (taxonomy?: string | null): CategorySeoField[] =>
+  FIELD_ORDER.filter((f) => !(taxonomy === "shopify_collection" && f === "focus_keyword"));
+
+const TAXONOMY_KEYS: Record<string, string> = {
+  shopify_collection: "collections",
+  product_cat: "productCategories",
+  product_brand: "brand",
+  "pwb-brand": "brand",
+  yith_product_brand: "brand",
+  product_tag: "productTag",
+  category: "postCategories",
+  post_tag: "postTag",
+};
+
+/** The API sends English labels; show them in the UI language. */
+const taxonomyLabel = (taxonomy: string | null | undefined, fallback: string | null | undefined): string =>
+  taxonomy && TAXONOMY_KEYS[taxonomy] ? t(`category.taxonomy.${TAXONOMY_KEYS[taxonomy]}`) : fallback || taxonomy || "";
+
 const fieldLabel = (field: CategorySeoField): string => tMaybe(`category.field.${field}`, field);
 
-const fieldHint = (field: CategorySeoField): string | null =>
-  field === "intro" || field === "description" || field === "faq" ? t(`category.hint.${field}`) : null;
+/** Shopify keeps intro, text and FAQ together in the collection description, so its hints differ. */
+const fieldHint = (field: CategorySeoField, taxonomy?: string | null): string | null =>
+  field === "intro" || field === "description" || field === "faq"
+    ? t(taxonomy === "shopify_collection" ? `category.hintShopify.${field}` : `category.hint.${field}`)
+    : null;
 
 const STATUS_LABEL = (status: CategorySeoStatus): string => tMaybe(`category.status.${status}`, status);
 
@@ -372,7 +394,7 @@ const CategorySeoPage: React.FC = () => {
                   }`}
                 >
                   <Tag className="w-3 h-3" />
-                  {tx.label}
+                  {taxonomyLabel(tx.taxonomy, tx.label)}
                   <span className="opacity-70">{fa(tx.count)}</span>
                 </button>
               ))}
@@ -609,7 +631,7 @@ const CategorySeoPage: React.FC = () => {
                       >
                         {STATUS_LABEL(item.status)}
                       </span>
-                      {item.term.label && <span className="text-[10px] text-gray-400">{item.term.label}</span>}
+                      {item.term.label && <span className="text-[10px] text-gray-400">{taxonomyLabel(item.term.taxonomy, item.term.label)}</span>}
                     </div>
 
                     {item.error && <p className="mt-1 text-[11px] leading-5 text-rose-600">{item.error}</p>}
@@ -807,7 +829,7 @@ const DetailModal: React.FC<{
 
       setDetail(data);
       // Default: every produced field is ticked
-      setApproved(FIELD_ORDER.filter((f) => hasValue(data.proposed, f)));
+      setApproved(fieldsFor(data.term.taxonomy).filter((f) => hasValue(data.proposed, f)));
     })();
 
     return () => {
@@ -894,7 +916,7 @@ const DetailModal: React.FC<{
           <h3 className="truncate text-sm font-black text-gray-900">
             {detail?.term.name ?? "…"}
             {detail?.term.label && (
-              <span className="ms-2 text-[11px] font-normal text-gray-400">{detail.term.label}</span>
+              <span className="ms-2 text-[11px] font-normal text-gray-400">{taxonomyLabel(detail.term.taxonomy, detail.term.label)}</span>
             )}
           </h3>
           <button type="button" onClick={onClose} className="ms-auto rounded-lg p-1 text-gray-400 hover:bg-[#F3F2FB]">
@@ -942,7 +964,7 @@ const DetailModal: React.FC<{
               </details>
             )}
 
-            {FIELD_ORDER.filter((field) => hasValue(proposed, field)).map((field) => (
+            {fieldsFor(detail.term.taxonomy).filter((field) => hasValue(proposed, field)).map((field) => (
               <div key={field} className="rounded-xl border border-[#E4E5F0]">
                 <label className="flex items-start gap-2 border-b border-[#F3F2FB] px-3 py-2">
                   {!published && (
@@ -962,8 +984,8 @@ const DetailModal: React.FC<{
                         </span>
                       )}
                     </span>
-                    {fieldHint(field) && (
-                      <span className="mt-0.5 block text-[10px] leading-5 text-gray-400">{fieldHint(field)}</span>
+                    {fieldHint(field, detail.term.taxonomy) && (
+                      <span className="mt-0.5 block text-[10px] leading-5 text-gray-400">{fieldHint(field, detail.term.taxonomy)}</span>
                     )}
                   </span>
                 </label>

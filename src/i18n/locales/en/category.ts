@@ -110,6 +110,19 @@ const category = {
     "approve": "Approve and publish",
     "removeQuestion": "Remove this question",
     "addQuestion": "Add question"
+  },
+  "taxonomy": {
+    "collections": "Collections",
+    "productCategories": "Product categories",
+    "brand": "Brands",
+    "productTag": "Product tags",
+    "postCategories": "Post categories",
+    "postTag": "Post tags"
+  },
+  "hintShopify": {
+    "intro": "Shown at the start of the collection description.",
+    "description": "The main SEO text, placed in the collection description; where it appears on the page depends on your Shopify theme.",
+    "faq": "Added at the end of the collection description as questions and answers."
   }
 };
 

@@ -137,6 +137,19 @@ const category: typeof en = {
     "approve": "اعتماد ونشر",
     "removeQuestion": "حذف هذا السؤال",
     "addQuestion": "إضافة سؤال"
+  },
+  "taxonomy": {
+    "collections": "المجموعات",
+    "productCategories": "تصنيفات المنتجات",
+    "brand": "العلامات التجارية",
+    "productTag": "وسوم المنتجات",
+    "postCategories": "تصنيفات المقالات",
+    "postTag": "وسوم المقالات"
+  },
+  "hintShopify": {
+    "intro": "تظهر في بداية وصف المجموعة.",
+    "description": "نص SEO الرئيسي داخل وصف المجموعة؛ ويعتمد مكان ظهوره في الصفحة على قالب Shopify لديك.",
+    "faq": "تُضاف في نهاية وصف المجموعة كأسئلة وأجوبة."
   }
 };
 
