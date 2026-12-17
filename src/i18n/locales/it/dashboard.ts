@@ -114,7 +114,27 @@ const dashboard: typeof en = {
     "primary": "Principale",
     "difficulty": "Difficoltà",
     "analyzing": "Stiamo analizzando il tuo sito per trovare parole chiave. Potrebbe volerci un momento…",
-    "empty": "Ancora nessuna parola chiave trovata."
+    "empty": "Ancora nessuna parola chiave trovata.",
+    "saveFailed": "Impossibile salvare le parole chiave.",
+    "added": {
+      "one": "{count} parola chiave aggiunta.",
+      "other": "{count} parole chiave aggiunte."
+    },
+    "deleteFailed": "Impossibile eliminare.",
+    "manualTitle": "Parole chiave obiettivo del tuo sito",
+    "stats": "{count} di {max} · {pending} in attesa di scrittura",
+    "body": "Scrivi le frasi per cui vuoi che il tuo sito venga trovato su Google (una per riga). Auto Pilot scrive un articolo per ogni frase prima degli altri argomenti e lo collega alle pagine correlate del tuo sito.",
+    "placeholder": "Parola chiave 1\nParola chiave 2\nParola chiave 3",
+    "aria": "Parole chiave obiettivo, una frase per riga",
+    "saving": "Salvataggio…",
+    "addCount": {
+      "one": "Aggiungi {count} frase",
+      "other": "Aggiungi {count} frasi"
+    },
+    "add": "Aggiungi",
+    "written": "· scritta",
+    "queued": "· in coda",
+    "remove": "Rimuovi «{keyword}»"
   },
   "difficulty": {
     "Low": "Facile",
@@ -168,7 +188,10 @@ const dashboard: typeof en = {
     "enable": "Attiva",
     "enabling": "Attivazione…",
     "onTitle": "Il pilota automatico è attivo",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "discovering": "Ricerca in corso…",
+    "updatingKeywords": "Aggiornamento delle parole chiave",
+    "researchingKeywords": "Analisi del tuo sito e ricerca di parole chiave"
   },
   "settings": {
     "title": "Impostazioni del pilota automatico",
@@ -233,7 +256,14 @@ const dashboard: typeof en = {
     "imagePromptHint": "Lascia vuoto e il prompt verrà creato a partire dall'articolo.",
     "imagePromptPlaceholder": "es. Colori caldi, nessun testo nell'immagine",
     "summary": "In sintesi",
-    "save": "Salva impostazioni"
+    "save": "Salva impostazioni",
+    "approveTopicsAria": "Approva gli argomenti prima di scrivere gli articoli",
+    "approveTopics": "Voglio approvare gli argomenti prima che vengano scritti",
+    "approveTopicsOn": "I nuovi argomenti attendono la tua approvazione in «Opportunità di contenuto»; vengono scritti solo quelli che attivi.",
+    "approveTopicsOff": "Auto Pilot sceglie l'argomento migliore e lo scrive da solo.",
+    "productReference": "Usa la foto reale del prodotto",
+    "productReferenceHint": "Se l'articolo riguarda un prodotto del tuo negozio, la sua foto reale viene usata come riferimento per l'immagine, così forma, colore e confezione corrispondono all'originale (solo piani a pagamento).",
+    "noImagesHint": "Gli articoli vengono creati e pubblicati senza immagini; aggiungi tu le immagini sul tuo sito."
   },
   "wp": {
     "title": "Connessione a WordPress",

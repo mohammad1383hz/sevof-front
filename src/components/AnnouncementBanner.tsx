@@ -53,7 +53,12 @@ const readDismissed = (): string[] => {
 const navBtn =
   "flex h-7 w-7 items-center justify-center rounded-lg text-[#9A9DB8] transition-colors hover:bg-[#EFEDFF] hover:text-[#5B47FB]";
 
-const AnnouncementBanner: React.FC<{ desktopSidebarOpen: boolean; siteId?: number | string }> = ({ desktopSidebarOpen, siteId }) => {
+const AnnouncementBanner: React.FC<{
+  desktopSidebarOpen: boolean;
+  siteId?: number | string;
+  /** به Layout می‌گوید اطلاعیه‌ای روی صفحه هست (این کارت fixed است و روی محتوای بالای صفحه می‌افتد). */
+  onOpenChange?: (open: boolean) => void;
+}> = ({ desktopSidebarOpen, siteId, onOpenChange }) => {
   const [items, setItems] = useState<Announcement[]>(cache?.items ?? []);
   const site = siteId ? String(siteId) : null;
   // تا وضعیت واقعی نیامده چیزی نشان داده نمی‌شود
@@ -104,7 +109,11 @@ const AnnouncementBanner: React.FC<{ desktopSidebarOpen: boolean; siteId?: numbe
   }, []);
 
   const visible = [...(gsc ? [gsc] : []), ...(items as Item[])].filter((a) => !dismissed.includes(keyOf(a)));
-  if (visible.length === 0) return null;
+  const open = visible.length > 0;
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
+  if (!open) return null;
 
   const safeIndex = Math.min(index, visible.length - 1);
   const current = visible[safeIndex];

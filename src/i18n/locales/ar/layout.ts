@@ -56,7 +56,10 @@ const layout: typeof en = {
     "articles": "المقالات",
     "conversations": "المحادثات",
     "noConversations": "لا توجد محادثات بعد.",
-    "untitledConversation": "محادثة بلا عنوان"
+    "untitledConversation": "محادثة بلا عنوان",
+    "seoDoctor": "طبيب SEO",
+    "categorySeo": "SEO التصنيفات",
+    "account": "الحساب"
   },
   "articles": {
     "title": "المقالات",

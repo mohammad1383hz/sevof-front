@@ -241,7 +241,10 @@ const analyze: typeof en = {
     "fetchingGsc": "جارٍ جلب البيانات من Search Console…",
     "gscConnected": "Search Console متصل",
     "placeholder": "اطرح سؤالًا أو صِف ما تحتاجه…",
-    "send": "إرسال"
+    "send": "إرسال",
+    "chat": "دردشة",
+    "creditNeeded": "يلزم وجود خطة نشطة برصيد كافٍ لمواصلة الدردشة.",
+    "noReply": "لم يصل رد؛ حاول مرة أخرى."
   },
   "credits": {
     "banner": "نفد رصيدك المجاني للمحادثة مع مساعد المحتوى. {still} اختر باقة لمواصلة المحادثة.",

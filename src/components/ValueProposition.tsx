@@ -12,9 +12,8 @@ const prefersReducedMotion = () =>
 
 type MediaKey = "glass" | "pencil" | "google" | "chatgpt";
 
-type MediaItem =
-  | { type: "video"; src: string; className: string }
-  | { type: "image"; src: string; className: string };
+// still: static frame for users with reduced motion
+type MediaItem = { src: string; still?: string; className: string };
 
 // {glass} {pencil} {google} {chatgpt} are media tokens; each one stays a standalone word in every language
 const getValueLines = () => [
@@ -24,68 +23,32 @@ const getValueLines = () => [
 ];
 
 // Files live directly in public/
+// Animated WebP instead of webm video: iPhone Safari doesn't support webm transparency (renders a black background)
 const MEDIA: Record<MediaKey, MediaItem> = {
   glass: {
-    type: "video",
-    src: "/glass-final.webm",
+    src: "/glass-final.webp",
+    still: "/glass-still.webp",
     className: "inline-block w-14 h-14 md:w-20 md:h-20",
   },
   pencil: {
-    type: "video",
-    src: "/pencil-final.webm",
+    src: "/pencil-final.webp",
+    still: "/pencil-still.webp",
     className: "inline-block w-14 h-14 md:w-20 md:h-20 me-2",
   },
   google: {
-    type: "image",
     src: "/google-animated.svg",
     className: "inline-block w-12 h-12 md:w-16 md:h-16 p-2 mb-2",
   },
   chatgpt: {
-    type: "image",
     src: "/chatgpt-animated.svg",
     className: "inline-block w-12 h-12 md:w-16 md:h-16 p-2 mb-2",
   },
 };
 
-const InlineVideo: React.FC<{ src: string; className: string; reduced: boolean }> = ({
-  src,
-  className,
-  reduced,
-}) => {
-  const vref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const v = vref.current;
-    if (!v) return;
-    // React doesn't set the muted attribute reliably, which blocks autoplay
-    v.muted = true;
-    if (reduced) return;
-    v.play().catch(() => {});
-  }, [reduced, src]);
-
-  return (
-    <video
-      ref={vref}
-      className={className}
-      src={src}
-      loop
-      muted
-      playsInline
-      autoPlay={!reduced}
-      preload="auto"
-      aria-hidden="true"
-    />
-  );
-};
-
 const InlineMedia: React.FC<{ name: MediaKey; reduced: boolean }> = ({ name, reduced }) => {
   const m = MEDIA[name];
   if (!m) return null;
-
-  if (m.type === "video") {
-    return <InlineVideo src={m.src} className={m.className} reduced={reduced} />;
-  }
-  return <img src={m.src} alt="" className={m.className} />;
+  return <img src={reduced && m.still ? m.still : m.src} alt="" className={m.className} />;
 };
 
 const useScrollProgress = (ref: React.RefObject<HTMLElement | null>) => {

@@ -123,6 +123,87 @@ const pps: typeof en = {
     "restore": "Geri yüklenemedi.",
     "noneSelected": "Seçili alan yok.",
     "submit": "Değişiklikler gönderilemedi."
+  },
+  "sendFailed": "Gönderim başarısız",
+  "retry": "Tekrar dene",
+  "chooseProducts": "Ürünleri seç",
+  "productCount": {
+    "one": "{count} ürün",
+    "other": "{count} ürün"
+  },
+  "maxPerRun": "Her çalıştırmada en fazla {count} ürün",
+  "sortLabel": "Sırala",
+  "filterAria": "Optimizasyon durumu filtresi",
+  "inReview": "İnceleniyor; henüz yayınlanmadı",
+  "optimized": "Optimize edildi",
+  "noMatches": "Bu aramayla eşleşen bir şey yok.",
+  "allOptimized": "Tüm ürünler optimize edildi veya inceleniyor.",
+  "noneWithStatus": "Bu durumda ürün yok.",
+  "showAll": "Tüm ürünleri göster",
+  "selectedCount": {
+    "one": "{count} ürün seçildi",
+    "other": "{count} ürün seçildi"
+  },
+  "selectHint": "Listeden ürün seçin",
+  "startCount": {
+    "one": "{count} ürünü optimize et",
+    "other": "{count} ürünü optimize et"
+  },
+  "filter": {
+    "not_optimized": "Optimize edilmedi",
+    "optimized": "Optimize edildi",
+    "in_progress": "İncelemede",
+    "all": "Tümü"
+  },
+  "sort": {
+    "newest": "En yeni",
+    "oldest": "En eski",
+    "name": "Ad (A–Z)",
+    "price_desc": "Fiyat: yüksekten düşüğe",
+    "price_asc": "Fiyat: düşükten yükseğe"
+  },
+  "sync": {
+    "countRange": "{min} ile {max} arasında bir sayı girin.",
+    "startFailed": "Ürün ekleme başlatılamadı.",
+    "refreshFailed": "Ürün güncelleme başlatılamadı.",
+    "refreshStarted": "Ürün verilerinin güncellenmesi başladı.",
+    "categoryFailed": "Kategorinin ürünleri eklenemedi.",
+    "categoryAdded": "“{category}” kategorisinden {count} ürün eklendi.",
+    "refreshDone": "Ürün verileri sitenizden güncellendi.",
+    "syncDone": "Ürün ekleme tamamlandı; listede {count} ürün var.",
+    "refreshing": "Ürün verileri sitenizden güncelleniyor…",
+    "adding": "Sitenizin en yeni ürünleri ekleniyor…",
+    "refreshingBody": "Ürün adları, fiyatları ve stokları sitenizden yeniden okunuyor. Bu sayfayı kapatabilirsiniz; işlem arka planda sürer.",
+    "progress": "{total} üründen {count} tanesi eklendi · yaklaşık {minutes} dk kaldı. Bu sayfayı kapatabilirsiniz; işlem arka planda sürer.",
+    "missingTitle": "Listede bir ürünü bulamıyor musunuz?",
+    "missingBody": "Varsayılan olarak sitenizin en yeni {min} ürünü eklenir. Daha fazlasını mı istiyorsunuz? ({min} ile {max} arası en yeni ürün)",
+    "proOnly": " (Pro paket)",
+    "upgrade": "Pro'ya geç",
+    "addLatest": "En yeni ürünleri ekle",
+    "changedTitle": "Sitenizde bir ürünün adını veya fiyatını mı değiştirdiniz?",
+    "changedBody": "Bu düğme listedeki ürünlerin adını, fiyatını ve stokunu sitenizden yeniden okur. (Bu işlem her gece otomatik olarak da yapılır.)",
+    "refreshButton": "Ürün verilerini güncelle",
+    "categoryTitle": "Bir kategorinin ürünlerini mi istiyorsunuz?",
+    "categoryBody": "Tüm ürünlerini eklemek için kategori (koleksiyon) sayfasının bağlantısını yapıştırın (en fazla {max}).",
+    "addCategory": "Kategori ekle",
+    "retryFailed": "Yeniden deneme başarısız oldu."
+  },
+  "plugin": {
+    "title": "Daha doğru sonuçlar için Sevof WordPress eklentisini kurun",
+    "body": "Eklenti olmadan da sorunlar ürünün herkese açık sayfasından kontrol edilir. Eklentiyle:",
+    "point1": "SEO başlığı, meta açıklama ve odak anahtar kelime doğrudan Rank Math veya Yoast'tan okunur; böylece yanlış sorun çıkmaz.",
+    "point2": "Değişiklikler tek tıkla sitenize kaydedilir.",
+    "point3": "Açıklamalar, özellikler ve SSS, mevcut ürün sayfanızla tamamen aynı stil ve şablonda yerleştirilir.",
+    "connect": "Eklentiyi kur ve bağla",
+    "download": "Eklentiyi indir"
+  },
+  "instructions": {
+    "title": "Açıklamayı şöyle yaz (isteğe bağlı)",
+    "cancel": "Vazgeç",
+    "aria": "Ürün açıklaması için özel talimatlar",
+    "placeholder": "ör. samimi bir ton, yaklaşık 300 kelime, su geçirmez olduğunu ve 18 ay garantisi bulunduğunu vurgula.",
+    "hint": "Her zamanki gibi otomatik yazmak için boş bırakın. Talimat verirseniz açıklama zaten tam olsa bile yeniden yazılır.",
+    "open": "Açıklamayı kendi talimatlarımla yazmak istiyorum (isteğe bağlı)"
   }
 };
 

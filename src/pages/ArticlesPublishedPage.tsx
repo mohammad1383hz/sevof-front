@@ -27,7 +27,7 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
 const toPublishedRow = (article: ArticleListItem): PublishedArticleRow => ({
   id: article.id,
   title: article.title,
-  url: article.wp_permalink || null,
+  url: article.view_url || article.wp_permalink || null,
   target_keyword: article.idea?.entity_name || "—",
   published_at:
     article.published_at || article.completed_at || article.created_at,

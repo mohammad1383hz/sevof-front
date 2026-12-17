@@ -56,7 +56,10 @@ const layout: typeof en = {
     "articles": "Artículos",
     "conversations": "Chats",
     "noConversations": "Aún no tienes chats.",
-    "untitledConversation": "Chat sin título"
+    "untitledConversation": "Chat sin título",
+    "seoDoctor": "SEO Doctor",
+    "categorySeo": "SEO de categorías",
+    "account": "Cuenta"
   },
   "articles": {
     "title": "Artículos",

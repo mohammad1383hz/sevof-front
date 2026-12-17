@@ -118,7 +118,11 @@ const article = {
     "introExisting": "Here's the prompt we used for this image. Change it however you like:",
     "introNew": "There's no prompt yet. Write one to generate the image:",
     "submit": "Regenerate",
-    "proOnlyShort": "Pro only"
+    "proOnlyShort": "Pro only",
+    "createWithPrompt": "Create a featured image from a prompt",
+    "noImageIntro": "This article was created without an image. If you like, create a featured image from your own prompt.",
+    "noneOption": "No image (I'll create the featured image later with a prompt)",
+    "noneOptionHint": "The article is created without any image. Afterwards you can generate one with your own prompt in the “Featured image” card."
   },
   "meta": {
     "title": "SEO settings",
@@ -267,6 +271,59 @@ const article = {
     "checkingPlan": "Checking your plan…",
     "preparing": "Getting your article ready…",
     "autoRefresh": "This page updates on its own — no need to refresh."
+  },
+  "research": {
+    "type": {
+      "article": "Article",
+      "other": "Content page",
+      "shop": "Store",
+      "marketplace": "Marketplace",
+      "homepage": "Homepage",
+      "video": "Video",
+      "forum": "Forum",
+      "reference": "Reference"
+    },
+    "serp": {
+      "commercial": "Mostly stores",
+      "commercialInsight": "Google mostly shows sales pages for this search; your article is written as a compact buying guide that leads readers to your own products.",
+      "informational": "Mostly articles",
+      "informationalInsight": "Google shows how-to articles for this search; every topic the page-one competitors cover is in your article, plus what they're missing.",
+      "mixed": "Mixed",
+      "mixedInsight": "Page one mixes stores and articles; the article answers the searcher's question and also prepares them to buy."
+    },
+    "title": "Google page-one analysis",
+    "checked": "Before writing, Google's top {count} results for {q} were checked",
+    "readPages": plural({"one":" and {count} competitor's text was read","other":" and {count} competitors' texts were read"}),
+    "reading": "Reading real Google results for “{title}”…",
+    "realData": "Real Google data",
+    "competitors": "Competitors checked",
+    "sites": plural({"one":"{count} site","other":"{count} sites"}),
+    "pageOne": "Google page one",
+    "length": "Article length",
+    "words": plural({"one":"{count} word","other":"{count} words"}),
+    "competitorWords": "Competitors ≈ {count} words",
+    "matched": "Matched to competitors",
+    "position": "Your site's current position",
+    "rank": "Rank {count}",
+    "notOnPageOne": "Not on page one yet",
+    "result": "What this means for your article: ",
+    "references": "📚 Trusted sources to cite in the article",
+    "headings": plural({"one":" · {count} heading","other":" · {count} headings"}),
+    "yourSite": "Your site",
+    "showLess": "Show less",
+    "showAll": "Show all {count} results"
+  },
+  "inbound": {
+    "pendingTitle": "Adding links from your site's older articles",
+    "doneTitle": plural({"one":"{count} older article on your site now links here","other":"{count} older articles on your site now link here"}),
+    "pendingBody": "A few minutes after publishing, Sevof links to this article from the most relevant older posts on your site.",
+    "doneBody": "Google finds new articles through links on pages it already knows; these links speed up indexing.",
+    "anchor": "Link text:"
+  },
+  "aspect": {
+    "label": "Featured image ratio",
+    "square": "Square (1:1)",
+    "landscape": "Landscape (16:9)"
   }
 };
 

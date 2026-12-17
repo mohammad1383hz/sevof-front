@@ -58,6 +58,7 @@ const PaymentResultPage: React.FC = () => {
       className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-6 sm:py-12"
     >
       <div className="w-full max-w-sm">
+
         {/* Brand mark */}
         <div className="mb-6 sm:mb-8 flex items-center justify-center gap-2">
           <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm">

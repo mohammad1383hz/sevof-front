@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "SEO prodotti",
       "productFixes": "Trovare e correggere i problemi delle pagine prodotto",
       "productArticles": "Articoli SEO per i tuoi prodotti",
-      "allPro": "Tutto ciò che include Pro"
+      "allPro": "Tutto ciò che include Pro",
+      "seoDoctorFix": "SEO Doctor: trova e correggi i problemi SEO del tuo sito",
+      "seoDoctorFind": "SEO Doctor: trova i problemi SEO del tuo sito",
+      "pastArticles": "Aggiorna gli articoli esistenti del tuo sito",
+      "autoRefresh": "Aggiornamento automatico degli articoli meno recenti",
+      "categorySeo": "SEO delle pagine di categorie e collezioni"
     },
     "creditsForMonths": "crediti per tutti i {months} mesi",
     "notes": {
       "tryFew": "qualche prodotto per provare",
-      "upTo100": "fino a 100 prodotti per esecuzione"
-    }
+      "upTo100": "fino a 100 prodotti per esecuzione",
+      "scan500": "analizza fino a 500 pagine · correzioni con un clic",
+      "scan50": "analizza fino a 50 pagine",
+      "pastArticles": "FAQ, link interni, testo alternativo e contenuti aggiornati",
+      "manualFree": "manuale, con la quota gratuita"
+    },
+    "perMonthEquivalent": "al mese (equivalente mensile)",
+    "allFeatures": "Tutte le funzioni di Sevof sono sbloccate per te",
+    "articlesWord": {
+      "one": "articolo",
+      "other": "articoli"
+    },
+    "withModel": "con {model}",
+    "withProModel": "con il modello di alta qualità {model}",
+    "onceToTry": "Una volta, per provare",
+    "overMonths": "In {months} mesi · {count} articoli al mese",
+    "everyMonth": "Ogni mese"
   },
   "cta": {
     "activating": "Attivazione…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "Creazione di contenuti",
-    "product": "SEO dei prodotti del negozio"
+    "product": "SEO dei prodotti del negozio",
+    "seo": "SEO di tutto il sito"
   },
   "period": {
     "label": "Periodo di fatturazione",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Guadagna consigliando Sevof",
     "body": "Hai una pagina, un canale, un sito o dei clienti? Consiglia Sevof e guadagna con le tue segnalazioni. Invia una richiesta di collaborazione e ti contatteremo.",
     "cta": "Richiedi una collaborazione"
+  },
+  "campaign": {
+    "aria": "Offerta {title}",
+    "offerAria": "Offerta sul piano da {months} mesi",
+    "extended": "Prorogata",
+    "lastChance": "Ultima occasione, fino alla fine del {date}",
+    "until": "Solo fino alla fine del {date}",
+    "payOnce": "Paga una volta, stai tranquillo per {months} mesi",
+    "headline": "Piano da {months} mesi",
+    "perMonth": "al mese",
+    "days": "giorni",
+    "hours": "ore",
+    "minutes": "min",
+    "seconds": "sec",
+    "pick": "Scegli {months} mesi",
+    "codeAria": "Codice sconto del {percent}",
+    "codeTitle": "Ecco per te un codice sconto extra del {percent}",
+    "codeBody": "Vale sui piani da {months} mesi, anche in aggiunta ai prezzi in offerta. Inseriscilo nel campo del codice sconto al momento del pagamento.",
+    "copyAria": "Copia il codice {code}",
+    "copied": "Copiato ✓",
+    "copy": "Copia",
+    "badge": "Offerta"
+  },
+  "meter": {
+    "usedOf": "{used} di {limit} crediti usati",
+    "noPlan": "Nessun piano attivo",
+    "remaining": "{count} crediti rimasti",
+    "renew": "Rinnova",
+    "topUp": "Ricarica",
+    "title": "Crediti usati",
+    "validUntil": "valido fino al {date}",
+    "of": "di {limit}",
+    "aria": "Percentuale di crediti usati",
+    "remainingPct": "{count} crediti ({percent}) rimasti",
+    "nextQueued": " · il tuo prossimo piano è già acquistato e parte automaticamente",
+    "noPlanBody": "Non hai un piano attivo; Auto Pilot non scriverà né pubblicherà articoli.",
+    "exhaustedBody": "Hai esaurito i crediti; la scrittura e la pubblicazione automatiche degli articoli si sono fermate.",
+    "lowBody": "Ti resta solo il {percent} dei crediti. Prendi ora il tuo prossimo piano così Auto Pilot continua senza interruzioni.",
+    "renewPlan": "Rinnova il piano",
+    "nextPlan": "Scegli il tuo prossimo piano"
   }
 };
 

@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "Ürün SEO'su",
       "productFixes": "Ürün sayfası sorunlarını bulma ve düzeltme",
       "productArticles": "Ürünleriniz için SEO makaleleri",
-      "allPro": "Pro'daki her şey"
+      "allPro": "Pro'daki her şey",
+      "seoDoctorFix": "SEO Doktoru: sitenizin SEO sorunlarını bulun ve düzeltin",
+      "seoDoctorFind": "SEO Doktoru: sitenizin SEO sorunlarını bulun",
+      "pastArticles": "Sitenizdeki mevcut makaleleri güncelleyin",
+      "autoRefresh": "Eski makalelerin otomatik yenilenmesi",
+      "categorySeo": "Kategori ve koleksiyon sayfası SEO'su"
     },
     "creditsForMonths": "{months} ayın tamamı için kredi",
     "notes": {
       "tryFew": "denemek için birkaç ürün",
-      "upTo100": "her çalıştırmada 100 ürüne kadar"
-    }
+      "upTo100": "her çalıştırmada 100 ürüne kadar",
+      "scan500": "500 sayfaya kadar tarar · tek tıkla düzeltme",
+      "scan50": "50 sayfaya kadar tarar",
+      "pastArticles": "SSS, iç bağlantılar, görsel alt metni ve güncel içerik",
+      "manualFree": "manuel, ücretsiz kotayla"
+    },
+    "perMonthEquivalent": "aylık (aylık karşılığı)",
+    "allFeatures": "Tüm Sevof özellikleri sizin için açık",
+    "articlesWord": {
+      "one": "makale",
+      "other": "makale"
+    },
+    "withModel": "{model} ile",
+    "withProModel": "yüksek kaliteli {model} modeliyle",
+    "onceToTry": "Bir kez, denemek için",
+    "overMonths": "{months} ay boyunca · ayda {count} makale",
+    "everyMonth": "Her ay"
   },
   "cta": {
     "activating": "Etkinleştiriliyor…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "İçerik üretimi",
-    "product": "Mağaza ürün SEO'su"
+    "product": "Mağaza ürün SEO'su",
+    "seo": "Tüm site SEO'su"
   },
   "period": {
     "label": "Faturalama dönemi",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Sevof'u önererek kazanın",
     "body": "Bir sayfanız, kanalınız, siteniz veya müşterileriniz mi var? Sevof'u önerin ve önerilerinizden kazanın. İş birliği başvurusu gönderin, sizinle iletişime geçelim.",
     "cta": "İş birliği başvurusu"
+  },
+  "campaign": {
+    "aria": "{title} kampanyası",
+    "offerAria": "{months} aylık paket fırsatı",
+    "extended": "Uzatıldı",
+    "lastChance": "Son şans, {date} sonuna kadar",
+    "until": "Yalnızca {date} sonuna kadar",
+    "payOnce": "Bir kez öde, {months} ay rahat et",
+    "headline": "{months} aylık paket",
+    "perMonth": "aylık",
+    "days": "gün",
+    "hours": "saat",
+    "minutes": "dk",
+    "seconds": "sn",
+    "pick": "{months} ayı seç",
+    "codeAria": "{percent} indirim kodu",
+    "codeTitle": "Size özel ek {percent} indirim kodu",
+    "codeBody": "{months} aylık paketlerde, kampanya fiyatlarının üzerine bile geçerlidir. Ödeme sırasında indirim kodu alanına girin.",
+    "copyAria": "{code} kodunu kopyala",
+    "copied": "Kopyalandı ✓",
+    "copy": "Kopyala",
+    "badge": "Kampanya"
+  },
+  "meter": {
+    "usedOf": "{limit} krediden {used} kullanıldı",
+    "noPlan": "Aktif paket yok",
+    "remaining": "{count} kredi kaldı",
+    "renew": "Yenile",
+    "topUp": "Yükle",
+    "title": "Kullanılan krediler",
+    "validUntil": "{date} tarihine kadar geçerli",
+    "of": "/ {limit}",
+    "aria": "Kullanılan kredi yüzdesi",
+    "remainingPct": "{count} kredi ({percent}) kaldı",
+    "nextQueued": " · bir sonraki paketiniz satın alındı ve otomatik başlayacak",
+    "noPlanBody": "Aktif paketiniz yok; Auto Pilot makale yazmayacak veya yayınlamayacak.",
+    "exhaustedBody": "Krediniz bitti; otomatik makale yazımı ve yayını durdu.",
+    "lowBody": "Kredilerinizin yalnızca {percent} kadarı kaldı. Auto Pilot'un ara vermeden çalışması için sonraki paketinizi şimdi alın.",
+    "renewPlan": "Paketi yenile",
+    "nextPlan": "Sonraki paketinizi seçin"
   }
 };
 

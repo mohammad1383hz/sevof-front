@@ -227,7 +227,10 @@ const analyze = {
     "fetchingGsc": "Fetching data from Search Console…",
     "gscConnected": "Search Console connected",
     "placeholder": "Ask a question or describe what you need…",
-    "send": "Send"
+    "send": "Send",
+    "chat": "Chat",
+    "creditNeeded": "An active plan with enough credits is needed to keep chatting.",
+    "noReply": "No reply received; please try again."
   },
   "credits": {
     "banner": "You've used up your free chat credits for the content assistant. {still} Pick a plan to keep chatting.",

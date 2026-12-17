@@ -120,6 +120,78 @@ const pps = {
     "restore": "We couldn't restore it.",
     "noneSelected": "No fields selected.",
     "submit": "We couldn't send the changes."
+  },
+  "sendFailed": "Sending failed",
+  "retry": "Try again",
+  "chooseProducts": "Choose products",
+  "productCount": plural({"one":"{count} product","other":"{count} products"}),
+  "maxPerRun": "Up to {count} products per run",
+  "sortLabel": "Sort",
+  "filterAria": "Optimization status filter",
+  "inReview": "Being reviewed; not published yet",
+  "optimized": "Optimized",
+  "noMatches": "Nothing matches this search.",
+  "allOptimized": "All products are optimized or being reviewed.",
+  "noneWithStatus": "No products have this status.",
+  "showAll": "Show all products",
+  "selectedCount": plural({"one":"{count} product selected","other":"{count} products selected"}),
+  "selectHint": "Choose products from the list",
+  "startCount": plural({"one":"Optimize {count} product","other":"Optimize {count} products"}),
+  "filter": {
+    "not_optimized": "Not optimized",
+    "optimized": "Optimized",
+    "in_progress": "In review",
+    "all": "All"
+  },
+  "sort": {
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "name": "Name (A–Z)",
+    "price_desc": "Price: high to low",
+    "price_asc": "Price: low to high"
+  },
+  "sync": {
+    "countRange": "Enter a number between {min} and {max}.",
+    "startFailed": "Couldn't start adding products.",
+    "refreshFailed": "Couldn't start updating products.",
+    "refreshStarted": "Updating product data has started.",
+    "categoryFailed": "Couldn't add the category's products.",
+    "categoryAdded": "{count} products added from “{category}”.",
+    "refreshDone": "Product data was updated from your site.",
+    "syncDone": "Finished adding products; {count} products are in the list.",
+    "refreshing": "Updating product data from your site…",
+    "adding": "Adding your site's latest products…",
+    "refreshingBody": "Product names, prices and stock are being read again from your site. You can close this page; it keeps running in the background.",
+    "progress": "{count} of {total} products added · about {minutes} min left. You can close this page; it keeps running in the background.",
+    "missingTitle": "Can't find a product in the list?",
+    "missingBody": "By default your site's {min} latest products are added. Want more? (between {min} and {max} latest products)",
+    "proOnly": " (Pro plan)",
+    "upgrade": "Upgrade to Pro",
+    "addLatest": "Add latest products",
+    "changedTitle": "Changed a product's name or price on your site?",
+    "changedBody": "This button reads the name, price and stock of the products in this list again from your site. (It also runs automatically every night.)",
+    "refreshButton": "Update product data",
+    "categoryTitle": "Want the products of one category?",
+    "categoryBody": "Paste the category (collection) page link to add all its products (up to {max}).",
+    "addCategory": "Add category",
+    "retryFailed": "Retry failed."
+  },
+  "plugin": {
+    "title": "Install the Sevof WordPress plugin for more accurate results",
+    "body": "Without the plugin, issues are still checked from the product's public page. With the plugin:",
+    "point1": "The SEO title, meta description and focus keyword are read straight from Rank Math or Yoast, so there are no false issues.",
+    "point2": "Changes are saved on your site in one click.",
+    "point3": "Descriptions, specifications and FAQs are placed in exactly the same style and template as your current product page.",
+    "connect": "Install and connect the plugin",
+    "download": "Download the plugin"
+  },
+  "instructions": {
+    "title": "Write the description like this (optional)",
+    "cancel": "Never mind",
+    "aria": "Custom instructions for the product description",
+    "placeholder": "e.g. friendly tone, about 300 words, highlight that it's waterproof and has an 18-month warranty.",
+    "hint": "Leave it empty to write it automatically as usual. With instructions, the description is rewritten even if it's already complete.",
+    "open": "I want to write the description with my own instructions (optional)"
   }
 };
 

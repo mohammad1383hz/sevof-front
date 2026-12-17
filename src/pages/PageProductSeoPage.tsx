@@ -4,6 +4,7 @@ import DOMPurify from "dompurify";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertTriangle,
+  ArrowUpDown,
   Check,
   CheckCircle2,
   Crown,
@@ -11,6 +12,7 @@ import {
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
@@ -28,9 +30,28 @@ import type {
   PageProductSeoResult,
   PageProductSeoStatus,
   PageProductSeoUpdateRequest,
+  PageProductSeoPickerFilter,
+  PageProductSeoPickerSort,
+  ProductSyncStatus,
 } from "../services/api";
-import { getLocale, t } from "../i18n";
+import { formatDate, getLocale, t } from "../i18n";
 import { tx } from "../i18n/rich";
+
+/** تب‌های فیلتر انتخاب محصول؛ کلیدها با فیلترهای PageProductSeoController::products یکی‌اند */
+const PICKER_FILTERS: { key: PageProductSeoPickerFilter; label: string; dot: string }[] = [
+  { key: "not_optimized", get label() { return t("pps.filter.not_optimized"); }, dot: "bg-gray-400" },
+  { key: "optimized", get label() { return t("pps.filter.optimized"); }, dot: "bg-[#5B47FB]" },
+  { key: "in_progress", get label() { return t("pps.filter.in_progress"); }, dot: "bg-amber-500" },
+  { key: "all", get label() { return t("pps.filter.all"); }, dot: "bg-gray-300" },
+];
+
+const PICKER_SORTS: { key: PageProductSeoPickerSort; label: string }[] = [
+  { key: "newest", get label() { return t("pps.sort.newest"); } },
+  { key: "oldest", get label() { return t("pps.sort.oldest"); } },
+  { key: "name", get label() { return t("pps.sort.name"); } },
+  { key: "price_desc", get label() { return t("pps.sort.price_desc"); } },
+  { key: "price_asc", get label() { return t("pps.sort.price_asc"); } },
+];
 
 /** سقف پیش‌فرض (پلن پولی). مقدار واقعی از بک‌اند (limits.max_selectable) می‌آید. */
 const MAX_PRODUCTS = 100;
@@ -88,6 +109,11 @@ const STATUS_META: Record<PageProductSeoStatus, { label: string; style: string }
   published: { get label() { return t("pps.status.published"); }, style: "bg-[#5B47FB] text-white" },
   failed: { get label() { return t("pps.status.failed"); }, style: "bg-rose-50 text-rose-600" },
 };
+
+const sendFailed = (i: { status: PageProductSeoStatus; wp_sync_status: string }) =>
+  i.status === "approved" && i.wp_sync_status === "failed";
+
+const SEND_FAILED_META = { get label() { return t("pps.sendFailed"); }, style: "bg-rose-50 text-rose-600" };
 
 const ATTR_SOURCE_LABELS: Record<string, string> = {
   get seller_data() { return t("pps.source.seller"); },
@@ -327,8 +353,29 @@ const PageProductSeoPage: React.FC = () => {
   const [lastPage, setLastPage] = useState(1);
   const [productsLoading, setProductsLoading] = useState(true);
   const [search, setSearch] = useState("");
+  /* پیش‌فرض «بهینه‌نشده»: محصولاتی که قبلاً بهینه شده‌اند جلوی چشم نباشند (با یک کلیک قابل دیدن‌اند) */
+  const [filter, setFilter] = useState<PageProductSeoPickerFilter>("not_optimized");
+  const [sort, setSort] = useState<PageProductSeoPickerSort>("newest");
+  const [counts, setCounts] = useState<Record<PageProductSeoPickerFilter, number> | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [starting, setStarting] = useState(false);
+  /* دستور اختیاری کاربر برای توضیحات؛ فقط وقتی یک محصول انتخاب شده */
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [customPrompt, setCustomPrompt] = useState("");
+  /* افزودن محصولات بیشتر (فقط پلن پولی) */
+  const [syncCount, setSyncCount] = useState("400");
+  const [syncMax, setSyncMax] = useState(5000);
+  const [syncing, setSyncing] = useState(false);
+  const [refreshingProducts, setRefreshingProducts] = useState(false);
+  const [categoryUrl, setCategoryUrl] = useState("");
+  const [importingCategory, setImportingCategory] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<ProductSyncStatus | null>(null);
+  const syncWasRunning = useRef(false);
+  /** حالت کاری که در جریان است: افزودن محصول یا تازه‌سازی اطلاعات (برای پیام پایان) */
+  const syncStatusMode = useRef<"sync" | "refresh">("sync");
+
+  /** سایت وردپرسی بدون افزونه‌ی وصل: کار می‌کند ولی پیشنهاد نصب نشان داده می‌شود */
+  const [needsPlugin, setNeedsPlugin] = useState(false);
 
   /** محدودیت پلن — از بک‌اند می‌آید؛ تا قبل از اولین پاسخ null است. */
   const [limits, setLimits] = useState<PlanLimits | null>(null);
@@ -366,6 +413,7 @@ const PageProductSeoPage: React.FC = () => {
 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
     if (!siteId) return;
@@ -383,7 +431,7 @@ const PageProductSeoPage: React.FC = () => {
       if (!siteId) return;
       const seq = ++requestSeq.current;
       setProductsLoading(true);
-      const response = await pageProductSeoService.products(siteId, { search, page });
+      const response = await pageProductSeoService.products(siteId, { search, page, filter, sort });
 
       // درخواست جدیدتری ارسال شده؛ این پاسخ قدیمی است
       if (seq !== requestSeq.current) return;
@@ -399,6 +447,15 @@ const PageProductSeoPage: React.FC = () => {
         if (lim) {
           setLimits(lim);
           maxSelectableRef.current = lim.max_selectable;
+        }
+        if (response.data?.plugin) {
+          setNeedsPlugin(response.data.plugin.wordpress && !response.data.plugin.connected);
+        }
+        if (response.data?.sync) {
+          setSyncMax(response.data.sync.max);
+          if (page === 1) {
+            setSyncCount(String(Math.min(response.data.sync.max, response.data.sync.products_limit ?? 400)));
+          }
         }
 
         setProducts((prev) => {
@@ -420,10 +477,11 @@ const PageProductSeoPage: React.FC = () => {
 
         setProductsPage(page);
         setLastPage(response.data?.meta?.last_page ?? 1);
+        if (response.data?.meta?.counts) setCounts(response.data.meta.counts);
       }
       setProductsLoading(false);
     },
-    [siteId, search]
+    [siteId, search, filter, sort]
   );
 
   useEffect(() => {
@@ -435,7 +493,7 @@ const PageProductSeoPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [loadProducts]);
 
-  const hasActive = items.some((i) => ACTIVE.includes(i.status));
+  const hasActive = items.some((i) => ACTIVE.includes(i.status) && !sendFailed(i));
 
   /** محصولاتی که نتیجه‌ی منتشرنشده در فهرست دارند؛ دوباره انتخاب نمی‌شوند تا کار قبلی و کریدیت هدر نرود */
   const inListIds = useMemo(
@@ -471,6 +529,100 @@ const PageProductSeoPage: React.FC = () => {
   const quotaExhausted = isFree && maxSelectable === 0;
 
   const goToPlans = () => navigate("/subscription");
+
+  const syncCountNum = Number(syncCount);
+  const syncCountValid = Number.isInteger(syncCountNum) && syncCountNum >= 100 && syncCountNum <= syncMax;
+
+  /** کاربر پولی: N محصول اخیر سایت را به سیستم اضافه کن */
+  const requestSync = async () => {
+    if (!siteId) return;
+    if (isFree) return goToPlans();
+    const count = Number(syncCount);
+    if (!Number.isInteger(count) || count < 100 || count > syncMax) {
+      setError(t("pps.sync.countRange", { min: fa(100), max: fa(syncMax) }));
+      return;
+    }
+    setSyncing(true);
+    const res = await pageProductSeoService.syncProducts(siteId, count);
+    setSyncing(false);
+    // 409 (همگام‌سازی در حال اجرا) هم status دارد تا نوار پیشرفت نشان داده شود
+    const status = (res.data as { status?: ProductSyncStatus } | undefined)?.status;
+    if (status) {
+      syncWasRunning.current = status.running;
+      setSyncStatus(status);
+    }
+    if (!res.success) setError(res.message || t("pps.sync.startFailed"));
+  };
+
+  /** نام/قیمت/موجودی محصولات موجود در فهرست را دوباره از سایت بخوان (اسم محصول در سایت عوض شده) */
+  const requestProductsRefresh = async () => {
+    if (!siteId) return;
+    setRefreshingProducts(true);
+    setError(null);
+    setNotice(null);
+    const res = await pageProductSeoService.refreshProducts(siteId);
+    setRefreshingProducts(false);
+    // ۴۰۹ (به‌روزرسانی در حال اجرا) هم status دارد تا پیام «در حال انجام» نشان داده شود
+    const status = (res.data as { status?: ProductSyncStatus } | undefined)?.status;
+    if (status) {
+      syncWasRunning.current = status.running;
+      setSyncStatus(status);
+    }
+    if (!res.success) {
+      setError(res.message || t("pps.sync.refreshFailed"));
+      return;
+    }
+    setNotice(res.data?.message || t("pps.sync.refreshStarted"));
+  };
+
+  /** کاربر پولی: همه‌ی محصولات یک دسته با لینک دسته */
+  const importCategory = async () => {
+    if (!siteId) return;
+    if (isFree) return goToPlans();
+    const url = categoryUrl.trim();
+    if (!url) return;
+    setImportingCategory(true);
+    setError(null);
+    const res = await pageProductSeoService.importCategory(siteId, url);
+    setImportingCategory(false);
+    if (!res.success) {
+      setError(res.message || t("pps.sync.categoryFailed"));
+      return;
+    }
+    setNotice(t("pps.sync.categoryAdded", { count: fa(res.data?.count ?? 0), category: res.data?.category ?? "" }));
+    setCategoryUrl("");
+    loadProducts(1);
+  };
+
+  /* وضعیت افزودن محصولات: یک بار هنگام ورود، و هر ۵ ثانیه تا وقتی در حال اجراست */
+  const syncRunning = syncStatus?.running === true;
+  useEffect(() => {
+    if (!siteId) return;
+    let alive = true;
+    const check = async () => {
+      const res = await pageProductSeoService.syncProductsStatus(siteId);
+      if (!alive || !res.success || !res.data?.data) return;
+      const next = res.data.data;
+      // تازه تمام شد: فهرست محصولات را تازه کن
+      if (syncWasRunning.current && !next.running) {
+        setNotice(
+          syncStatusMode.current === "refresh"
+            ? t("pps.sync.refreshDone")
+            : t("pps.sync.syncDone", { count: fa(next.count) })
+        );
+        loadProducts(1);
+      }
+      syncStatusMode.current = next.mode ?? "sync";
+      syncWasRunning.current = next.running;
+      setSyncStatus(next);
+    };
+    check();
+    const timer = syncRunning ? setInterval(check, 5000) : undefined;
+    return () => {
+      alive = false;
+      if (timer) clearInterval(timer);
+    };
+  }, [siteId, syncRunning, loadProducts]);
 
   const selectable = useMemo(() => products.filter((p) => !inListIds.has(p.id)), [products, inListIds]);
 
@@ -518,13 +670,26 @@ const PageProductSeoPage: React.FC = () => {
     setSearch(value);
   };
 
+  /* انتخاب‌ها با عوض شدن فیلتر/مرتب‌سازی می‌مانند؛ فقط «انتخاب همه»ی خودکار قطع می‌شود */
+  const onFilterChange = (value: PageProductSeoPickerFilter) => {
+    selectAllRef.current = false;
+    setFilter(value);
+  };
+  const onSortChange = (value: PageProductSeoPickerSort) => {
+    selectAllRef.current = false;
+    setSort(value);
+  };
+
   const start = async () => {
     if (!siteId || selected.size === 0) return;
     setStarting(true);
     setError(null);
     setNotice(null);
+    const productIds = Array.from(selected).filter((id) => !inListIds.has(id));
+    const prompt = promptOpen && productIds.length === 1 ? customPrompt.trim() : "";
     const response = await pageProductSeoService.start(siteId, {
-      product_ids: Array.from(selected).filter((id) => !inListIds.has(id)),
+      product_ids: productIds,
+      ...(prompt ? { custom_prompt: prompt } : {}),
     });
     setStarting(false);
     if (!response.success) {
@@ -535,15 +700,30 @@ const PageProductSeoPage: React.FC = () => {
     }
     selectAllRef.current = false;
     setSelected(new Set());
+    setPromptOpen(false);
+    setCustomPrompt("");
     if (response.data?.already_open) setNotice(response.data.message);
     await loadList();
     // سهمیه‌ی مصرف‌شده‌ی پلن رایگان تازه شود
     loadProducts(1);
   };
 
+  const retry = async (id: string) => {
+    if (!siteId) return;
+    setRetryingId(id);
+    setError(null);
+    const response = await pageProductSeoService.retry(siteId, id);
+    if (!response.success) setError(response.message || t("pps.sync.retryFailed"));
+    await loadList();
+    setRetryingId(null);
+    // سهمیه‌ی مصرف‌شده‌ی پلن رایگان تازه شود
+    loadProducts(1);
+  };
+
   /* ───────── انتخاب گروهی نتایج (رفع ایراد در سایت) ───────── */
 
-  const readyItems = useMemo(() => items.filter((i) => i.status === "ready"), [items]);
+  // موردی که ارسالش به سایت شکست خورده، مثل «دارای ایراد» دوباره قابل ارسال (تکی و گروهی) است
+  const readyItems = useMemo(() => items.filter((i) => i.status === "ready" || sendFailed(i)), [items]);
 
   // مواردی که دیگر «دارای ایراد» نیستند از انتخاب حذف می‌شوند
   useEffect(() => {
@@ -1177,7 +1357,7 @@ const PageProductSeoPage: React.FC = () => {
         <div className="rounded-lg bg-[#EFEDFF]/50 p-3">
           {hasCurrent && <div className="text-[11px] font-black text-[#5B47FB] mb-1.5">{t("growth.pps.proposed")}</div>}
           <div
-            className="text-sm text-gray-800 leading-7 break-words [&_p]:mb-2 [&_h2]:font-black [&_h2]:mt-3 [&_h2]:mb-1 [&_h3]:font-bold [&_h3]:mt-2 [&_ul]:list-disc [&_ul]:pr-5 [&_ol]:list-decimal [&_ol]:pr-5 [&_a]:font-black [&_a]:text-[#5B47FB] [&_a]:underline"
+            className="text-sm text-gray-800 leading-7 break-words [&_p]:mb-2 [&_h2]:font-black [&_h2]:mt-3 [&_h2]:mb-1 [&_h3]:font-bold [&_h3]:mt-2 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_a]:font-black [&_a]:text-[#5B47FB] [&_a]:underline"
             dangerouslySetInnerHTML={{ __html: safeDescriptionHtml(proposed.description) }}
           />
         </div>
@@ -1194,8 +1374,9 @@ const PageProductSeoPage: React.FC = () => {
     );
   };
 
+  // activeView همین صفحه است، نه "info"؛ وگرنه «سئوی محتوایی» هم در سایدبار فعال نشان داده می‌شود
   return (
-    <Layout activeView="info" onChangeView={() => {}} siteId={siteId}>
+    <Layout activeView="page-product-seo" onChangeView={() => {}} siteId={siteId}>
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* هدر */}
         <div className="flex items-start gap-3">
@@ -1248,6 +1429,51 @@ const PageProductSeoPage: React.FC = () => {
               <Crown className="w-3.5 h-3.5" />
               {t("dashboard.agent.locked.cta")}
             </button>
+          </div>
+        )}
+
+        {/* سایت وردپرسی بدون افزونه: همه‌چیز کار می‌کند، ولی با افزونه دقیق‌تر و با استایل خود قالب */}
+        {needsPlugin && (
+          <div
+            role="note"
+            className="flex flex-col gap-3 rounded-2xl border border-[#5B47FB]/20 bg-[#EFEDFF]/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#5B47FB]/10 text-[#5B47FB] flex items-center justify-center shrink-0">
+                <Package className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-black text-gray-900">
+                  {t("pps.plugin.title")}
+                </div>
+                <p className="text-xs text-gray-600 mt-1 leading-6">
+                  {t("pps.plugin.body")}
+                </p>
+                <ul className="text-xs text-gray-600 mt-1 leading-6 list-disc ps-4 space-y-0.5">
+                  <li>{t("pps.plugin.point1")}</li>
+                  <li>{t("pps.plugin.point2")}</li>
+                  <li>
+                    {t("pps.plugin.point3")}
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="flex w-full sm:w-auto flex-col gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate(`/sites/${siteId}/dashboard`)}
+                className="flex items-center justify-center gap-2 text-xs font-black text-white bg-[#5B47FB] hover:bg-[#4935E0] rounded-lg px-4 py-2.5 whitespace-nowrap transition-colors"
+              >
+                {t("pps.plugin.connect")}
+              </button>
+              <a
+                href="/downloads/wordpress-plugin.zip"
+                download
+                className="text-center text-xs font-bold text-[#5B47FB] hover:underline"
+              >
+                {t("pps.plugin.download")}
+              </a>
+            </div>
           </div>
         )}
 
@@ -1374,7 +1600,7 @@ const PageProductSeoPage: React.FC = () => {
             ) : (
               <ul className="divide-y divide-gray-50">
                 {items.map((item) => {
-                  const meta = STATUS_META[item.status];
+                  const meta = sendFailed(item) ? SEND_FAILED_META : STATUS_META[item.status];
                   const message = item.error || item.publish_error;
                   // روی محصول منتشرشده، publish_error هشدار «فیلد ذخیره‌نشده» است، نه خطا
                   const messageStyle = item.status === "published" ? "text-amber-700" : "text-rose-600";
@@ -1385,7 +1611,7 @@ const PageProductSeoPage: React.FC = () => {
                     <li key={item.id} className="flex items-start gap-3 px-4 sm:px-5 py-3.5 sm:items-center">
                       {readyItems.length > 0 && (
                         <span className="w-5 sm:w-4 shrink-0 flex justify-center pt-0.5 sm:pt-0">
-                          {isReady && (
+                          {(isReady || sendFailed(item)) && (
                             <input
                               type="checkbox"
                               checked={bulkSelected.has(item.id)}
@@ -1440,6 +1666,21 @@ const PageProductSeoPage: React.FC = () => {
                                 {isReady ? t("pps.review") : t("dashboard.view")}
                               </button>
                             )}
+                            {item.status === "failed" && (
+                              <button
+                                type="button"
+                                onClick={() => retry(item.id)}
+                                disabled={bulkRunning || retryingId !== null}
+                                className="inline-flex items-center gap-1 text-xs font-black text-rose-600 border border-rose-200 bg-rose-50 rounded-lg px-3 py-2 sm:py-1.5 hover:bg-rose-100 transition-colors whitespace-nowrap disabled:opacity-40"
+                              >
+                                {retryingId === item.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                )}
+                                {t("pps.retry")}
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -1454,33 +1695,14 @@ const PageProductSeoPage: React.FC = () => {
         {/* انتخاب محصول */}
         <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
           <div className="flex flex-col gap-3 px-4 sm:px-5 py-4 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-sm font-black text-gray-900">{t("product.seo.manual")}</h2>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <div className="flex items-center justify-between gap-3 sm:justify-start">
-                <span className={`text-xs ${limitReached ? "text-amber-700 font-bold" : "text-gray-500"}`}>
-                  {fa(selected.size)} of {fa(maxSelectable)} selected
-                  {limitReached && " (maximum)"}
-                </span>
-                {selected.size > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    className="text-xs font-bold text-rose-600 hover:underline"
-                  >
-                    {t("pps.clearSelection")}
-                  </button>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={start}
-                disabled={selected.size === 0 || starting || quotaExhausted}
-                className="flex w-full sm:w-auto items-center justify-center gap-2 text-xs font-black text-white bg-[#5B47FB] rounded-lg px-4 py-2.5 sm:py-2 hover:bg-[#4935E0] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                {starting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                {t("pps.start")}
-              </button>
-            </div>
+            <h2 className="text-sm font-black text-gray-900">
+              {t("pps.chooseProducts")}
+              {counts && <span className="ms-2 text-xs font-bold text-gray-400">{t("pps.productCount", { count: counts.all })}</span>}
+            </h2>
+            {/* سقف «در هر نوبت» است، نه تعداد کل محصولات */}
+            <span className={`text-xs ${limitReached ? "text-amber-700 font-bold" : "text-gray-500"}`}>
+              {t("pps.maxPerRun", { count: fa(maxSelectable) })}
+            </span>
           </div>
 
           <div className="px-4 sm:px-5 pt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1494,6 +1716,23 @@ const PageProductSeoPage: React.FC = () => {
                 className="w-full text-base sm:text-sm rounded-lg border border-gray-200 bg-white ps-9 pe-3 py-2 text-start focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB]/40"
               />
             </div>
+
+            {/* مرتب‌سازی */}
+            <label className="flex items-center gap-2 text-xs text-gray-500">
+              <ArrowUpDown className="w-4 h-4 shrink-0 text-gray-400" />
+              <span className="sr-only sm:not-sr-only whitespace-nowrap">{t("pps.sortLabel")}</span>
+              <select
+                value={sort}
+                onChange={(e) => onSortChange(e.target.value as PageProductSeoPickerSort)}
+                className="flex-1 sm:flex-none text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+              >
+                {PICKER_SORTS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             {/* انتخاب همه */}
             <button
@@ -1518,6 +1757,191 @@ const PageProductSeoPage: React.FC = () => {
             </button>
           </div>
 
+          {/* فیلتر وضعیت سئو */}
+          <div
+            role="tablist"
+            aria-label={t("pps.filterAria")}
+            className="px-4 sm:px-5 pt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]"
+          >
+            {PICKER_FILTERS.map((f) => {
+              const active = filter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onFilterChange(f.key)}
+                  className={`flex items-center gap-1.5 shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                    active
+                      ? "border-[#5B47FB] bg-[#5B47FB] text-white"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-[#5B47FB]/40"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-white" : f.dot}`} />
+                  {f.label}
+                  {counts && (
+                    <span
+                      className={`rounded-full px-1.5 min-w-[1.25rem] text-center ${
+                        active ? "bg-white/20" : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {fa(counts[f.key])}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* افزودن محصولات بیشتر از سایت (فقط پلن پولی) */}
+          {syncRunning && syncStatus ? (
+            <div role="status" className="mx-4 sm:mx-5 mt-3 rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF]/50 px-3 py-3">
+              <div className="flex items-center gap-2 text-sm font-black text-[#5B47FB]">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                {syncStatus.mode === "refresh"
+                  ? t("pps.sync.refreshing")
+                  : t("pps.sync.adding")}
+              </div>
+              {syncStatus.mode === "refresh" ? (
+                <p className="text-xs text-gray-600 mt-1.5 leading-6">
+                  {t("pps.sync.refreshingBody")}
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-gray-600 mt-1.5 leading-6">
+                    {t("pps.sync.progress", { count: fa(syncStatus.count), total: fa(syncStatus.products_limit ?? 100), minutes: fa(syncStatus.remaining_minutes) })}
+                  </p>
+                  <div className="mt-2 h-1.5 rounded-full bg-white overflow-hidden">
+                    <div
+                      className="h-full bg-[#5B47FB] transition-all"
+                      style={{
+                        width: `${Math.min(100, Math.round((syncStatus.count / (syncStatus.products_limit || 100)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+          // کار ثانویه: ظاهر روشن و حاشیه‌دار، تا با «شروع بهینه‌سازی» (دکمه‌ی اصلی) اشتباه نشود
+          <div className="mx-4 sm:mx-5 mt-3 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center">
+            <label htmlFor="sync-count" className="text-xs text-gray-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.missingTitle")}</span>
+              {t("pps.sync.missingBody", { min: fa(100), max: fa(syncMax) })}
+              {isFree && <span className="font-bold text-[#8B3F63]">{t("pps.sync.proOnly")}</span>}
+              {!isFree && !syncCountValid && (
+                <span className="block font-bold text-rose-600">
+                  {t("pps.sync.countRange", { min: fa(100), max: fa(syncMax) })}
+                </span>
+              )}
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="sync-count"
+                type="number"
+                inputMode="numeric"
+                min={100}
+                max={syncMax}
+                step={50}
+                value={syncCount}
+                onChange={(e) => setSyncCount(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                // خارج از بازه را به نزدیک‌ترین مقدار مجاز برگردان
+                onBlur={() => setSyncCount(String(Math.min(syncMax, Math.max(100, Number(syncCount) || 100))))}
+                disabled={isFree || syncing}
+                aria-invalid={!isFree && !syncCountValid}
+                className="w-24 text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 disabled:opacity-50"
+              />
+              <button
+                type="button"
+                onClick={requestSync}
+                disabled={syncing || (!isFree && !syncCountValid)}
+                className={`flex flex-1 sm:flex-none items-center justify-center gap-2 text-xs font-black rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
+                  isFree
+                    ? "border-[#8B3F63]/30 bg-white text-[#8B3F63] hover:bg-[#8B3F63]/5"
+                    : "border-[#5B47FB]/40 bg-white text-[#5B47FB] hover:bg-[#EFEDFF]"
+                }`}
+              >
+                {syncing ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : isFree ? (
+                  <Crown className="w-3.5 h-3.5" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
+                {isFree ? t("pps.sync.upgrade") : t("pps.sync.addLatest")}
+              </button>
+            </div>
+          </div>
+          )}
+
+          {/* نام محصول در سایت عوض شده: اطلاعات محصولات ذخیره‌شده را دوباره بخوان */}
+          <div className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center">
+            <p className="text-xs text-gray-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.changedTitle")}</span>
+              {t("pps.sync.changedBody")}
+            </p>
+            <button
+              type="button"
+              onClick={requestProductsRefresh}
+              disabled={refreshingProducts || syncRunning}
+              className="flex items-center justify-center gap-2 text-xs font-black rounded-lg border border-[#5B47FB]/40 bg-white px-4 py-2.5 text-[#5B47FB] hover:bg-[#EFEDFF] disabled:opacity-40 whitespace-nowrap transition-colors"
+            >
+              {refreshingProducts ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              {t("pps.sync.refreshButton")}
+            </button>
+          </div>
+
+          {/* افزودن همه‌ی محصولات یک دسته با لینک دسته (فقط پلن پولی) */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              importCategory();
+            }}
+            className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center"
+          >
+            <label htmlFor="category-url" className="text-xs text-gray-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.categoryTitle")}</span>
+              {t("pps.sync.categoryBody", { max: fa(syncMax) })}
+              {isFree && <span className="font-bold text-[#8B3F63]">{t("pps.sync.proOnly")}</span>}
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="category-url"
+                type="url"
+                dir="ltr"
+                placeholder="https://example.com/category/..."
+                value={categoryUrl}
+                onChange={(e) => setCategoryUrl(e.target.value)}
+                disabled={isFree || importingCategory}
+                className="w-full sm:w-72 text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-2 py-2 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 disabled:opacity-50"
+              />
+              <button
+                type={isFree ? "button" : "submit"}
+                onClick={isFree ? goToPlans : undefined}
+                disabled={importingCategory || (!isFree && !categoryUrl.trim())}
+                className={`flex items-center justify-center gap-2 text-xs font-black rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
+                  isFree
+                    ? "border-[#8B3F63]/30 bg-white text-[#8B3F63] hover:bg-[#8B3F63]/5"
+                    : "border-[#5B47FB]/40 bg-white text-[#5B47FB] hover:bg-[#EFEDFF]"
+                }`}
+              >
+                {importingCategory ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : isFree ? (
+                  <Crown className="w-3.5 h-3.5" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
+                {isFree ? t("pps.sync.upgrade") : t("pps.sync.addCategory")}
+              </button>
+            </div>
+          </form>
+
           {/* پیام سقف انتخاب */}
           {limitReached && !allVisibleSelected && (
             <div className="px-4 sm:px-5 pt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-700">
@@ -1541,7 +1965,24 @@ const PageProductSeoPage: React.FC = () => {
           <div className="p-4 sm:p-5">
             {products.length === 0 && !productsLoading ? (
               <div className="text-center text-sm text-gray-400 py-8">
-                {search ? t("dashboard.noResults") : t("pps.noProducts")}
+                {search ? (
+                  t("pps.noMatches")
+                ) : counts && counts.all > 0 && filter !== "all" ? (
+                  <>
+                    {filter === "not_optimized"
+                      ? t("pps.allOptimized")
+                      : t("pps.noneWithStatus")}{" "}
+                    <button
+                      type="button"
+                      onClick={() => onFilterChange("all")}
+                      className="font-black text-[#5B47FB] hover:underline"
+                    >
+                      {t("pps.showAll")}
+                    </button>
+                  </>
+                ) : (
+                  t("pps.noProducts")
+                )}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1572,7 +2013,20 @@ const PageProductSeoPage: React.FC = () => {
                         {p.price !== null && (
                           <div className="text-xs text-gray-500 mt-0.5">{formatMoney(p.price, p.currency) ?? fa(p.price)}</div>
                         )}
-                        {inList && <div className="text-[11px] font-bold text-[#5B47FB] mt-0.5">{t("growth.pps.inList")}</div>}
+                        {inList || p.seo_status === "in_progress" ? (
+                          <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+                            <Loader2 className="w-3 h-3" />
+                            {t("pps.inReview")}
+                          </span>
+                        ) : (
+                          p.seo_status === "optimized" && (
+                            <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[11px] font-bold text-[#5B47FB]">
+                              <CheckCircle2 className="w-3 h-3" />
+                              {t("pps.optimized")}
+                              {p.optimized_at && ` · ${formatDate(p.optimized_at)}`}
+                            </span>
+                          )
+                        )}
                       </div>
                       <span
                         className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
@@ -1604,6 +2058,66 @@ const PageProductSeoPage: React.FC = () => {
                 </button>
               </div>
             )}
+          </div>
+
+          {/* دکمه‌ی اصلی صفحه؛ هنگام پیمایش فهرست، پایین صفحه می‌چسبد تا همیشه در دید باشد */}
+          <div className="sticky bottom-0 z-20 rounded-b-2xl border-t border-gray-100 bg-white/95 backdrop-blur px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-8px_rgba(0,0,0,0.12)] flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            {selected.size === 1 && (
+              <div className="w-full">
+                {promptOpen ? (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-black text-gray-700">{t("pps.instructions.title")}</span>
+                      <button
+                        type="button"
+                        onClick={() => { setPromptOpen(false); setCustomPrompt(""); }}
+                        className="font-bold text-gray-500 hover:underline"
+                      >
+                        {t("pps.instructions.cancel")}
+                      </button>
+                    </div>
+                    <textarea
+                      value={customPrompt}
+                      onChange={(e) => setCustomPrompt(e.target.value)}
+                      maxLength={1000}
+                      rows={3}
+                      aria-label={t("pps.instructions.aria")}
+                      placeholder={t("pps.instructions.placeholder")}
+                      className="w-full text-sm leading-7 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB]"
+                    />
+                    <p className="text-[11px] text-gray-400">{t("pps.instructions.hint")}</p>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPromptOpen(true)}
+                    className="flex items-center gap-1.5 text-xs font-bold text-[#5B47FB] hover:underline"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {t("pps.instructions.open")}
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3 sm:justify-start">
+              <span className={`text-sm ${selected.size > 0 ? "font-black text-gray-900" : "text-gray-500"}`}>
+                {selected.size > 0 ? t("pps.selectedCount", { count: selected.size }) : t("pps.selectHint")}
+              </span>
+              {selected.size > 0 && (
+                <button type="button" onClick={clearSelection} className="text-xs font-bold text-rose-600 hover:underline">
+                  {t("pps.clearSelection")}
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={start}
+              disabled={selected.size === 0 || starting || quotaExhausted}
+              className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-black text-white bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] rounded-xl px-6 py-3 shadow-lg shadow-[#5B47FB]/30 hover:from-[#4935E0] hover:to-[#5B47FB] disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-all"
+            >
+              {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              {selected.size > 0 ? t("pps.startCount", { count: selected.size }) : t("pps.start")}
+            </button>
           </div>
         </section>
       </div>

@@ -292,10 +292,24 @@ const AgentStatusCard: React.FC<AgentStatusCardProps> = ({
               </svg>
             </div>
             <div>
-              <div className={`text-2xl font-black leading-none tracking-tight ${hi ? "text-white" : "text-[#0D0F23]"}`}>
-                {formatNumber(value)}
-              </div>
-              <div className={`text-xs font-bold mt-2 ${hi ? "text-white/85" : "text-[#6C7193]"}`}>{label}</div>
+              {key === "keywords" && statistics.keywords_researching ? (
+                <>
+                  <div className={`flex items-center gap-2 text-sm font-black leading-none ${hi ? "text-white" : "text-[#5B47FB]"}`}>
+                    <span className="h-3.5 w-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin motion-reduce:animate-none" />
+                    {value > 0 ? formatNumber(value) : t("dashboard.agent.discovering")}
+                  </div>
+                  <div className={`text-xs font-bold mt-2 ${hi ? "text-white/85" : "text-[#6C7193]"}`}>
+                    {value > 0 ? t("dashboard.agent.updatingKeywords") : t("dashboard.agent.researchingKeywords")}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className={`text-2xl font-black leading-none tracking-tight ${hi ? "text-white" : "text-[#0D0F23]"}`}>
+                    {formatNumber(value)}
+                  </div>
+                  <div className={`text-xs font-bold mt-2 ${hi ? "text-white/85" : "text-[#6C7193]"}`}>{label}</div>
+                </>
+              )}
             </div>
           </button>
           );

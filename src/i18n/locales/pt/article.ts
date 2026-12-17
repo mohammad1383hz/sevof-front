@@ -121,7 +121,11 @@ const article: typeof en = {
     "introExisting": "Este foi o prompt usado na imagem. Mude como quiser:",
     "introNew": "Ainda não há prompt. Escreva um para gerar a imagem:",
     "submit": "Gerar de novo",
-    "proOnlyShort": "Só no Pro"
+    "proOnlyShort": "Só no Pro",
+    "createWithPrompt": "Criar uma imagem destacada a partir de um prompt",
+    "noImageIntro": "Este artigo foi criado sem imagem. Se quiser, crie uma imagem destacada com o seu próprio prompt.",
+    "noneOption": "Sem imagem (crio a imagem destacada depois com um prompt)",
+    "noneOptionHint": "O artigo é criado sem nenhuma imagem. Depois você pode gerar uma com o seu próprio prompt no cartão “Imagem destacada”."
   },
   "meta": {
     "title": "Configurações de SEO",
@@ -273,6 +277,74 @@ const article: typeof en = {
     "checkingPlan": "Verificando seu plano…",
     "preparing": "Preparando seu artigo…",
     "autoRefresh": "Esta página se atualiza sozinha — não precisa recarregar."
+  },
+  "research": {
+    "type": {
+      "article": "Artigo",
+      "other": "Página de conteúdo",
+      "shop": "Loja",
+      "marketplace": "Marketplace",
+      "homepage": "Página inicial",
+      "video": "Vídeo",
+      "forum": "Fórum",
+      "reference": "Referência"
+    },
+    "serp": {
+      "commercial": "Principalmente lojas",
+      "commercialInsight": "Para esta pesquisa, o Google mostra sobretudo páginas de venda; o seu artigo é escrito como um guia de compra compacto que leva os leitores aos seus próprios produtos.",
+      "informational": "Principalmente artigos",
+      "informationalInsight": "Para esta pesquisa, o Google mostra artigos práticos; todos os temas que os concorrentes da primeira página abordam estão no seu artigo, além do que falta a eles.",
+      "mixed": "Misto",
+      "mixedInsight": "A primeira página mistura lojas e artigos; o artigo responde à pergunta de quem pesquisa e também o prepara para comprar."
+    },
+    "title": "Análise da primeira página do Google",
+    "checked": "Antes de escrever, os {count} principais resultados do Google para {q} foram analisados",
+    "readPages": {
+      "one": " e o texto de {count} concorrente foi lido",
+      "other": " e os textos de {count} concorrentes foram lidos"
+    },
+    "reading": "Lendo resultados reais do Google para “{title}”…",
+    "realData": "Dados reais do Google",
+    "competitors": "Concorrentes analisados",
+    "sites": {
+      "one": "{count} site",
+      "other": "{count} sites"
+    },
+    "pageOne": "Primeira página do Google",
+    "length": "Tamanho do artigo",
+    "words": {
+      "one": "{count} palavra",
+      "other": "{count} palavras"
+    },
+    "competitorWords": "Concorrentes ≈ {count} palavras",
+    "matched": "Ajustado aos concorrentes",
+    "position": "Posição atual do seu site",
+    "rank": "Posição {count}",
+    "notOnPageOne": "Ainda não está na primeira página",
+    "result": "O que isso significa para o seu artigo:",
+    "references": "📚 Fontes confiáveis para citar no artigo",
+    "headings": {
+      "one": " · {count} título",
+      "other": " · {count} títulos"
+    },
+    "yourSite": "Seu site",
+    "showLess": "Mostrar menos",
+    "showAll": "Mostrar todos os {count} resultados"
+  },
+  "inbound": {
+    "pendingTitle": "Adicionando links a partir de artigos antigos do seu site",
+    "doneTitle": {
+      "one": "{count} artigo antigo do seu site agora tem link para cá",
+      "other": "{count} artigos antigos do seu site agora têm link para cá"
+    },
+    "pendingBody": "Alguns minutos após a publicação, a Sevof cria links para este artigo a partir dos posts antigos mais relevantes do seu site.",
+    "doneBody": "O Google encontra artigos novos por meio de links em páginas que já conhece; esses links aceleram a indexação.",
+    "anchor": "Texto do link:"
+  },
+  "aspect": {
+    "label": "Proporção da imagem destacada",
+    "square": "Quadrada (1:1)",
+    "landscape": "Paisagem (16:9)"
   }
 };
 

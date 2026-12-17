@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "SEO de productos",
       "productFixes": "Detectar y corregir problemas en páginas de producto",
       "productArticles": "Artículos SEO para tus productos",
-      "allPro": "Todo lo de Pro"
+      "allPro": "Todo lo de Pro",
+      "seoDoctorFix": "SEO Doctor: encuentra y corrige los problemas SEO de tu sitio",
+      "seoDoctorFind": "SEO Doctor: encuentra los problemas SEO de tu sitio",
+      "pastArticles": "Actualiza los artículos existentes de tu sitio",
+      "autoRefresh": "Actualización automática de artículos antiguos",
+      "categorySeo": "SEO de páginas de categorías y colecciones"
     },
     "creditsForMonths": "créditos para los {months} meses",
     "notes": {
       "tryFew": "unos pocos productos para probar",
-      "upTo100": "hasta 100 productos por ejecución"
-    }
+      "upTo100": "hasta 100 productos por ejecución",
+      "scan500": "analiza hasta 500 páginas · correcciones con un clic",
+      "scan50": "analiza hasta 50 páginas",
+      "pastArticles": "Preguntas frecuentes, enlaces internos, texto alternativo y contenido actualizado",
+      "manualFree": "manual, con la cuota gratuita"
+    },
+    "perMonthEquivalent": "al mes (equivalente mensual)",
+    "allFeatures": "Todas las funciones de Sevof están desbloqueadas para ti",
+    "articlesWord": {
+      "one": "artículo",
+      "other": "artículos"
+    },
+    "withModel": "con {model}",
+    "withProModel": "con el modelo de alta calidad {model}",
+    "onceToTry": "Una vez, para probar",
+    "overMonths": "Durante {months} meses · {count} artículos al mes",
+    "everyMonth": "Cada mes"
   },
   "cta": {
     "activating": "Activando…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "Creación de contenido",
-    "product": "SEO de productos de la tienda"
+    "product": "SEO de productos de la tienda",
+    "seo": "SEO de todo el sitio"
   },
   "period": {
     "label": "Periodo de facturación",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Gana dinero recomendando Sevof",
     "body": "¿Tienes una página, canal, sitio web o clientes? Recomienda Sevof y gana dinero con tus recomendaciones. Envía una solicitud de colaboración y te contactaremos.",
     "cta": "Solicitar colaboración"
+  },
+  "campaign": {
+    "aria": "Oferta {title}",
+    "offerAria": "Oferta del plan de {months} meses",
+    "extended": "Ampliada",
+    "lastChance": "Última oportunidad, hasta el final del {date}",
+    "until": "Solo hasta el final del {date}",
+    "payOnce": "Paga una vez y despreocúpate durante {months} meses",
+    "headline": "Plan de {months} meses",
+    "perMonth": "al mes",
+    "days": "días",
+    "hours": "horas",
+    "minutes": "min",
+    "seconds": "s",
+    "pick": "Elegir {months} meses",
+    "codeAria": "Código de descuento del {percent}",
+    "codeTitle": "Aquí tienes un código de descuento extra del {percent}",
+    "codeBody": "Funciona en los planes de {months} meses, incluso sobre los precios de oferta. Introdúcelo en el campo del código de descuento al pagar.",
+    "copyAria": "Copiar el código {code}",
+    "copied": "Copiado ✓",
+    "copy": "Copiar",
+    "badge": "Oferta"
+  },
+  "meter": {
+    "usedOf": "{used} de {limit} créditos usados",
+    "noPlan": "Sin plan activo",
+    "remaining": "Quedan {count} créditos",
+    "renew": "Renovar",
+    "topUp": "Recargar",
+    "title": "Créditos usados",
+    "validUntil": "válido hasta el {date}",
+    "of": "de {limit}",
+    "aria": "Porcentaje de créditos usados",
+    "remainingPct": "Quedan {count} créditos ({percent})",
+    "nextQueued": " · tu próximo plan está comprado y empieza automáticamente",
+    "noPlanBody": "No tienes un plan activo; Auto Pilot no escribirá ni publicará artículos.",
+    "exhaustedBody": "Te has quedado sin créditos; la redacción y publicación automática de artículos se ha detenido.",
+    "lowBody": "Solo te queda el {percent} de tus créditos. Consigue ya tu próximo plan para que Auto Pilot siga funcionando sin pausas.",
+    "renewPlan": "Renovar plan",
+    "nextPlan": "Elige tu próximo plan"
   }
 };
 

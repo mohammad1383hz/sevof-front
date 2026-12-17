@@ -121,7 +121,11 @@ const article: typeof en = {
     "introExisting": "Mit diesem Prompt wurde das Bild erstellt. Passen Sie ihn ganz nach Wunsch an:",
     "introNew": "Noch gibt es keinen Prompt. Schreiben Sie einen, um das Bild zu erstellen:",
     "submit": "Neu erstellen",
-    "proOnlyShort": "Nur mit Pro"
+    "proOnlyShort": "Nur mit Pro",
+    "createWithPrompt": "Beitragsbild aus einem Prompt erstellen",
+    "noImageIntro": "Dieser Artikel wurde ohne Bild erstellt. Wenn Sie möchten, erstellen Sie ein Beitragsbild mit Ihrem eigenen Prompt.",
+    "noneOption": "Kein Bild (das Beitragsbild erstelle ich später mit einem Prompt)",
+    "noneOptionHint": "Der Artikel wird ohne Bild erstellt. Danach können Sie in der Karte „Beitragsbild“ mit Ihrem eigenen Prompt eines erzeugen."
   },
   "meta": {
     "title": "SEO-Einstellungen",
@@ -273,6 +277,74 @@ const article: typeof en = {
     "checkingPlan": "Ihr Tarif wird geprüft …",
     "preparing": "Ihr Artikel wird vorbereitet …",
     "autoRefresh": "Diese Seite aktualisiert sich von selbst – kein Neuladen nötig."
+  },
+  "research": {
+    "type": {
+      "article": "Artikel",
+      "other": "Inhaltsseite",
+      "shop": "Shop",
+      "marketplace": "Marktplatz",
+      "homepage": "Startseite",
+      "video": "Video",
+      "forum": "Forum",
+      "reference": "Nachschlagewerk"
+    },
+    "serp": {
+      "commercial": "Überwiegend Shops",
+      "commercialInsight": "Google zeigt für diese Suche vor allem Verkaufsseiten; Ihr Artikel wird als kompakter Kaufratgeber geschrieben, der Leser zu Ihren eigenen Produkten führt.",
+      "informational": "Überwiegend Artikel",
+      "informationalInsight": "Google zeigt für diese Suche Ratgeberartikel; jedes Thema, das die Konkurrenz auf Seite 1 behandelt, steht in Ihrem Artikel – plus das, was ihr fehlt.",
+      "mixed": "Gemischt",
+      "mixedInsight": "Auf Seite 1 stehen Shops und Artikel; der Artikel beantwortet die Frage des Suchenden und bereitet ihn zugleich auf den Kauf vor."
+    },
+    "title": "Analyse von Googles Seite 1",
+    "checked": "Vor dem Schreiben wurden Googles Top-{count}-Ergebnisse für {q} geprüft",
+    "readPages": {
+      "one": " und der Text von {count} Wettbewerber gelesen",
+      "other": " und die Texte von {count} Wettbewerbern gelesen"
+    },
+    "reading": "Echte Google-Ergebnisse für „{title}“ werden gelesen…",
+    "realData": "Echte Google-Daten",
+    "competitors": "Geprüfte Wettbewerber",
+    "sites": {
+      "one": "{count} Website",
+      "other": "{count} Websites"
+    },
+    "pageOne": "Google Seite 1",
+    "length": "Artikellänge",
+    "words": {
+      "one": "{count} Wort",
+      "other": "{count} Wörter"
+    },
+    "competitorWords": "Wettbewerber ≈ {count} Wörter",
+    "matched": "An Wettbewerber angepasst",
+    "position": "Aktuelle Position Ihrer Website",
+    "rank": "Rang {count}",
+    "notOnPageOne": "Noch nicht auf Seite 1",
+    "result": "Was das für Ihren Artikel bedeutet:",
+    "references": "📚 Vertrauenswürdige Quellen zum Zitieren im Artikel",
+    "headings": {
+      "one": " · {count} Überschrift",
+      "other": " · {count} Überschriften"
+    },
+    "yourSite": "Ihre Website",
+    "showLess": "Weniger anzeigen",
+    "showAll": "Alle {count} Ergebnisse anzeigen"
+  },
+  "inbound": {
+    "pendingTitle": "Links aus älteren Artikeln Ihrer Website werden ergänzt",
+    "doneTitle": {
+      "one": "{count} älterer Artikel Ihrer Website verlinkt jetzt hierher",
+      "other": "{count} ältere Artikel Ihrer Website verlinken jetzt hierher"
+    },
+    "pendingBody": "Wenige Minuten nach der Veröffentlichung verlinkt Sevof diesen Artikel aus den passendsten älteren Beiträgen Ihrer Website.",
+    "doneBody": "Google findet neue Artikel über Links auf Seiten, die es bereits kennt; diese Links beschleunigen die Indexierung.",
+    "anchor": "Linktext:"
+  },
+  "aspect": {
+    "label": "Format des Beitragsbilds",
+    "square": "Quadratisch (1:1)",
+    "landscape": "Querformat (16:9)"
   }
 };
 

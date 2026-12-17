@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { DashboardAgent } from "../../types";
-import { CHAT_MODELS, normalizeModelId, type ChatModelOption } from "../article-generate/chatModels";
+import ToggleSwitch from "./ToggleSwitch";
+import { CHAT_MODELS, PRO_MODEL_ID, normalizeModelId, type ChatModelOption } from "../article-generate/chatModels";
+import ManualKeywordsCard from "./ManualKeywordsCard";
 import { IMAGE_MODELS, DEFAULT_IMAGE_MODEL_ID, type ImageModelOption } from "../article-generate/imageModels";
 import { t, formatNumber, formatDate } from "../../i18n";
 
@@ -22,6 +24,9 @@ interface AgentSettingsPanelProps {
     image_model: string | null;
     images_per_article: number;
     image_user_prompt: string | null;
+    image_product_reference?: boolean;
+    cover_aspect_ratio: "1:1" | "16:9";
+    require_idea_approval: boolean;
     article_user_prompt: string | null;
     min_sections: number | null;
     max_sections: number | null;
@@ -274,15 +279,18 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
   const [customInterval, setCustomInterval] = useState<number>(initialIntervalOption === "custom" ? initialIntervalDays : 3);
   const [startHour, setStartHour] = useState<number>(agent.daily_start_hour ?? 9);
 
-  const [contentModel, setContentModel] = useState<string>(normalizeModelId(agent.content_model));
+  const [contentModel, setContentModel] = useState<string>(normalizeModelId(agent.content_model || PRO_MODEL_ID));
 
-  // تولید تصویر همیشه فعال است (دکمه‌ی روشن/خاموش حذف شد)
-  const imageGenerationEnabled = true;
+  // خاموش = مقاله بدون هیچ تصویری منتشر می‌شود (برای سایت‌هایی که گرافیست خودشان عکس می‌گذارد)
+  const [imageGenerationEnabled, setImageGenerationEnabled] = useState<boolean>(agent.image_generation_enabled ?? true);
   const [imageModel, setImageModel] = useState<string>(agent.image_model ?? DEFAULT_IMAGE_MODEL_ID);
   const [imagesPerArticle, setImagesPerArticle] = useState<number>(
     agent.images_per_article && agent.images_per_article > 0 ? agent.images_per_article : 1
   );
   const [imageUserPrompt, setImageUserPrompt] = useState<string>(agent.image_user_prompt ?? "");
+  const [imageProductReference, setImageProductReference] = useState<boolean>(agent.image_product_reference ?? false);
+  const [coverAspectRatio, setCoverAspectRatio] = useState<"1:1" | "16:9">(agent.cover_aspect_ratio ?? "1:1");
+  const [requireIdeaApproval, setRequireIdeaApproval] = useState<boolean>(agent.require_idea_approval ?? false);
 
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [articleUserPrompt, setArticleUserPrompt] = useState<string>(agent.article_user_prompt ?? "");
@@ -296,7 +304,7 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
   const intervalDays = intervalOption === "custom" ? customInterval : Number(intervalOption);
 
   const costPerImage = IMAGE_CREDIT_COST[imageModel] ?? 0;
-  const costPerArticle = costPerImage * imagesPerArticle;
+  const costPerArticle = imageGenerationEnabled ? costPerImage * imagesPerArticle : 0;
   // const costPerCycle = costPerArticle * articleCount;
 
   const shortPreview = useMemo(() => buildShortPreview(articleCount, intervalDays), [articleCount, intervalDays]);
@@ -350,6 +358,9 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
         image_model: imageModel,
         images_per_article: imagesPerArticle,
         image_user_prompt: trimmedImagePrompt ? trimmedImagePrompt : null,
+        image_product_reference: imageProductReference,
+        cover_aspect_ratio: coverAspectRatio,
+        require_idea_approval: requireIdeaApproval,
         article_user_prompt: trimmedArticlePrompt ? trimmedArticlePrompt : null,
         min_sections: min,
         max_sections: max,
@@ -364,6 +375,20 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
   return (
     <div className="mt-4 border-t border-[#E4E5F0]/60 pt-4">
       <h3 className="text-sm font-bold text-[#0D0F23] mb-3">{t("dashboard.settings.title")}</h3>
+
+      <ManualKeywordsCard />
+
+      <div className="mb-4 flex items-start gap-3 rounded-xl border border-[#E4E5F0]/70 bg-[#FAF8F2]/60 p-3">
+        <ToggleSwitch checked={requireIdeaApproval} onChange={setRequireIdeaApproval} label={t("dashboard.settings.approveTopicsAria")} />
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-[#0D0F23]">{t("dashboard.settings.approveTopics")}</p>
+          <p className="text-[11px] leading-5 text-[#6B6459] mt-0.5">
+            {requireIdeaApproval
+              ? t("dashboard.settings.approveTopicsOn")
+              : t("dashboard.settings.approveTopicsOff")}
+          </p>
+        </div>
+      </div>
 
       {/* ردیف اول: همیشه ۵ ستونه تا چیزی به خط بعد نیفتد */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -429,10 +454,30 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
         </div>
       </div>
 
-      {/* تولید تصویر برای مقالات: همیشه فعال است */}
+      {/* تولید تصویر برای مقالات */}
       <div className="mt-6">
-        <h4 className="text-xs font-bold text-[#0D0F23] mb-2">{t("dashboard.settings.imagesTitle")}</h4>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h4 className="text-xs font-bold text-[#0D0F23]">{t("dashboard.settings.imagesTitle")}</h4>
+          <ToggleSwitch checked={imageGenerationEnabled} onChange={setImageGenerationEnabled} label={t("dashboard.settings.imagesTitle")} />
+        </div>
 
+        {imageGenerationEnabled && (
+          <div className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-[#E4E5F0] p-3">
+            <div>
+              <p className="text-xs font-bold text-[#0D0F23]">{t("dashboard.settings.productReference")}</p>
+              <p className="mt-1 text-[11px] leading-6 text-[#6B6459]">
+                {t("dashboard.settings.productReferenceHint")}
+              </p>
+            </div>
+            <ToggleSwitch checked={imageProductReference} onChange={setImageProductReference} label={t("dashboard.settings.productReference")} />
+          </div>
+        )}
+
+        {!imageGenerationEnabled && (
+          <p className="text-[11px] leading-6 text-[#6B6459]">{t("dashboard.settings.noImagesHint")}</p>
+        )}
+
+        {imageGenerationEnabled && (<>
         {/* موبایل: مدل تصویر به‌صورت اینپوت کشویی + تعداد تصویر کنارش */}
         <div className="sm:hidden space-y-3">
           <FieldShell label={t("dashboard.settings.imageModel")} hint={selectedImageModel?.description}>
@@ -485,6 +530,16 @@ const AgentSettingsPanel: React.FC<AgentSettingsPanelProps> = ({ agent, onSave }
             </div>
           </div>
         </div>
+        <div className="mt-3 sm:w-64">
+          <FieldShell label={t("article.aspect.label")}>
+            <CustomSelect
+              value={coverAspectRatio}
+              options={[{ value: "1:1", label: t("article.aspect.square") }, { value: "16:9", label: t("article.aspect.landscape") }]}
+              onChange={setCoverAspectRatio}
+            />
+          </FieldShell>
+        </div>
+        </>)}
       </div>
 
       {/* تنظیمات پیشرفته: پرامپت مقاله + پرامپت تصویر کنار هم، و تعداد بخش‌های مقاله */}

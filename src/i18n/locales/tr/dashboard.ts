@@ -114,7 +114,27 @@ const dashboard: typeof en = {
     "primary": "Ana",
     "difficulty": "Zorluk",
     "analyzing": "Anahtar kelime bulmak için sitenizi analiz ediyoruz. Bu biraz sürebilir…",
-    "empty": "Henüz anahtar kelime bulunamadı."
+    "empty": "Henüz anahtar kelime bulunamadı.",
+    "saveFailed": "Anahtar kelimeler kaydedilemedi.",
+    "added": {
+      "one": "{count} anahtar kelime eklendi.",
+      "other": "{count} anahtar kelime eklendi."
+    },
+    "deleteFailed": "Silinemedi.",
+    "manualTitle": "Sitenizin hedef anahtar kelimeleri",
+    "stats": "{count}/{max} · {pending} yazılmayı bekliyor",
+    "body": "Sitenizin Google'da bulunmasını istediğiniz ifadeleri yazın (her satıra bir tane). Auto Pilot her ifade için diğer konulardan önce bir makale yazar ve onu sitenizdeki ilgili sayfalara bağlar.",
+    "placeholder": "Anahtar kelime 1\nAnahtar kelime 2\nAnahtar kelime 3",
+    "aria": "Hedef anahtar kelimeler, her satıra bir ifade",
+    "saving": "Kaydediliyor…",
+    "addCount": {
+      "one": "{count} ifade ekle",
+      "other": "{count} ifade ekle"
+    },
+    "add": "Ekle",
+    "written": "· yazıldı",
+    "queued": "· sırada",
+    "remove": "“{keyword}” kaldır"
   },
   "difficulty": {
     "Low": "Kolay",
@@ -168,7 +188,10 @@ const dashboard: typeof en = {
     "enable": "Aç",
     "enabling": "Açılıyor…",
     "onTitle": "Otomatik pilot açık",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "discovering": "Keşfediliyor…",
+    "updatingKeywords": "Anahtar kelimeler güncelleniyor",
+    "researchingKeywords": "Siteniz analiz ediliyor ve anahtar kelimeler aranıyor"
   },
   "settings": {
     "title": "Otomatik pilot ayarları",
@@ -233,7 +256,14 @@ const dashboard: typeof en = {
     "imagePromptHint": "Boş bırakırsanız istem makaleye göre oluşturulur.",
     "imagePromptPlaceholder": "ör. Sıcak renkler, görselde yazı olmasın",
     "summary": "Özet",
-    "save": "Ayarları kaydet"
+    "save": "Ayarları kaydet",
+    "approveTopicsAria": "Makaleleri yazmadan önce konuları onayla",
+    "approveTopics": "Konular yazılmadan önce onaylamama izin ver",
+    "approveTopicsOn": "Yeni konular “İçerik fırsatları” bölümünde onayınızı bekler; yalnızca açtığınız konular yazılır.",
+    "approveTopicsOff": "Auto Pilot en iyi konuyu seçer ve kendisi yazar.",
+    "productReference": "Gerçek ürün fotoğrafını kullan",
+    "productReferenceHint": "Makale mağazanızdaki bir ürünle ilgiliyse, ürünün gerçek fotoğrafı görsel referansı olarak kullanılır; böylece şekil, renk ve ambalaj orijinaliyle eşleşir (yalnızca ücretli paketler).",
+    "noImagesHint": "Makaleler görselsiz oluşturulur ve yayınlanır; görselleri sitenize kendiniz ekleyin."
   },
   "wp": {
     "title": "WordPress bağlantısı",

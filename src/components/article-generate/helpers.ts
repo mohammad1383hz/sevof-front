@@ -23,9 +23,3 @@ export function activeStepIndex(article: Article): number {
   if (article.status === "failed") return failedStepIndex(article);
   return STATUS_TO_STEP[article.status];
 }
-
-export const scoreColor = (score: number): string =>
-  score >= 80 ? "text-emerald-600" : score >= 60 ? "text-amber-600" : "text-rose-600";
-
-export const scoreBarColor = (score: number): string =>
-  score >= 80 ? "bg-emerald-500" : score >= 60 ? "bg-amber-500" : "bg-rose-500";

@@ -18,6 +18,7 @@ export interface ImageCardArticle {
   image_alt?: string | null;
   image_error?: string | null;
   image_prompt?: string | null;
+  image_count?: number | null;
 }
 
 interface ArticleImageCardProps<T extends ImageCardArticle> {
@@ -45,7 +46,12 @@ export function ArticleImageCard<T extends ImageCardArticle>({
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [regenerateError, setRegenerateError] = useState<string | null>(null);
 
-  if (!article.image_status) return null;
+  // "No image" article: it has no image yet, but the user can create a featured image from a prompt
+  // image_status is not nullable; for an article without images it stays "pending"
+  const withoutImage =
+    article.image_count === 0 && (!article.image_status || article.image_status === "pending");
+
+  if (!article.image_status && !withoutImage) return null;
 
   const imageUrl = article.image_url
     ? article.image_url.startsWith("http")
@@ -88,6 +94,8 @@ export function ArticleImageCard<T extends ImageCardArticle>({
     ? t("article.image.generatingShort")
     : isOpen
     ? t("article.image.closeEditor")
+    : withoutImage
+    ? `🖼️ ${t("article.image.createWithPrompt")}`
     : status === "failed"
     ? t("article.image.retryPrompt")
     : `✏️ ${t("article.image.editPrompt")}`;
@@ -96,10 +104,14 @@ export function ArticleImageCard<T extends ImageCardArticle>({
     <div className="rounded-2xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-black text-slate-900">🖼️ {t("article.image.featured")}</h3>
-        {(status === "pending" || status === "generating") && <Spinner />}
+        {!withoutImage && (status === "pending" || status === "generating") && <Spinner />}
       </div>
 
-      {status === "generated" && imageUrl ? (
+      {withoutImage ? (
+        <div className="rounded-xl bg-slate-50 p-4">
+          <p className="text-xs text-slate-500 leading-6">{t("article.image.noImageIntro")}</p>
+        </div>
+      ) : status === "generated" && imageUrl ? (
         <div className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
           <div className="flex justify-center">
             <img
@@ -137,7 +149,7 @@ export function ArticleImageCard<T extends ImageCardArticle>({
         {t("article.image.tip")}
       </p>
 
-      {(status === "generated" || status === "failed") && (
+      {(withoutImage || status === "generated" || status === "failed") && (
         <div className="mt-3">
           <button
             type="button"

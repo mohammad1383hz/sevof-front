@@ -9,17 +9,11 @@ export function statusToPhase(status: string): Phase {
   return "queued";
 }
 
-/** فقط دامنه معتبر قبول می‌شود — بدون http/https، بدون مسیر یا فاصله */
+/** Accept a valid domain only — no path, query or spaces (a leading http/https is ignored) */
 export function isValidDomain(raw: string): boolean {
-  let value = raw.trim();
-  if (!value) return false;
-
-  // اگه پروتکل داشت (http:// یا https://)، حذفش کن و باقی رو چک کن
-  value = value.replace(/^https?:\/\//i, "");
-
-  if (!value) return false;
-  if (/\s/.test(value)) return false; // فاصله ممنوع
-  if (value.includes("/") || value.includes("?") || value.includes("@")) return false; // مسیر/کوئری ممنوع
+  const value = raw.trim().replace(/^https?:\/\//i, "");
+  if (!value || /\s/.test(value)) return false;
+  if (value.includes("/") || value.includes("?") || value.includes("@")) return false;
 
   const domainRegex = /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
   return domainRegex.test(value);

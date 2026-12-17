@@ -5,13 +5,15 @@ const growth = {
     "near_first_page": "Close to page one",
     "declining": "Falling clicks",
     "low_ctr": "Good rank, few clicks",
-    "manual": "Your request"
+    "manual": "Your request",
+    "inbound_link": "Link to a new article"
   },
   "reasonHint": {
     "near_first_page": "It's on Google's second page; a more complete article can reach page one.",
     "declining": "Clicks dropped compared with last month; the text and title need refreshing.",
     "low_ctr": "It ranks well but gets few clicks; its Google title and description need to be more compelling.",
-    "manual": ""
+    "manual": "",
+    "inbound_link": "This post now links to a new article on your site so Google finds and indexes it faster."
   },
   "status": {
     "queued": "Queued",
@@ -102,7 +104,11 @@ const growth = {
     "showAll": "Show all ({count})",
     "noDataYet": "There's no Google data for your published articles yet. It usually takes a few days to a few weeks for Google to show a new article.",
     "fetching": "Fetching data from Google; this usually takes less than a minute.",
-    "firstSync": "Click “Fetch fresh data” to see your results. From then on the data refreshes automatically every day."
+    "firstSync": "Click “Fetch fresh data” to see your results. From then on the data refreshes automatically every day.",
+    "reconnectHint": "Click “Disconnect / switch account” and connect again; on Google's page, also tick the Search Console access box.",
+    "propertiesFailed": "Couldn't get the list of Search Console sites from Google.",
+    "promptPlaceholder": "What you want from this update, e.g. expand the pricing section or link to the services page.",
+    "addPrompt": "+ Custom prompt for this update"
   },
   "progress": {
     "queued": "Queued",
@@ -130,7 +136,9 @@ const growth = {
     "cost": "This version cost {credits} credits · publishing is free and you can revert to the previous version.",
     "discard": "Discard",
     "sending": "Sending…",
-    "publish": "Publish on site"
+    "publish": "Publish on site",
+    "articleTitle": "Article title",
+    "keepMeta": "Keep the current Google title and description (all other changes are published)"
   },
   "audit": {
     "kindSevof": "Sevof article",
@@ -160,7 +168,11 @@ const growth = {
     "score": "Score {score}",
     "notUsed": "Not used by Auto Pilot",
     "include": "Give “{title}” back to Auto Pilot",
-    "exclude": "Exclude “{title}” from Auto Pilot"
+    "exclude": "Exclude “{title}” from Auto Pilot",
+    "awaiting": "Awaiting approval",
+    "awaitingYou": "Awaiting your approval",
+    "bodyApproval": "If “Approve topics before writing” is on in your automation settings, new topics wait for your approval and are only written once you switch them on.",
+    "approve": "Approve “{title}” for writing"
   },
   "workspace": {
     "changeN": "Change ",
@@ -204,7 +216,12 @@ const growth = {
     "before": "Before:",
     "failedTitle": "The update didn't go through",
     "reading": "Reading the article from your site",
-    "showingPrevious": "Showing the previous version"
+    "showingPrevious": "Showing the previous version",
+    "instructionsLabel": "What you want from this update (optional)",
+    "instructionsPlaceholder": "e.g. expand the pricing section, use a more formal tone, link to the services page…",
+    "instructionsHint": "Leave it empty to update based on the Google analysis.",
+    "updateAgain": "Update again",
+    "creditRange": "About {min}–{max} credits"
   },
   "past": {
     "filter": {
@@ -239,10 +256,10 @@ const growth = {
     "progress": "{fetched} of {total}",
     "appearHere": "Articles appear here as they are read.",
     "info1": "Before publishing you see the old and new versions side by side, and nothing changes on your site until you approve.",
-    "info2": "Each article is checked for internal links, outdated dates, freshness and length; “Needs update” means a serious issue or a Google opportunity.",
-    "info3": "Updates bring the text up to today's date and add internal links to related articles on your site (especially newer Sevof articles).",
-    "info4": "Images, videos, tables, existing links and main headings are left untouched.",
-    "info5": "You can restore the previous version any time; WordPress also keeps it under the post's Revisions.",
+    "info2": "Each article is checked for internal links, outdated dates, freshness, length, FAQs, extra H1 headings and images without alt text; “Needs update” means a serious issue or a Google opportunity.",
+    "info3": "Updates are measured against the searcher's intent: the intro answers the search directly, missing subtopics and FAQs (with FAQ schema) are added, the text is brought up to date and internal links to related articles on your site are added.",
+    "info4": "Updates cover the main keyword and related concepts, open with a direct answer and a clear definition, grow the FAQ to 5 questions and show the last-updated date at the top of the article.",
+    "info5": "Images, videos, tables, existing links and main headings stay where they are; only images without alt text get one, and tables scroll horizontally on mobile.",
     "gscHint": "Search Console isn't connected; connect it from {link} to see the articles whose update brings the most clicks first.",
     "filterLabel": "Filter articles",
     "searchPlaceholder": "Search article titles…",
@@ -255,7 +272,9 @@ const growth = {
     "pagination": "Pagination",
     "prev": "Previous",
     "page": "Page {page} of {pages}",
-    "next": "Next"
+    "next": "Next",
+    "info6": "You can restore the previous version any time.",
+    "info6Wp": "You can restore the previous version any time; WordPress also keeps it under the post's Revisions."
   },
   "referral": {
     "step1Title": "Send a request",
@@ -344,6 +363,44 @@ const growth = {
     "categoryLink": "The current product description doesn't link to its category. On approval, the first mention of the category name links to {link} (if it isn't mentioned, a short linked sentence is added at the end). The rest of the text is untouched.",
     "proposed": "Suggested",
     "inList": "In the results list; not published yet"
+  },
+  "demand": {
+    "seen": "Seen {count} times on Google",
+    "seenHint": "Real searches for this topic in your site's Search Console, last 28 days",
+    "suggest": "Google suggests this phrase",
+    "suggestHint": "Google only suggests phrases that people really search for",
+    "partial": "The broader topic gets searches",
+    "partialHint": "This exact phrase is searched less, but the topic itself is searched on Google",
+    "low": "Low search volume",
+    "lowHint": "This phrase gets few searches on Google; it's good for niche coverage, not for lots of traffic",
+    "phrase": "Target phrase:"
+  },
+  "auto": {
+    "feature1": "Internal links to related articles on your site",
+    "feature2": "FAQs in Sevof's style",
+    "feature3": "Your site banner",
+    "feature4": "Updated dates and Google title",
+    "saveFailed": "Not saved. Please try again.",
+    "title": "Article updates",
+    "on": "On",
+    "body": "Every day, one older article on your site that needs updating is made more complete and current with Google data.",
+    "bodyPublish": "Updates are published straight to your site (following the “Article writing” publish setting).",
+    "bodyReview": "Each update waits for your approval in “Update past articles”.",
+    "settings": "⚙️ Settings",
+    "upgrade": "Upgrade to Pro",
+    "toggleAria": "Automatic daily article updates",
+    "seeArticles": "See articles that need updating →"
+  },
+  "instructions": {
+    "example": "Example:\n• Formal, expert tone; address the reader as “you”\n• Every pricing article covers what drives the price and how to request a quote from us\n• FAQ with exactly 5 questions\n• The conclusion invites readers to contact our sales team",
+    "saved": "Saved; applies from the next update.",
+    "title": "Custom update instructions",
+    "on": "On",
+    "body": "Write your team's guidelines line by line. On every update (manual or automatic) the AI puts them above the general rules; only images, links, tables and main headings stay locked, and no statistics, prices or sources are ever made up. If a guideline isn't possible within that structure, the update summary says why.",
+    "remove": "Remove instructions",
+    "saving": "Saving…",
+    "save": "Save",
+    "showDate": "After every real update, show “Last updated: date” at the top of the article"
   }
 };
 

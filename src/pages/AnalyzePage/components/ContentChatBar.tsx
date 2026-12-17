@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { t, formatNumber } from "../../../i18n";
+import CreditMeter from "../../../components/CreditMeter";
 
 export type ContentChatMode =
   | "trend_opportunities"
   | "keyword_clusters"
-  | "content_gap";
+  | "content_gap"
+  // پیام آزاد بدون انتخاب دکمه‌ی آماده: سرور تشخیص می‌دهد چه می‌خواهد
+  | "free_chat";
 
 export type ContentChatEntityOption = {
   name: string;
@@ -148,9 +151,7 @@ export function ContentChatBar({
     ? QUICK_ACTIONS.find((action) => action.mode === selectedMode) ?? null
     : null;
 
-  // برای منطق ارسال (mode/label ارسالی) وقتی کاربر چیزی انتخاب نکرده، از گزینه‌ی اول به‌عنوان fallback استفاده می‌شود
-  // بدون اینکه این fallback در UI به‌صورت active نمایش داده شود
-  const effectiveAction = selectedAction ?? QUICK_ACTIONS[0];
+  // بدون انتخاب دکمه‌ی آماده، پیام «free_chat» است (قبلاً همیشه «موضوع مقاله» فرض می‌شد و هر پیامی پیشنهاد مقاله می‌ساخت)
 
   // باگ قبلی: این پرچم فقط برای مود «فرصت‌های محتوایی بر اساس ترند» چک
   // می‌شد (`effectiveAction.mode === "trend_opportunities"`) و برای دو مود
@@ -178,8 +179,8 @@ export function ContentChatBar({
     try {
       const accepted = await onSend({
         message: text,
-        mode: effectiveAction.mode,
-        label: effectiveAction.label,
+        mode: selectedAction ? selectedAction.mode : "free_chat",
+        label: selectedAction ? selectedAction.label : t("analyze.chatBar.chat"),
         entity_name: selectedEntity?.name,
         entity_scope: selectedEntity?.scope,
       });
@@ -416,6 +417,10 @@ export function ContentChatBar({
             </svg>
           )}
         </button>
+      </div>
+      {/* کردیت باقی‌مانده کنار ورودی چت؛ بعد از هر پیام (پایان sending) دوباره خوانده می‌شود */}
+      <div className="flex justify-end px-3 pb-2.5 -mt-1">
+        <CreditMeter variant="pill" refreshKey={sending || isSubmitting} />
       </div>
     </div>
   );

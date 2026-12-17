@@ -55,8 +55,12 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [properties, setProperties] = useState<Array<{ property_url: string; permission_level: string | null }> | null>(null);
+  const [propertiesError, setPropertiesError] = useState<string | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [showAllArticles, setShowAllArticles] = useState(false);
+  /** پرامپت دلخواه برای یک نوبت آپدیت: شناسه‌ی مقاله‌ی باز و متن آن */
+  const [promptFor, setPromptFor] = useState<string | number | null>(null);
+  const [promptText, setPromptText] = useState("");
 
   const load = useCallback(async () => {
     const res = await searchConsoleInsightsService.get(siteId);
@@ -94,6 +98,8 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
     if (!connected || data?.property || properties !== null) return;
     searchConsoleService.properties(siteId).then(async (res) => {
       const list = res.success ? res.data?.properties ?? [] : [];
+      // خطای گوگل (مثلاً دسترسی سرچ کنسول در صفحه‌ی گوگل تیک نخورده) را با «سایتی نیست» اشتباه نگیریم
+      setPropertiesError(res.success ? null : res.message || t("growth.gsc.propertiesFailed"));
       setProperties(list);
       if (list.length === 1) {
         await searchConsoleService.selectProperty(siteId, list[0].property_url);
@@ -248,7 +254,10 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
         <div className="rounded-xl border border-[#E4E5F0] p-4">
           <p className="text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.pickProperty")}</p>
           {properties === null && <p className="mt-2 text-xs text-[#9A9DB8]">{t("growth.gsc.loadingList")}</p>}
-          {properties?.length === 0 && (
+          {propertiesError && (
+            <p role="alert" className="mt-2 text-xs leading-6 text-[#B3453A]">{propertiesError} {t("growth.gsc.reconnectHint")}</p>
+          )}
+          {properties?.length === 0 && !propertiesError && (
             <p className="mt-2 text-xs leading-6 text-[#B3453A]">{t("growth.gsc.noProperties")}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
@@ -271,6 +280,11 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       {!loading && data?.property?.sync_status === "failed" && (
         <div role="alert" className="mb-3 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-[11px] leading-6 text-[#B3453A] sm:text-xs">
           {t("growth.gsc.syncFailed")}
+          {data.property.last_sync_error && (
+            <span dir="auto" className="mt-1 block break-words text-[10px] opacity-80 sm:text-[11px]">
+              {data.property.last_sync_error}
+            </span>
+          )}
         </div>
       )}
 
@@ -331,11 +345,42 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                       <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
                         {REASON_HINT[o.reason]} {t("growth.gsc.potential", { clicks: o.potential_clicks })}
                       </p>
+                      {promptFor === o.id ? (
+                        <textarea
+                          value={promptText}
+                          onChange={(e) => setPromptText(e.target.value.slice(0, 1000))}
+                          rows={2}
+                          maxLength={1000}
+                          autoFocus
+                          placeholder={t("growth.gsc.promptPlaceholder")}
+                          className="mt-2 w-full rounded-xl border border-[#E4E5F0] bg-white p-2 text-[11px] leading-6 text-[#3B3F5C] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPromptFor(o.id);
+                            setPromptText("");
+                          }}
+                          className="mt-1 text-[11px] font-bold text-[#5B47FB] hover:underline"
+                        >
+                          {t("growth.gsc.addPrompt")}
+                        </button>
+                      )}
                     </div>
                     <button
                       type="button"
                       disabled={busyKey !== null}
-                      onClick={() => run(`refresh:${o.id}`, () => searchConsoleInsightsService.startRefresh(siteId, o.id))}
+                      onClick={() =>
+                        run(`refresh:${o.id}`, () =>
+                          searchConsoleInsightsService.startRefresh(siteId, o.id, promptFor === o.id ? promptText : undefined)
+                        ).then((ok) => {
+                          if (ok && promptFor === o.id) {
+                            setPromptFor(null);
+                            setPromptText("");
+                          }
+                        })
+                      }
                       className="shrink-0 rounded-xl bg-[#5B47FB] px-3.5 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-60 sm:text-xs"
                     >
                       {busyKey === `refresh:${o.id}` ? t("growth.gsc.starting") : t("growth.gsc.updateArticle")}
@@ -355,9 +400,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                 <p className="mt-0.5 text-[11px] leading-6 text-[#6C7193]">
                   {!data.automation.has_paid_plan
                     ? t("growth.gsc.autoProOnly")
-                    : !data.automation.agent_enabled
-                      ? t("growth.gsc.autoNeedsAgent")
-                      : data.automation.auto_publish
+                    : data.automation.auto_publish
                         ? t("growth.gsc.autoPublishes")
                         : t("growth.gsc.autoForReview")}
                 </p>
@@ -365,7 +408,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
               {data.automation.has_paid_plan ? (
                 <ToggleSwitch
                   checked={data.automation.refresh_enabled}
-                  disabled={busyKey === "auto-refresh" || !data.automation.agent_enabled}
+                  disabled={busyKey === "auto-refresh"}
                   onChange={toggleAutoRefresh}
                   label={t("growth.gsc.autoRefreshToggle")}
                 />
@@ -425,6 +468,11 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                             {STATUS_LABEL[r.status].text}
                           </span>
                           {r.trigger === "agent" && <span>{t("growth.gsc.automation")}</span>}
+                          {r.reason === "inbound_link" && (
+                            <span className="rounded-full bg-[#EFEDFF] px-2 py-0.5 font-bold text-[#4935E0]" title={r.summary ?? ""}>
+                              🔗 {t("growth.reason.inbound_link")}
+                            </span>
+                          )}
                           {r.changed_sections > 0 && <span>· {t("growth.gsc.sections", { count: r.changed_sections })}</span>}
                           {r.meta_changed && <span>· {t("growth.gsc.googleTitle")}</span>}
                           {r.credit_used > 0 && <span>· {t("growth.gsc.credits", { credits: fa(r.credit_used) })}</span>}

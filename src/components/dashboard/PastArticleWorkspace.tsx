@@ -91,6 +91,10 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [view, setView] = useState<"new" | "old">("new");
   const [busy, setBusy] = useState<"start" | "apply" | "discard" | "revert" | null>(null);
+  /** پرامپت دلخواه کاربر برای همین نوبت آپدیت */
+  const [instructions, setInstructions] = useState("");
+  // اغلب عنوان و توضیح گوگل فعلی بهتر است؛ کاربر می‌تواند فقط همین دو را دست‌نخورده نگه دارد
+  const [keepMeta, setKeepMeta] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const readerRef = useRef<HTMLDivElement>(null);
 
@@ -148,11 +152,12 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
   }, [onClose, busy]);
 
   const start = async () => {
+    // پرامپت دلخواه کاربر برای همین نوبت (اختیاری)
     setBusy("start");
     setError(null);
     setDetail(null);
     setStartedAt(new Date().toISOString());
-    const res = await pastArticlesService.startRefresh(siteId, article.id);
+    const res = await pastArticlesService.startRefresh(siteId, article.id, instructions);
     setBusy(null);
     if (!res.success || !res.data?.data) {
       setStartedAt(null);
@@ -168,13 +173,12 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
     if (action === "revert" && !window.confirm(t("growth.gsc.confirmRevert"))) return;
     setBusy(action);
     setError(null);
-    const call =
+    const res =
       action === "apply"
-        ? searchConsoleInsightsService.applyRefresh
+        ? await searchConsoleInsightsService.applyRefresh(siteId, refreshId, keepMeta)
         : action === "revert"
-          ? searchConsoleInsightsService.revertRefresh
-          : searchConsoleInsightsService.discardRefresh;
-    const res = await call(siteId, refreshId);
+          ? await searchConsoleInsightsService.revertRefresh(siteId, refreshId)
+          : await searchConsoleInsightsService.discardRefresh(siteId, refreshId);
     setBusy(null);
     if (!res.success) {
       setError(res.message || t("growth.gsc.actionFailed"));
@@ -320,6 +324,21 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                 {content && !content.editable ? (
                   <p className="rounded-xl border border-[#E4E5F0] bg-white p-3 text-xs leading-6 text-[#6C7193]">{content.not_editable_message}</p>
                 ) : (
+                  <>
+                  <label className="mt-3 block text-xs font-bold text-[#3B3F5C]">
+                    {t("growth.workspace.instructionsLabel")}
+                    <textarea
+                      value={instructions}
+                      onChange={(e) => setInstructions(e.target.value.slice(0, 1000))}
+                      rows={3}
+                      maxLength={1000}
+                      placeholder={t("growth.workspace.instructionsPlaceholder")}
+                      className="mt-1.5 w-full rounded-xl border border-[#E4E5F0] bg-white p-2.5 text-xs leading-6 font-normal text-[#3B3F5C] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+                    />
+                    <span className="mt-1 block text-[10px] font-normal text-[#9A9DB8]">
+                      {t("growth.workspace.instructionsHint")}
+                    </span>
+                  </label>
                   <button
                     type="button"
                     onClick={start}
@@ -333,6 +352,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                       </span>
                     )}
                   </button>
+                  </>
                 )}
               </>
             )}
@@ -383,6 +403,19 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                     ))}
                   </div>
 
+                  {phase === "ready" && metaChanged && (
+                    <label className="mt-3 flex items-center gap-2 text-[11px] font-bold text-[#3B3F5C]">
+                      <input
+                        type="checkbox"
+                        checked={keepMeta}
+                        onChange={(e) => setKeepMeta(e.target.checked)}
+                        disabled={!!busy}
+                        className="h-3.5 w-3.5 accent-[#5B47FB]"
+                      />
+                      {t("growth.preview.keepMeta")}
+                    </label>
+                  )}
+
                   {phase === "ready" ? (
                     <div className="mt-3 flex gap-2">
                       <button
@@ -421,6 +454,22 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         {busy === "revert" ? "…" : t("growth.gsc.revert")}
                       </button>
                     </div>
+                  )}
+                  {/* مقاله‌ی آپدیت‌شده هم باید دوباره آپدیت شود (مثلاً بعد از بهتر شدن موتور یا کامل‌تر شدن لینک‌ها) */}
+                  {phase === "applied" && content?.editable !== false && (
+                    <button
+                      type="button"
+                      onClick={start}
+                      disabled={!!busy}
+                      className="mt-2 w-full rounded-xl border border-[#5B47FB]/40 bg-white px-3 py-2.5 text-xs font-bold text-[#4935E0] hover:bg-[#EFEDFF] disabled:opacity-60"
+                    >
+                      {t("growth.workspace.updateAgain")}
+                      {article.estimate && (
+                        <span className="block text-[10px] font-normal opacity-80">
+                          {article.estimate.min === article.estimate.max ? t("growth.gsc.creditEstimate", { credits: fa(article.estimate.max) }) : t("growth.workspace.creditRange", { min: fa(article.estimate.min), max: fa(article.estimate.max) })}
+                        </span>
+                      )}
+                    </button>
                   )}
                 </div>
 

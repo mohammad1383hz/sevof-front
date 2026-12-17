@@ -5,13 +5,15 @@ const growth: typeof en = {
     "near_first_page": "Perto da página 1",
     "declining": "Queda de cliques",
     "low_ctr": "Boa posição, poucos cliques",
-    "manual": "Seu pedido"
+    "manual": "Seu pedido",
+    "inbound_link": "Link para um artigo novo"
   },
   "reasonHint": {
     "near_first_page": "Está na segunda página do Google; um artigo mais completo pode chegar à primeira.",
     "declining": "Os cliques caíram em relação ao mês passado; o texto e o título precisam ser atualizados.",
     "low_ctr": "Tem boa posição, mas recebe poucos cliques; o título e a descrição no Google precisam ser mais atraentes.",
-    "manual": ""
+    "manual": "",
+    "inbound_link": "Este post agora tem link para um artigo novo do seu site, para que o Google o encontre e indexe mais rápido."
   },
   "status": {
     "queued": "Na fila",
@@ -114,7 +116,11 @@ const growth: typeof en = {
     "showAll": "Mostrar tudo ({count})",
     "noDataYet": "Ainda não há dados do Google para seus artigos publicados. O Google costuma levar de alguns dias a algumas semanas para mostrar um artigo novo.",
     "fetching": "Buscando dados do Google; geralmente leva menos de um minuto.",
-    "firstSync": "Clique em “Buscar dados novos” para ver seus resultados. Depois disso, os dados são atualizados automaticamente todos os dias."
+    "firstSync": "Clique em “Buscar dados novos” para ver seus resultados. Depois disso, os dados são atualizados automaticamente todos os dias.",
+    "reconnectHint": "Clique em “Desconectar / trocar de conta” e conecte de novo; na página do Google, marque também a caixa de acesso ao Search Console.",
+    "propertiesFailed": "Não foi possível obter do Google a lista de sites do Search Console.",
+    "promptPlaceholder": "O que você quer desta atualização, por ex. ampliar a seção de preços ou criar link para a página de serviços.",
+    "addPrompt": "+ Prompt personalizado para esta atualização"
   },
   "progress": {
     "queued": "Na fila",
@@ -142,7 +148,9 @@ const growth: typeof en = {
     "cost": "Esta versão custou {credits} créditos · publicar é grátis e você pode voltar à versão anterior.",
     "discard": "Descartar",
     "sending": "Enviando…",
-    "publish": "Publicar no site"
+    "publish": "Publicar no site",
+    "articleTitle": "Título do artigo",
+    "keepMeta": "Manter o título e a descrição atuais do Google (todas as outras alterações são publicadas)"
   },
   "audit": {
     "kindSevof": "Artigo do Sevof",
@@ -175,7 +183,11 @@ const growth: typeof en = {
     "score": "Pontuação {score}",
     "notUsed": "Não usada pelo Auto Pilot",
     "include": "Devolver “{title}” ao Auto Pilot",
-    "exclude": "Excluir “{title}” do Auto Pilot"
+    "exclude": "Excluir “{title}” do Auto Pilot",
+    "awaiting": "Aguardando aprovação",
+    "awaitingYou": "Aguardando a sua aprovação",
+    "bodyApproval": "Se “Aprovar temas antes de escrever” estiver ativado nas suas configurações de automação, os novos temas aguardam a sua aprovação e só são escritos quando você os ativa.",
+    "approve": "Aprovar “{title}” para ser escrito"
   },
   "workspace": {
     "changeN": "Alteração ",
@@ -225,7 +237,12 @@ const growth: typeof en = {
     "before": "Antes:",
     "failedTitle": "A atualização não foi concluída",
     "reading": "Lendo o artigo do seu site",
-    "showingPrevious": "Mostrando a versão anterior"
+    "showingPrevious": "Mostrando a versão anterior",
+    "instructionsLabel": "O que você quer desta atualização (opcional)",
+    "instructionsPlaceholder": "por ex. ampliar a seção de preços, usar um tom mais formal, criar link para a página de serviços…",
+    "instructionsHint": "Deixe vazio para atualizar com base na análise do Google.",
+    "updateAgain": "Atualizar de novo",
+    "creditRange": "Cerca de {min}–{max} créditos"
   },
   "past": {
     "filter": {
@@ -260,10 +277,10 @@ const growth: typeof en = {
     "progress": "{fetched} de {total}",
     "appearHere": "Os artigos aparecem aqui conforme são lidos.",
     "info1": "Antes de publicar, você vê a versão antiga e a nova lado a lado, e nada muda no seu site sem a sua aprovação.",
-    "info2": "Cada artigo é verificado quanto a links internos, datas antigas, atualidade e tamanho; “Precisa de atualização” indica um problema sério ou uma oportunidade no Google.",
-    "info3": "As atualizações deixam o texto em dia e adicionam links internos para artigos relacionados do seu site (principalmente os do Sevof mais recentes).",
-    "info4": "Imagens, vídeos, tabelas, links existentes e títulos principais não são alterados.",
-    "info5": "Você pode restaurar a versão anterior quando quiser; o WordPress também a guarda nas revisões do post.",
+    "info2": "Cada artigo é verificado quanto a links internos, datas desatualizadas, atualidade, tamanho, perguntas frequentes, H1 extras e imagens sem texto alternativo; “Precisa de atualização” indica um problema sério ou uma oportunidade no Google.",
+    "info3": "As atualizações seguem a intenção de busca: a introdução responde diretamente à pesquisa, subtemas e perguntas frequentes ausentes (com schema FAQ) são adicionados, o texto é atualizado e são incluídos links internos para artigos relacionados do seu site.",
+    "info4": "As atualizações cobrem a palavra-chave principal e conceitos relacionados, começam com uma resposta direta e uma definição clara, ampliam as perguntas frequentes para 5 e mostram a data da última atualização no topo do artigo.",
+    "info5": "Imagens, vídeos, tabelas, links existentes e títulos principais continuam onde estão; só as imagens sem texto alternativo recebem um, e as tabelas rolam na horizontal no celular.",
     "gscHint": "O Search Console não está conectado; conecte-o em {link} para ver primeiro os artigos cuja atualização traz mais cliques.",
     "filterLabel": "Filtrar artigos",
     "searchPlaceholder": "Pesquisar nos títulos…",
@@ -279,7 +296,9 @@ const growth: typeof en = {
     "pagination": "Paginação",
     "prev": "Anterior",
     "page": "Página {page} de {pages}",
-    "next": "Próxima"
+    "next": "Próxima",
+    "info6": "Você pode restaurar a versão anterior a qualquer momento.",
+    "info6Wp": "Você pode restaurar a versão anterior a qualquer momento; o WordPress também a guarda nas revisões do post."
   },
   "referral": {
     "step1Title": "Envie um pedido",
@@ -368,6 +387,44 @@ const growth: typeof en = {
     "categoryLink": "A descrição atual do produto não tem link para a categoria. Ao aprovar, a primeira menção ao nome da categoria vai apontar para {link} (se não houver, uma frase curta com o link é adicionada no fim). O resto do texto não muda.",
     "proposed": "Sugerido",
     "inList": "Na lista de resultados; ainda não publicado"
+  },
+  "demand": {
+    "seen": "Visto {count} vezes no Google",
+    "seenHint": "Pesquisas reais sobre este tema no Search Console do seu site, últimos 28 dias",
+    "suggest": "O Google sugere esta frase",
+    "suggestHint": "O Google só sugere frases que as pessoas realmente pesquisam",
+    "partial": "O tema geral tem pesquisas",
+    "partialHint": "Esta frase exata é menos pesquisada, mas o tema em si é pesquisado no Google",
+    "low": "Baixo volume de pesquisa",
+    "lowHint": "Esta frase tem poucas pesquisas no Google; boa para cobrir um nicho, não para muito tráfego",
+    "phrase": "Frase-alvo:"
+  },
+  "auto": {
+    "feature1": "Links internos para artigos relacionados do seu site",
+    "feature2": "Perguntas frequentes no estilo Sevof",
+    "feature3": "Banner do seu site",
+    "feature4": "Datas e título do Google atualizados",
+    "saveFailed": "Não foi salvo. Tente novamente.",
+    "title": "Atualizações de artigos",
+    "on": "Ativado",
+    "body": "Todos os dias, um artigo antigo do seu site que precisa de atualização fica mais completo e atual com dados do Google.",
+    "bodyPublish": "As atualizações são publicadas diretamente no seu site (seguindo a configuração de publicação de “Redação de artigos”).",
+    "bodyReview": "Cada atualização aguarda a sua aprovação em “Atualizar artigos antigos”.",
+    "settings": "⚙️ Configurações",
+    "upgrade": "Fazer upgrade para Pro",
+    "toggleAria": "Atualizações diárias automáticas de artigos",
+    "seeArticles": "Ver artigos que precisam de atualização →"
+  },
+  "instructions": {
+    "example": "Exemplo:\n• Tom formal e especializado; tratar o leitor por “você”\n• Todo artigo sobre preços explica o que influencia o preço e como pedir um orçamento\n• Perguntas frequentes com exatamente 5 perguntas\n• A conclusão convida o leitor a falar com a nossa equipe de vendas",
+    "saved": "Salvo; vale a partir da próxima atualização.",
+    "title": "Instruções de atualização personalizadas",
+    "on": "Ativado",
+    "body": "Escreva as diretrizes da sua equipe linha por linha. Em cada atualização (manual ou automática), a IA as coloca acima das regras gerais; apenas imagens, links, tabelas e títulos principais ficam bloqueados, e nenhuma estatística, preço ou fonte é inventado. Se uma diretriz não for possível dentro dessa estrutura, o resumo da atualização explica o motivo.",
+    "remove": "Remover instruções",
+    "saving": "Salvando…",
+    "save": "Salvar",
+    "showDate": "Após cada atualização real, mostrar “Última atualização: data” no topo do artigo"
   }
 };
 

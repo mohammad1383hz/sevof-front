@@ -9,7 +9,7 @@ const SEVERITY_CLS = {
 } as const;
 
 const KIND_LABEL: Record<RefreshNewLink["kind"], string> = {
-  get youtix() { return t("growth.audit.kindSevof"); },
+  get sevof() { return t("growth.audit.kindSevof"); },
   get product() { return t("growth.audit.kindProduct"); },
   get post() { return t("growth.audit.kindPost"); },
 };

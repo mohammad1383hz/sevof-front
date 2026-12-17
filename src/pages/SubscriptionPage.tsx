@@ -7,15 +7,15 @@ import type {
   BillingPeriodMonths,
   SubscriptionUsageStats,
   SubscriptionUsageStatsActive,
-  ExitSurveyReason,
-  ExitSurveyTrigger,
   DiscountInfo,
 } from "../services/api";
+// مودال کارت به کارت فعلاً از صفحه برداشته شده (خرید مستقیم با درگاه)؛ فقط وضعیت درخواست‌های قبلی نمایش داده می‌شود
 import { usePageVisitLogger } from "../hooks/usePageVisitLogger";
-import ExitSurveyModal from "../components/ExitSurveyModal";
 import DiscountBanner from "../components/DiscountBanner";
 import { t, formatNumber as fmtNumber, formatDate } from "../i18n";
 import { tx } from "../i18n/rich";
+import CampaignBanner from "../components/CampaignBanner";
+import CampaignCodeCard from "../components/CampaignCodeCard";
 import TrustBadge from "../components/TrustBadge";
 import ChartShowcase from "../components/ChartShowcase";
 
@@ -214,7 +214,7 @@ const QueuedPlanBanner: React.FC<{ planName: string; planCredit: number | null }
 /* ------------------------------------------------------------------ */
 
 const BILLING_PERIODS: BillingPeriodMonths[] = [1, 3, 6];
-const DEFAULT_BILLING_PERIOD: BillingPeriodMonths = 3;
+const DEFAULT_BILLING_PERIOD: BillingPeriodMonths = 6; // our suggestion; the page opens on 6 months
 
 const periodLabel = (months: number) => (months === 1 ? t("billing.period.monthly") : t("billing.period.months", { months }));
 
@@ -230,15 +230,13 @@ const planPeriodFor = (plan: Plan, months: BillingPeriodMonths): PlanPeriod =>
     credit: Number(plan.credit),
   };
 
-/** «۷» → ۷ (برای ضرب تعداد مقاله در تعداد ماه) */
-const faDigitsToNumber = (value: string) =>
-  Number(value.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))));
-
 const PeriodSwitcher: React.FC<{
   value: BillingPeriodMonths;
   onChange: (months: BillingPeriodMonths) => void;
   bestDiscount: Record<number, number>;
-}> = ({ value, onChange, bestDiscount }) => (
+  /** مدت پیشنهادی کمپین فعال (بلک فرایدی)؛ برچسب «محبوب‌ترین» جایش را به برچسب کمپین می‌دهد */
+  campaignMonths?: number | null;
+}> = ({ value, onChange, bestDiscount, campaignMonths }) => (
   <div className="mb-5 flex justify-center">
     <div
       role="radiogroup"
@@ -273,9 +271,13 @@ const PeriodSwitcher: React.FC<{
             >
               {discount > 0 ? t("billing.period.upTo", { percent: formatPercent(discount) }) : t("billing.period.noCommitment")}
             </span>
-            {months === DEFAULT_BILLING_PERIOD && (
-              <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-l from-[#B08D57] to-[#DDBB86] px-2 py-0.5 text-[9px] font-bold text-white shadow-sm">
-                {t("billing.period.popular")}
+            {months === (campaignMonths ?? DEFAULT_BILLING_PERIOD) && (
+              <span
+                className={`absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold text-white shadow-sm ${
+                  campaignMonths ? "bg-gradient-to-r rtl:bg-gradient-to-l from-rose-600 to-rose-500" : "bg-gradient-to-r rtl:bg-gradient-to-l from-[#B08D57] to-[#DDBB86]"
+                }`}
+              >
+                {campaignMonths ? `🔥 ${t("billing.campaign.badge")}` : t("billing.period.popular")}
               </span>
             )}
           </button>
@@ -299,7 +301,7 @@ interface PlanFeature {
 }
 
 interface PlanFeatureGroup {
-  kind: "content" | "product";
+  kind: "seo" | "content" | "product";
   title: string;
   items: PlanFeature[];
 }
@@ -307,22 +309,65 @@ interface PlanFeatureGroup {
 interface StaticPlanConfig {
   badge: string | null;
   highlight: boolean;
+  /** همه‌ی امکانات یوتیکس فعال است (پلن‌های پولی؛ بک‌اند فقط «پولی/رایگان» را چک می‌کند) */
+  allFeatures?: boolean;
   period: string;
   tagline: string;
-  articles: { count: string; label: string }[];
+  /** مقاله‌ی ماهانه‌ی پلن؛ once یعنی یک‌بار (پلن رایگان)، نه هر ماه */
+  articles: { perMonth: number; model: string; once?: boolean } | null;
   groups: PlanFeatureGroup[];
   ctaText: string;
 }
 
-// متن‌ها هنگام رندر ساخته می‌شوند تا با زبان انتخاب‌شده‌ی کاربر هماهنگ باشند.
+// Built at render time so the copy follows the user's chosen language.
+/** Paid-plan features — Pro and Pro Plus have the same features and differ only in article volume. */
+const paidSeoGroup = (): PlanFeatureGroup => ({
+  kind: "seo",
+  title: t("billing.groups.seo"),
+  items: [
+    { text: t("billing.plans.features.seoDoctorFix"), note: t("billing.plans.notes.scan500"), badge: t("billing.plans.newBadge") },
+    { text: t("billing.plans.features.pastArticles"), note: t("billing.plans.notes.pastArticles"), badge: t("billing.plans.newBadge") },
+    { text: t("billing.plans.features.autoRefresh") },
+  ],
+});
+
+const paidProductGroup = (): PlanFeatureGroup => ({
+  kind: "product",
+  title: t("billing.groups.product"),
+  items: [
+    { text: t("billing.plans.features.productFixes"), note: t("billing.plans.notes.upTo100") },
+    { text: t("billing.plans.features.categorySeo"), badge: t("billing.plans.newBadge") },
+    { text: t("billing.plans.features.productArticles"), badge: t("billing.plans.newBadge") },
+  ],
+});
+
+const paidContentItems = (): PlanFeature[] => [
+  { text: t("billing.plans.features.automation") },
+  { text: t("billing.plans.features.wpPublish") },
+  { text: t("billing.plans.features.imageModels") },
+  { text: t("billing.plans.features.internalLinks") },
+  { text: t("billing.plans.features.duplicates") },
+  { text: t("billing.plans.features.customHtml") },
+  { text: t("billing.plans.features.api") },
+];
+
 const buildStaticPlanConfig = (): StaticPlanConfig[] => [
   {
     badge: null,
     highlight: false,
     period: t("billing.plans.alwaysFree"),
     tagline: t("billing.plans.free.tagline"),
-    articles: [{ count: formatNumber(1), label: t("billing.plans.free.articles") }],
+    articles: { perMonth: 1, model: "Sevof Mini", once: true },
     groups: [
+      {
+        kind: "seo",
+        title: t("billing.groups.seo"),
+        items: [
+          { text: t("billing.plans.features.seoDoctorFind"), note: t("billing.plans.notes.scan50") },
+          { text: t("billing.plans.features.pastArticles"), note: t("billing.plans.notes.manualFree") },
+          { text: t("billing.plans.features.autoRefresh"), included: false },
+        ],
+      },
       {
         kind: "content",
         title: t("billing.groups.content"),
@@ -347,71 +392,42 @@ const buildStaticPlanConfig = (): StaticPlanConfig[] => [
   {
     badge: null,
     highlight: false,
+    allFeatures: true,
     period: t("billing.plans.perMonth"),
     tagline: t("billing.plans.pro.tagline"),
-    articles: [{ count: formatNumber(7), label: t("billing.plans.paidArticles") }],
+    articles: { perMonth: 7, model: "Sevof 2 Pro" },
     groups: [
-      {
-        kind: "content",
-        title: t("billing.groups.content"),
-        items: [
-          { text: t("billing.plans.features.automation") },
-          { text: t("billing.plans.features.wpPublish") },
-          { text: t("billing.plans.features.multiImage") },
-          { text: t("billing.plans.features.imageModels") },
-          { text: t("billing.plans.features.duplicates") },
-          { text: t("billing.plans.features.internalLinks") },
-          { text: t("billing.plans.features.customHtml") },
-          { text: t("billing.plans.features.api") },
-        ],
-      },
-      {
-        kind: "product",
-        title: t("billing.groups.product"),
-        items: [
-          { text: t("billing.plans.features.productFixes"), note: t("billing.plans.notes.upTo100") },
-          { text: t("billing.plans.features.productArticles"), badge: t("billing.plans.newBadge") },
-        ],
-      },
+      paidSeoGroup(),
+      paidProductGroup(),
+      { kind: "content", title: t("billing.groups.content"), items: paidContentItems() },
     ],
     ctaText: t("billing.plans.pro.cta"),
   },
   {
     badge: t("billing.plans.popular"),
     highlight: true,
+    allFeatures: true,
     period: t("billing.plans.perMonth"),
     tagline: t("billing.plans.proPlus.tagline"),
-    articles: [{ count: formatNumber(20), label: t("billing.plans.paidArticles") }],
+    articles: { perMonth: 20, model: "Sevof 2 Pro" },
     groups: [
+      paidSeoGroup(),
+      paidProductGroup(),
       {
         kind: "content",
         title: t("billing.groups.content"),
-        items: [
-          { text: t("billing.plans.features.allPro") },
-          { text: t("billing.plans.features.multiImage"), badge: t("billing.plans.newBadge") },
-          { text: t("billing.plans.features.advancedLinks") },
-          { text: t("billing.plans.features.priority") },
-        ],
-      },
-      {
-        kind: "product",
-        title: t("billing.groups.product"),
-        items: [
-          { text: t("billing.plans.features.productFixes"), note: t("billing.plans.notes.upTo100") },
-          { text: t("billing.plans.features.productArticles"), badge: t("billing.plans.newBadge") },
-        ],
+        items: [...paidContentItems(), { text: t("billing.plans.features.priority") }],
       },
     ],
     ctaText: t("billing.plans.proPlus.cta"),
   },
 ];
-
 const buildFallbackConfig = (): StaticPlanConfig => ({
   badge: null,
   highlight: false,
   period: t("billing.plans.perMonth"),
   tagline: "",
-  articles: [],
+  articles: null,
   groups: [],
   ctaText: t("billing.plans.choose"),
 });
@@ -454,6 +470,21 @@ const BagIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+const ShieldIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 20 20" fill="none" className={className}>
+    <path
+      d="M10 2.5l6 2.3v4.6c0 3.8-2.6 6.9-6 8.1-3.4-1.2-6-4.3-6-8.1V4.8l6-2.3z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path d="M7.3 10l1.9 1.9 3.6-3.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** ترتیب گروه‌ها در همه‌ی کارت‌ها یکی است تا کنار هم مقایسه شوند */
+const GROUP_ORDER: Record<PlanFeatureGroup["kind"], number> = { seo: 0, product: 1, content: 2 };
+
 
 
 
@@ -468,27 +499,29 @@ const PlanFeatureGroupBlock: React.FC<{ group: PlanFeatureGroup; dark: boolean }
   dark,
 }) => {
   const isProduct = group.kind === "product";
-  const GroupIcon = isProduct ? BagIcon : DocIcon;
+  const isSeo = group.kind === "seo";
+  const GroupIcon = isSeo ? ShieldIcon : isProduct ? BagIcon : DocIcon;
 
-  const boxCls = isProduct
+  const boxCls = isSeo
+    ? dark
+      ? "rounded-2xl border border-[#9CC0EE]/25 bg-[#9CC0EE]/[0.07] p-3"
+      : "rounded-2xl border border-[#2B5C9E]/15 bg-[#EEF3FA] p-3"
+    : isProduct
     ? dark
       ? "rounded-2xl border border-[#D9D4FF]/25 bg-[#D9D4FF]/[0.07] p-3"
       : "rounded-2xl border border-[#5B47FB]/15 bg-[#F3F1FF] p-3"
     : "";
-  const titleCls = isProduct
+  const accentCls = isSeo
+    ? dark
+      ? "text-[#9CC0EE]"
+      : "text-[#2B5C9E]"
+    : isProduct
     ? dark
       ? "text-[#D9D4FF]"
       : "text-[#5B47FB]"
-    : dark
-    ? "text-[#9A9DB8]"
-    : "text-[#7D819F]";
-  const checkCls = isProduct
-    ? dark
-      ? "text-[#D9D4FF]"
-      : "text-[#5B47FB]"
-    : dark
-    ? "text-[#DDBB86]"
-    : "text-[#5B47FB]";
+    : null;
+  const titleCls = accentCls ?? (dark ? "text-[#9A9DB8]" : "text-[#7D819F]");
+  const checkCls = accentCls ?? (dark ? "text-[#DDBB86]" : "text-[#5B47FB]");
 
   return (
     <div className={boxCls}>
@@ -945,7 +978,7 @@ const FALLBACK_BACK_PATH = "/dashboard";
 /** ورود به «کسب درآمد با معرفی»: فقط از صفحه‌ی پلن‌ها (در منوی اصلی نیست). */
 const ReferralCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => (
   <section aria-labelledby="referral-card-title" className="mt-10 sm:mt-14">
-    <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="min-w-0">
         <h2 id="referral-card-title" className="text-base font-extrabold sm:text-lg">
           {t("billing.referral.title")}
@@ -984,22 +1017,14 @@ const SubscriptionPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const [exitModalOpen, setExitModalOpen] = useState(false);
-  const [exitTrigger, setExitTrigger] = useState<ExitSurveyTrigger>("back_button");
-  const [submittingSurvey, setSubmittingSurvey] = useState(false);
-
   const [activeDiscount, setActiveDiscount] = useState<DiscountInfo | null>(null);
-  const [grantedDiscount, setGrantedDiscount] = useState<DiscountInfo | null>(null);
+  const [appliedDiscountPercent, setAppliedDiscountPercent] = useState(0);
 
   const [discountModalPlan, setDiscountModalPlan] = useState<Plan | null>(null);
   const [discountCodeInput, setDiscountCodeInput] = useState("");
   const [discountCodeError, setDiscountCodeError] = useState<string | null>(null);
   const [discountCodeApplied, setDiscountCodeApplied] = useState(false);
 
-  const eligibleRef = useRef(false);
-  const surveyResolvedRef = useRef(false);
-  const pendingBackNavigationRef = useRef(false);
-  const guardPushedRef = useRef(false);
   const plansGridRef = useRef<HTMLDivElement>(null); // برای اسکرول از بنر «کردیت رو به اتمام» به سمت کارت‌های پلن
 
   const fetchAll = async () => {
@@ -1114,116 +1139,13 @@ const SubscriptionPage: React.FC = () => {
     return Math.round((currentUsed / combinedLimit) * 100);
   })();
 
-  const eligibleForSurvey = !loading && !hasActivePaidPlan;
-
-  const hasValidActiveDiscount = !!activeDiscount && (activeDiscount.seconds_left ?? 0) > 0;
-
-  useEffect(() => {
-    eligibleRef.current = eligibleForSurvey;
-  }, [eligibleForSurvey]);
-
-  useEffect(() => {
-    if (eligibleForSurvey && !guardPushedRef.current && !surveyResolvedRef.current) {
-      guardPushedRef.current = true;
-      window.history.pushState({ __exitGuard: true }, "", window.location.href);
-    }
-  }, [eligibleForSurvey]);
-
-  useEffect(() => {
-    const handlePopState = () => {
-      if (eligibleRef.current && !surveyResolvedRef.current) {
-        window.history.pushState({ __exitGuard: true }, "", window.location.href);
-        guardPushedRef.current = true;
-        pendingBackNavigationRef.current = true;
-        setExitTrigger("back_button");
-        setExitModalOpen(true);
-        return;
-      }
-
-      if (guardPushedRef.current) {
-        guardPushedRef.current = false;
-        window.history.back();
-      }
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const proceedBack = () => {
-    if (guardPushedRef.current) {
-      guardPushedRef.current = false;
-      if (window.history.length > 3) {
-        window.history.go(-2);
-      } else {
-        navigate(FALLBACK_BACK_PATH, { replace: true });
-      }
-      return;
-    }
-
+  // بازگشت مستقیم، بدون نظرسنجی خروج
+  const handleBack = () => {
     if (window.history.length > 2) {
       navigate(-1);
     } else {
       navigate(FALLBACK_BACK_PATH, { replace: true });
     }
-  };
-
-  const handleBack = () => {
-    if (eligibleRef.current && !surveyResolvedRef.current) {
-      pendingBackNavigationRef.current = true;
-      setExitTrigger("back_button");
-      setExitModalOpen(true);
-      return;
-    }
-    proceedBack();
-  };
-
-  const resolveAndMaybeExit = () => {
-    surveyResolvedRef.current = true;
-    setExitModalOpen(false);
-    setGrantedDiscount(null);
-    if (pendingBackNavigationRef.current) {
-      pendingBackNavigationRef.current = false;
-      proceedBack();
-    }
-  };
-
-  const handleSurveySubmit = async (reason: ExitSurveyReason) => {
-    setSubmittingSurvey(true);
-    try {
-      const res = await subscriptionService.submitExitSurvey({
-        trigger_type: exitTrigger,
-        reason_key: reason,
-      });
-
-      const rawDiscount = res.success && res.data ? res.data.discount : null;
-      const discount = rawDiscount ? withSecondsLeft(rawDiscount) : null;
-
-      if (discount) {
-        setActiveDiscount(discount);
-        setGrantedDiscount(discount);
-        surveyResolvedRef.current = true;
-        setSubmittingSurvey(false);
-        return;
-      }
-
-      setSubmittingSurvey(false);
-      resolveAndMaybeExit();
-    } catch {
-      setSubmittingSurvey(false);
-      resolveAndMaybeExit();
-    }
-  };
-
-  const handleContinueWithDiscount = () => {
-    pendingBackNavigationRef.current = false;
-    setExitModalOpen(false);
-    setGrantedDiscount(null);
-  };
-
-  const handleSurveyDismiss = () => {
-    resolveAndMaybeExit();
   };
 
   const handleSubscribe = async (planId: string, periodMonths: BillingPeriodMonths): Promise<boolean> => {
@@ -1232,18 +1154,17 @@ const SubscriptionPage: React.FC = () => {
     setSuccessMsg(null);
     let redirecting = false;
     try {
-      const discountCode =
-        activeDiscount && (activeDiscount.seconds_left ?? 0) > 0 ? activeDiscount.code : undefined;
+      const discountCode = discountCodeApplied
+        ? discountCodeInput.trim()
+        : activeDiscount && (activeDiscount.seconds_left ?? 0) > 0 ? activeDiscount.code : undefined;
 
       const res = await subscriptionService.subscribe(planId, discountCode, periodMonths);
       if (res.success && res.data) {
         if ("payment_url" in res.data) {
           redirecting = true;
-          surveyResolvedRef.current = true;
           window.location.href = res.data.payment_url;
           return true;
         }
-        surveyResolvedRef.current = true;
         setSuccessMsg(res.data.message || t("billing.success.activated"));
         await fetchAll();
         await fetchActiveDiscount();
@@ -1267,7 +1188,7 @@ const SubscriptionPage: React.FC = () => {
   };
 
   const handleStartClick = (plan: Plan) => {
-    if (hasValidActiveDiscount && !plan.is_free && planPeriodFor(plan, effectivePeriod).final_price > 0) {
+    if (!plan.is_free && planPeriodFor(plan, effectivePeriod).final_price > 0) {
       setDiscountModalPlan(plan);
       setDiscountCodeInput("");
       setDiscountCodeError(null);
@@ -1278,8 +1199,8 @@ const SubscriptionPage: React.FC = () => {
   };
 
   const handleApplyDiscountCode = () => {
-    if (!activeDiscount) return;
-    const entered = discountCodeInput.trim();
+    if (!discountModalPlan) return;
+    const entered = discountCodeInput.trim().toUpperCase();
 
     if (!entered) {
       setDiscountCodeError(t("billing.discountModal.required"));
@@ -1287,12 +1208,21 @@ const SubscriptionPage: React.FC = () => {
       return;
     }
 
-    if (entered.toUpperCase() !== activeDiscount.code.toUpperCase()) {
+    // Personal/active discount, or the sale campaign's public code (valid only for its periods).
+    // The backend re-validates the code when the checkout session is created.
+    const months = planPeriodFor(discountModalPlan, effectivePeriod).months;
+    const campaignCode = campaign?.code ?? null;
+    const matchesActive = !!activeDiscount && entered === activeDiscount.code.toUpperCase();
+    const matchesCampaign =
+      !!campaignCode && entered === campaignCode.code.toUpperCase() && campaignCode.months.includes(months);
+
+    if (!matchesActive && !matchesCampaign) {
       setDiscountCodeError(t("billing.discountModal.invalid"));
       setDiscountCodeApplied(false);
       return;
     }
 
+    setAppliedDiscountPercent(matchesCampaign && campaignCode ? campaignCode.percent : activeDiscount?.percentage ?? 0);
     setDiscountCodeError(null);
     setDiscountCodeApplied(true);
   };
@@ -1316,12 +1246,6 @@ const SubscriptionPage: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (!hasValidActiveDiscount && discountModalPlan) {
-      handleCancelDiscountModal();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasValidActiveDiscount]);
 
   const sortedPlans = useMemo(
     () => [...plans].sort((a, b) => a.final_price - b.final_price),
@@ -1342,6 +1266,36 @@ const SubscriptionPage: React.FC = () => {
     );
     return result;
   }, [plans]);
+
+  // Active sale campaign from the server; without one, the standing offer card shows the 6-month plan
+  const campaign = supportsPeriods ? plans.find((p) => p.campaign)?.campaign ?? null : null;
+  const campaignDeals = (supportsPeriods ? campaign?.months ?? [DEFAULT_BILLING_PERIOD] : [])
+    .filter((m) => BILLING_PERIODS.includes(m) && (bestDiscount[m] ?? 0) > 0)
+    .map((m) => ({ months: m, discount: bestDiscount[m] }))
+    .sort((a, b) => b.discount - a.discount || b.months - a.months);
+  const campaignMonths: BillingPeriodMonths | null = campaignDeals[0]?.months ?? null;
+
+  // Highlighted plan only: monthly equivalent over the offered period vs. paying monthly
+  const offerPrices = campaignMonths
+    ? sortedPlans
+        .filter((p, index) => !p.is_free && getStaticConfig(index).highlight)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          monthlyText: money(fromCents(planPeriodFor(p, campaignMonths).monthly_price)),
+          wasText: money(fromCents(planPeriodFor(p, 1).final_price)),
+        }))
+    : [];
+
+  // When a sale starts, the period switcher opens on the sale period
+  useEffect(() => {
+    if (campaignMonths) setBillingPeriod(campaignMonths);
+  }, [campaignMonths]);
+
+  const pickCampaignPeriod = (months: number) => {
+    setBillingPeriod(months as BillingPeriodMonths);
+    plansGridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const activePeriodMonths = active?.period_months ?? 1;
   const queuedPeriodMonths = (usage as { queued_period_months?: number | null } | null)?.queued_period_months;
@@ -1391,6 +1345,18 @@ const SubscriptionPage: React.FC = () => {
       </div>
 
       <div className="mx-auto max-w-5xl px-4">
+        {!loading && campaign?.code && <CampaignCodeCard code={campaign.code} />}
+
+        {!loading && campaignMonths && (
+          <CampaignBanner
+            campaign={campaign}
+            deals={campaignDeals}
+            offers={offerPrices}
+            onPick={pickCampaignPeriod}
+            onExpire={fetchAll} // sale ended → reload regular prices from the server
+          />
+        )}
+
         {!loading && activeDiscount && (
           <DiscountBanner discount={activeDiscount} onExpire={() => setActiveDiscount(null)} />
         )}
@@ -1414,7 +1380,12 @@ const SubscriptionPage: React.FC = () => {
         )}
 
         {!loading && supportsPeriods && (
-          <PeriodSwitcher value={billingPeriod} onChange={setBillingPeriod} bestDiscount={bestDiscount} />
+          <PeriodSwitcher
+            value={billingPeriod}
+            onChange={setBillingPeriod}
+            bestDiscount={bestDiscount}
+            campaignMonths={campaign ? campaignMonths : null}
+          />
         )}
 
         {loading ? (
@@ -1429,20 +1400,22 @@ const SubscriptionPage: React.FC = () => {
             className="flex scroll-mt-20 flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-5"
           >
             {sortedPlans.map((plan, index) => {
-              const cfg = getStaticConfig(index);
+              const base = getStaticConfig(index);
+              // تعداد مقاله‌ی ماهانه از خود پلن (article_limit) تا با تغییر سقف در بک‌اند، صفحه هم درست بماند
+              const cfg =
+                base.articles && !base.articles.once && plan.article_limit > 0
+                  ? { ...base, articles: { ...base.articles, perMonth: plan.article_limit } }
+                  : base;
               const isCurrent = active?.plan_slug === plan.slug;
               const isBlockedFreeDowngrade = plan.is_free && hasActivePaidPlan && !isCurrent;
               // پلن رایگان در کل عمر حساب فقط یک‌بار مجازه — حتی اگه همین
               // الان روی همون پلن رایگان باشی، نباید بتونی «تمدیدش» کنی.
               const isBlockedFreeReissue = plan.is_free && hasUsedFreePlan;
 
-              // --- جدید: تشخیص پلنِ در صف، و بلاک‌کردن بقیه‌ی پلن‌ها وقتی
-              // یک پلن دیگه از قبل در صفه (دقیقاً هماهنگ با محدودیت بک‌اند:
-              // هر کاربر فقط یک اسلات صف در هر لحظه داره) ---
+              // A queued plan only gets a label; any number of plans can be queued
               const isQueuedPlan =
                 hasQueuedSubscription &&
                 (queuedPlanSlug ? queuedPlanSlug === plan.slug : queuedPlanName === plan.name);
-              const isBlockedByOtherQueue = hasQueuedSubscription && !isCurrent && !isQueuedPlan;
 
               // توجه: isCurrent دیگه به‌تنهایی دکمه رو غیرفعال نمی‌کنه — کاربر
               // باید بتونه همیشه پلن فعلی‌ش رو دوباره بخره تا برای تمدید
@@ -1451,9 +1424,7 @@ const SubscriptionPage: React.FC = () => {
               const isDisabled =
                 subscribingId === plan.id ||
                 isBlockedFreeDowngrade ||
-                isBlockedFreeReissue ||
-                isQueuedPlan ||
-                isBlockedByOtherQueue;
+                isBlockedFreeReissue;
 
               const period = planPeriodFor(plan, effectivePeriod);
               const isMultiMonth = period.months > 1;
@@ -1470,7 +1441,6 @@ const SubscriptionPage: React.FC = () => {
               let buttonLabel = cfg.ctaText;
               if (subscribingId === plan.id) buttonLabel = t("billing.cta.activating");
               else if (isQueuedPlan) buttonLabel = t("billing.cta.queued");
-              else if (isBlockedByOtherQueue) buttonLabel = t("billing.cta.otherQueued");
               else if (isBlockedFreeReissue) buttonLabel = t("billing.cta.alreadyUsed");
               else if (isBlockedFreeDowngrade) buttonLabel = t("billing.cta.unavailable");
               else if (isCurrent) buttonLabel = t("billing.cta.renew");
@@ -1564,7 +1534,7 @@ const SubscriptionPage: React.FC = () => {
                           cfg.highlight ? "text-[#9A9DB8]" : "text-[#9A9DB8]"
                         }`}
                       >
-                        {cfg.period}
+                        {isFreeDisplay ? cfg.period : isMultiMonth ? t("billing.plans.perMonthEquivalent") : cfg.period}
                       </span>
                       {!isFreeDisplay && isMultiMonth && (
                         <div
@@ -1588,47 +1558,58 @@ const SubscriptionPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div
-                      className={`mb-4 flex flex-col items-center gap-2 rounded-2xl px-4 py-3.5 text-center ${
-                        cfg.highlight ? "bg-white/[0.06]" : "bg-[#F7F7FC]"
-                      }`}
-                    >
-                      <div className="flex items-baseline gap-1.5">
-                        <span
-                          className={`text-xl font-extrabold ${
-                            cfg.highlight ? "text-[#DDBB86]" : "text-[#5B47FB]"
-                          }`}
-                        >
-                          {formatNumber(period.credit)}
-                        </span>
-                        <span
-                          className={`text-[11px] font-medium ${
-                            cfg.highlight ? "text-[#C9CBDD]" : "text-[#5A5F80]"
-                          }`}
-                        >
-                          {isMultiMonth ? t("billing.plans.creditsForMonths", { months: period.months }) : t("billing.plans.credits")}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col items-center gap-0.5">
-                        {cfg.articles.map((item, i) => (
+                    {/* articles for the whole period — replaces "credits", which meant little to users */}
+                    {cfg.articles && (
+                      <div
+                        className={`mb-4 flex flex-col items-center rounded-2xl px-4 py-3.5 text-center ${
+                          cfg.highlight ? "bg-white/[0.06]" : "bg-[#F3F1FF]"
+                        }`}
+                      >
+                        <div className="flex items-baseline gap-1.5">
                           <span
-                            key={i}
-                            className={`text-[11.5px] font-medium leading-snug ${
+                            className={`text-[32px] font-black leading-none ${
                               cfg.highlight ? "text-[#DDBB86]" : "text-[#5B47FB]"
                             }`}
                           >
-                            ≈ {isMultiMonth ? formatNumber(faDigitsToNumber(item.count) * period.months) : item.count}{" "}
-                            {item.label}
+                            {formatNumber(cfg.articles.once ? cfg.articles.perMonth : cfg.articles.perMonth * period.months)}
                           </span>
-                        ))}
+                          <span className={`text-[15px] font-bold ${cfg.highlight ? "text-[#F6F6FB]" : "text-[#0D0F23]"}`}>
+                            {t("billing.plans.articlesWord", { count: cfg.articles.once ? cfg.articles.perMonth : cfg.articles.perMonth * period.months })}
+                          </span>
+                        </div>
+                        <span className={`mt-1 text-[12px] font-semibold ${cfg.highlight ? "text-[#C9CBDD]" : "text-[#3B3F5C]"}`}>
+                          {tx(cfg.articles.once ? "billing.plans.withModel" : "billing.plans.withProModel", {
+                            model: <span dir="ltr">{cfg.articles.model}</span>,
+                          })}
+                        </span>
+                        <span
+                          className={`mt-2 rounded-full px-3 py-0.5 text-[11px] font-bold ${
+                            cfg.highlight ? "bg-white/10 text-[#F6F6FB]" : "bg-white text-[#5B47FB]"
+                          }`}
+                        >
+                          {cfg.articles.once
+                            ? t("billing.plans.onceToTry")
+                            : isMultiMonth
+                            ? t("billing.plans.overMonths", { months: formatNumber(period.months), count: formatNumber(cfg.articles.perMonth) })
+                            : t("billing.plans.everyMonth")}
+                        </span>
                       </div>
-                    </div>
+                    )}
 
                     <div className="mb-4 flex flex-1 flex-col gap-3 text-start">
-                      {/* product SEO first so it lines up across cards and is seen at a glance */}
+                      {cfg.allFeatures && (
+                        <p
+                          className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold ${
+                            cfg.highlight ? "bg-[#DDBB86]/15 text-[#F0D9A8]" : "bg-[#EFEDFF] text-[#4935E0]"
+                          }`}
+                        >
+                          <CheckIcon className="h-4 w-4 shrink-0" />
+                          {t("billing.plans.allFeatures")}
+                        </p>
+                      )}
+                      {/* site SEO, then products, then content — aligned across every card */}
                       {[...cfg.groups]
-                        .sort((a, b) => Number(b.kind === "product") - Number(a.kind === "product"))
+                        .sort((a, b) => GROUP_ORDER[a.kind] - GROUP_ORDER[b.kind])
                         .map((group) => (
                         <PlanFeatureGroupBlock
                           key={group.kind}
@@ -1644,8 +1625,6 @@ const SubscriptionPage: React.FC = () => {
                       title={
                         isQueuedPlan
                           ? t("billing.hints.queued")
-                          : isBlockedByOtherQueue
-                          ? t("billing.hints.otherQueued")
                           : isBlockedFreeReissue
                           ? t("billing.hints.freeUsed")
                           : isBlockedFreeDowngrade
@@ -1719,22 +1698,12 @@ const SubscriptionPage: React.FC = () => {
         {!loading && <FaqSection />}
       </div>
 
-      <ExitSurveyModal
-        open={exitModalOpen}
-        triggerType={exitTrigger}
-        submitting={submittingSurvey}
-        grantedDiscount={grantedDiscount}
-        onSubmit={handleSurveySubmit}
-        onContinueWithDiscount={handleContinueWithDiscount}
-        onDismiss={handleSurveyDismiss}
-      />
-
       {discountModalPlan && (
         <DiscountCodeModal
           open={!!discountModalPlan}
           planName={`${discountModalPlan.name} · ${periodLabel(planPeriodFor(discountModalPlan, effectivePeriod).months)}`}
           priceAmount={fromCents(planPeriodFor(discountModalPlan, effectivePeriod).final_price)}
-          discountPercentage={activeDiscount?.percentage ?? 0}
+          discountPercentage={appliedDiscountPercent}
           codeInput={discountCodeInput}
           onChangeCode={(value) => {
             setDiscountCodeInput(value);

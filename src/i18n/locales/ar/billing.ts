@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "سيو المنتجات",
       "productFixes": "اكتشاف مشكلات صفحات المنتجات وإصلاحها",
       "productArticles": "مقالات SEO لمنتجاتك",
-      "allPro": "كل ما في خطة Pro"
+      "allPro": "كل ما في خطة Pro",
+      "seoDoctorFix": "طبيب SEO: اكتشف مشكلات SEO في موقعك وأصلحها",
+      "seoDoctorFind": "طبيب SEO: اكتشف مشكلات SEO في موقعك",
+      "pastArticles": "تحديث المقالات الموجودة في موقعك",
+      "autoRefresh": "تحديث تلقائي للمقالات القديمة",
+      "categorySeo": "SEO لصفحات التصنيفات والمجموعات"
     },
     "creditsForMonths": "رصيد لكامل الأشهر ({months})",
     "notes": {
       "tryFew": "بضعة منتجات للتجربة",
-      "upTo100": "حتى 100 منتج في كل دفعة"
-    }
+      "upTo100": "حتى 100 منتج في كل دفعة",
+      "scan500": "يفحص حتى 500 صفحة · إصلاح بنقرة واحدة",
+      "scan50": "يفحص حتى 50 صفحة",
+      "pastArticles": "أسئلة شائعة وروابط داخلية ونص بديل للصور ومحتوى محدّث",
+      "manualFree": "يدويًا، ضمن الحصة المجانية"
+    },
+    "perMonthEquivalent": "شهريًا (ما يعادل الشهر)",
+    "allFeatures": "كل ميزات Sevof مفتوحة لك",
+    "articlesWord": {
+      "one": "مقالة",
+      "other": "مقالات"
+    },
+    "withModel": "باستخدام {model}",
+    "withProModel": "باستخدام النموذج عالي الجودة {model}",
+    "onceToTry": "مرة واحدة للتجربة",
+    "overMonths": "على مدى {months} أشهر · {count} مقالات شهريًا",
+    "everyMonth": "كل شهر"
   },
   "cta": {
     "activating": "جارٍ التفعيل…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "إنتاج المحتوى",
-    "product": "SEO منتجات المتجر"
+    "product": "SEO منتجات المتجر",
+    "seo": "SEO للموقع بالكامل"
   },
   "period": {
     "label": "فترة الفوترة",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "اكسب بالتوصية بـ Sevof",
     "body": "لديك صفحة أو قناة أو موقع أو عملاء؟ أوصِ بـ Sevof واكسب من توصياتك. أرسل طلب شراكة وسنتواصل معك.",
     "cta": "طلب شراكة"
+  },
+  "campaign": {
+    "aria": "عرض {title}",
+    "offerAria": "عرض خطة {months} أشهر",
+    "extended": "تم التمديد",
+    "lastChance": "الفرصة الأخيرة، حتى نهاية {date}",
+    "until": "حتى نهاية {date} فقط",
+    "payOnce": "ادفع مرة واحدة وارتح {months} أشهر",
+    "headline": "خطة {months} أشهر",
+    "perMonth": "شهريًا",
+    "days": "يوم",
+    "hours": "ساعة",
+    "minutes": "دقيقة",
+    "seconds": "ثانية",
+    "pick": "اختيار {months} أشهر",
+    "codeAria": "رمز خصم {percent}",
+    "codeTitle": "إليك رمز خصم إضافي بنسبة {percent}",
+    "codeBody": "يعمل على خطط {months} أشهر، حتى فوق أسعار العرض. أدخله في حقل رمز الخصم عند الدفع.",
+    "copyAria": "نسخ الرمز {code}",
+    "copied": "تم النسخ ✓",
+    "copy": "نسخ",
+    "badge": "عرض"
+  },
+  "meter": {
+    "usedOf": "استُخدم {used} من {limit} رصيد",
+    "noPlan": "لا توجد خطة نشطة",
+    "remaining": "تبقّى {count} رصيد",
+    "renew": "تجديد",
+    "topUp": "شحن الرصيد",
+    "title": "الرصيد المستخدم",
+    "validUntil": "صالح حتى {date}",
+    "of": "من {limit}",
+    "aria": "نسبة الرصيد المستخدم",
+    "remainingPct": "تبقّى {count} رصيد ({percent})",
+    "nextQueued": " · خطتك التالية مشتراة وستبدأ تلقائيًا",
+    "noPlanBody": "ليست لديك خطة نشطة؛ لن يكتب Auto Pilot المقالات أو ينشرها.",
+    "exhaustedBody": "نفد رصيدك؛ توقفت كتابة المقالات ونشرها تلقائيًا.",
+    "lowBody": "لم يتبقَّ إلا {percent} من رصيدك. احصل على خطتك التالية الآن ليواصل Auto Pilot العمل دون توقف.",
+    "renewPlan": "تجديد الخطة",
+    "nextPlan": "اختر خطتك التالية"
   }
 };
 

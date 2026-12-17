@@ -49,13 +49,30 @@ const billing = {
       "productSeo": "Product SEO",
       "productFixes": "Find and fix product page issues",
       "productArticles": "SEO articles for your products",
-      "allPro": "Everything in Pro"
+      "allPro": "Everything in Pro",
+      "seoDoctorFix": "SEO Doctor: find and fix your site's SEO issues",
+      "seoDoctorFind": "SEO Doctor: find your site's SEO issues",
+      "pastArticles": "Update your site's existing articles",
+      "autoRefresh": "Automatic refresh of older articles",
+      "categorySeo": "Category & collection page SEO"
     },
     "creditsForMonths": "credits for all {months} months",
     "notes": {
       "tryFew": "a few products to try",
-      "upTo100": "up to 100 products per run"
-    }
+      "upTo100": "up to 100 products per run",
+      "scan500": "scans up to 500 pages · one-click fixes",
+      "scan50": "scans up to 50 pages",
+      "pastArticles": "FAQs, internal links, image alt text and fresh copy",
+      "manualFree": "manual, with the free quota"
+    },
+    "perMonthEquivalent": "per month (monthly equivalent)",
+    "allFeatures": "Every Sevof feature is unlocked for you",
+    "articlesWord": plural({"one":"article","other":"articles"}),
+    "withModel": "with {model}",
+    "withProModel": "with the high-quality {model} model",
+    "onceToTry": "Once, to try it out",
+    "overMonths": "Over {months} months · {count} articles a month",
+    "everyMonth": "Every month"
   },
   "cta": {
     "activating": "Activating…",
@@ -182,7 +199,8 @@ const billing = {
   },
   "groups": {
     "content": "Content creation",
-    "product": "Store product SEO"
+    "product": "Store product SEO",
+    "seo": "Whole-site SEO"
   },
   "period": {
     "label": "Billing period",
@@ -224,6 +242,46 @@ const billing = {
     "title": "Earn by referring Sevof",
     "body": "Have a page, channel, website or clients? Recommend Sevof and earn from your referrals. Send a partnership request and we'll get in touch.",
     "cta": "Request partnership"
+  },
+  "campaign": {
+    "aria": "{title} sale",
+    "offerAria": "{months}-month plan offer",
+    "extended": "Extended",
+    "lastChance": "Last chance, until the end of {date}",
+    "until": "Only until the end of {date}",
+    "payOnce": "Pay once, relax for {months} months",
+    "headline": "{months}-month plan",
+    "perMonth": "per month",
+    "days": "days",
+    "hours": "hours",
+    "minutes": "min",
+    "seconds": "sec",
+    "pick": "Choose {months} months",
+    "codeAria": "{percent} discount code",
+    "codeTitle": "Here's an extra {percent} discount code for you",
+    "codeBody": "It works on {months} plans, even on top of sale prices. Enter it in the discount code field at checkout.",
+    "copyAria": "Copy code {code}",
+    "copied": "Copied ✓",
+    "copy": "Copy",
+    "badge": "Sale"
+  },
+  "meter": {
+    "usedOf": "{used} of {limit} credits used",
+    "noPlan": "No active plan",
+    "remaining": "{count} credits left",
+    "renew": "Renew",
+    "topUp": "Top up",
+    "title": "Credits used",
+    "validUntil": "valid until {date}",
+    "of": "of {limit}",
+    "aria": "Percentage of credits used",
+    "remainingPct": "{count} credits ({percent}) left",
+    "nextQueued": " · your next plan is bought and starts automatically",
+    "noPlanBody": "You don't have an active plan; Auto Pilot won't write or publish articles.",
+    "exhaustedBody": "You're out of credits; automatic article writing and publishing has stopped.",
+    "lowBody": "Only {percent} of your credits are left. Get your next plan now so Auto Pilot keeps running without a break.",
+    "renewPlan": "Renew plan",
+    "nextPlan": "Choose your next plan"
   }
 };
 

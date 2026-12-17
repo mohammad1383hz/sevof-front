@@ -5,13 +5,15 @@ const growth: typeof en = {
     "near_first_page": "Proche de la page 1",
     "declining": "Clics en baisse",
     "low_ctr": "Bon classement, peu de clics",
-    "manual": "Votre demande"
+    "manual": "Votre demande",
+    "inbound_link": "Lien vers un nouvel article"
   },
   "reasonHint": {
     "near_first_page": "L'article est en page 2 de Google ; un contenu plus complet peut atteindre la page 1.",
     "declining": "Les clics ont baissé par rapport au mois dernier ; le texte et le titre doivent être rafraîchis.",
     "low_ctr": "Il se classe bien mais reçoit peu de clics ; son titre et sa description sur Google doivent être plus attrayants.",
-    "manual": ""
+    "manual": "",
+    "inbound_link": "Cet article renvoie désormais vers un nouvel article de votre site pour que Google le trouve et l'indexe plus vite."
   },
   "status": {
     "queued": "En file d'attente",
@@ -114,7 +116,11 @@ const growth: typeof en = {
     "showAll": "Tout afficher ({count})",
     "noDataYet": "Il n'y a pas encore de données Google pour vos articles publiés. Google met généralement de quelques jours à quelques semaines à afficher un nouvel article.",
     "fetching": "Récupération des données Google ; cela prend généralement moins d'une minute.",
-    "firstSync": "Cliquez sur « Récupérer les données » pour voir vos résultats. Ensuite, les données se mettent à jour automatiquement chaque jour."
+    "firstSync": "Cliquez sur « Récupérer les données » pour voir vos résultats. Ensuite, les données se mettent à jour automatiquement chaque jour.",
+    "reconnectHint": "Cliquez sur « Déconnecter / changer de compte » puis reconnectez-vous ; sur la page Google, cochez aussi la case d'accès à la Search Console.",
+    "propertiesFailed": "Impossible d'obtenir la liste des sites Search Console auprès de Google.",
+    "promptPlaceholder": "Ce que vous attendez de cette mise à jour, par ex. développer la section tarifs ou ajouter un lien vers la page services.",
+    "addPrompt": "+ Prompt personnalisé pour cette mise à jour"
   },
   "progress": {
     "queued": "En file d'attente",
@@ -142,7 +148,9 @@ const growth: typeof en = {
     "cost": "Cette version a coûté {credits} crédits · la publication est gratuite et vous pouvez revenir à la version précédente.",
     "discard": "Écarter",
     "sending": "Envoi…",
-    "publish": "Publier sur le site"
+    "publish": "Publier sur le site",
+    "articleTitle": "Titre de l'article",
+    "keepMeta": "Conserver le titre et la description Google actuels (toutes les autres modifications sont publiées)"
   },
   "audit": {
     "kindSevof": "Article Sevof",
@@ -175,7 +183,11 @@ const growth: typeof en = {
     "score": "Score {score}",
     "notUsed": "Non utilisée par Auto Pilot",
     "include": "Rendre « {title} » à Auto Pilot",
-    "exclude": "Exclure « {title} » d'Auto Pilot"
+    "exclude": "Exclure « {title} » d'Auto Pilot",
+    "awaiting": "En attente de validation",
+    "awaitingYou": "En attente de votre validation",
+    "bodyApproval": "Si « Valider les sujets avant la rédaction » est activé dans vos réglages d'automatisation, les nouveaux sujets attendent votre validation et ne sont rédigés qu'une fois activés.",
+    "approve": "Valider « {title} » pour la rédaction"
   },
   "workspace": {
     "changeN": "Modification ",
@@ -225,7 +237,12 @@ const growth: typeof en = {
     "before": "Avant :",
     "failedTitle": "La mise à jour n'a pas abouti",
     "reading": "Lecture de l'article sur votre site",
-    "showingPrevious": "Affichage de la version précédente"
+    "showingPrevious": "Affichage de la version précédente",
+    "instructionsLabel": "Ce que vous attendez de cette mise à jour (facultatif)",
+    "instructionsPlaceholder": "par ex. développer la section tarifs, adopter un ton plus formel, ajouter un lien vers la page services…",
+    "instructionsHint": "Laissez vide pour mettre à jour selon l'analyse Google.",
+    "updateAgain": "Mettre à jour à nouveau",
+    "creditRange": "Environ {min}–{max} crédits"
   },
   "past": {
     "filter": {
@@ -260,10 +277,10 @@ const growth: typeof en = {
     "progress": "{fetched} sur {total}",
     "appearHere": "Les articles apparaissent ici au fur et à mesure de leur lecture.",
     "info1": "Avant publication, vous voyez l'ancienne et la nouvelle version côte à côte, et rien ne change sur votre site sans votre accord.",
-    "info2": "Chaque article est vérifié : liens internes, dates obsolètes, fraîcheur et longueur ; « À mettre à jour » signifie un problème sérieux ou une opportunité Google.",
-    "info3": "Les mises à jour actualisent le texte à la date du jour et ajoutent des liens internes vers des articles liés de votre site (surtout les articles Sevof récents).",
-    "info4": "Les images, vidéos, tableaux, liens existants et titres principaux restent intacts.",
-    "info5": "Vous pouvez restaurer la version précédente à tout moment ; WordPress la conserve aussi dans les révisions de l'article.",
+    "info2": "Chaque article est vérifié : liens internes, dates obsolètes, fraîcheur, longueur, FAQ, titres H1 en trop et images sans texte alternatif ; « À mettre à jour » signale un problème sérieux ou une opportunité Google.",
+    "info3": "Les mises à jour sont pensées pour l'intention de recherche : l'introduction répond directement à la recherche, les sous-thèmes et FAQ manquants (avec schéma FAQ) sont ajoutés, le texte est actualisé et des liens internes vers des articles liés de votre site sont ajoutés.",
+    "info4": "Les mises à jour couvrent le mot-clé principal et les notions associées, commencent par une réponse directe et une définition claire, portent la FAQ à 5 questions et affichent la date de dernière mise à jour en haut de l'article.",
+    "info5": "Images, vidéos, tableaux, liens existants et titres principaux restent en place ; seules les images sans texte alternatif en reçoivent un, et les tableaux défilent horizontalement sur mobile.",
     "gscHint": "La Search Console n'est pas connectée ; connectez-la depuis {link} pour voir d'abord les articles dont la mise à jour rapporte le plus de clics.",
     "filterLabel": "Filtrer les articles",
     "searchPlaceholder": "Rechercher dans les titres…",
@@ -279,7 +296,9 @@ const growth: typeof en = {
     "pagination": "Pagination",
     "prev": "Précédent",
     "page": "Page {page} sur {pages}",
-    "next": "Suivant"
+    "next": "Suivant",
+    "info6": "Vous pouvez restaurer la version précédente à tout moment.",
+    "info6Wp": "Vous pouvez restaurer la version précédente à tout moment ; WordPress la conserve aussi dans les révisions de l'article."
   },
   "referral": {
     "step1Title": "Envoyer une demande",
@@ -368,6 +387,44 @@ const growth: typeof en = {
     "categoryLink": "La description actuelle du produit ne renvoie pas vers sa catégorie. Après validation, la première mention du nom de la catégorie pointera vers {link} (si elle est absente, une courte phrase avec le lien est ajoutée à la fin). Le reste du texte n'est pas modifié.",
     "proposed": "Proposition",
     "inList": "Dans la liste des résultats ; pas encore publié"
+  },
+  "demand": {
+    "seen": "Vu {count} fois sur Google",
+    "seenHint": "Recherches réelles sur ce sujet dans la Search Console de votre site, 28 derniers jours",
+    "suggest": "Google suggère cette expression",
+    "suggestHint": "Google ne suggère que des expressions que les gens recherchent vraiment",
+    "partial": "Le sujet global est recherché",
+    "partialHint": "Cette expression exacte est moins recherchée, mais le sujet lui-même l'est sur Google",
+    "low": "Faible volume de recherche",
+    "lowHint": "Cette expression est peu recherchée sur Google ; idéale pour couvrir une niche, pas pour générer beaucoup de trafic",
+    "phrase": "Expression cible :"
+  },
+  "auto": {
+    "feature1": "Liens internes vers des articles liés de votre site",
+    "feature2": "FAQ dans le style Sevof",
+    "feature3": "Bannière de votre site",
+    "feature4": "Dates et titre Google mis à jour",
+    "saveFailed": "Non enregistré. Veuillez réessayer.",
+    "title": "Mises à jour d'articles",
+    "on": "Activé",
+    "body": "Chaque jour, un ancien article de votre site qui a besoin d'une mise à jour est rendu plus complet et plus actuel grâce aux données Google.",
+    "bodyPublish": "Les mises à jour sont publiées directement sur votre site (selon le réglage de publication de « Rédaction d'articles »).",
+    "bodyReview": "Chaque mise à jour attend votre validation dans « Mettre à jour les anciens articles ».",
+    "settings": "⚙️ Réglages",
+    "upgrade": "Passer à Pro",
+    "toggleAria": "Mises à jour quotidiennes automatiques des articles",
+    "seeArticles": "Voir les articles à mettre à jour →"
+  },
+  "instructions": {
+    "example": "Exemple :\n• Ton formel et expert ; vouvoyer le lecteur\n• Chaque article sur les prix explique ce qui fait varier le prix et comment nous demander un devis\n• FAQ avec exactement 5 questions\n• La conclusion invite à contacter notre équipe commerciale",
+    "saved": "Enregistré ; s'applique dès la prochaine mise à jour.",
+    "title": "Instructions de mise à jour personnalisées",
+    "on": "Activé",
+    "body": "Écrivez les consignes de votre équipe ligne par ligne. À chaque mise à jour (manuelle ou automatique), l'IA les place au-dessus des règles générales ; seuls les images, liens, tableaux et titres principaux restent verrouillés, et aucune statistique, aucun prix ni aucune source n'est jamais inventé. Si une consigne n'est pas applicable dans ce cadre, le résumé de la mise à jour en donne la raison.",
+    "remove": "Supprimer les instructions",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer",
+    "showDate": "Après chaque vraie mise à jour, afficher « Dernière mise à jour : date » en haut de l'article"
   }
 };
 

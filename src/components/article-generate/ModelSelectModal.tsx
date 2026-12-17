@@ -217,6 +217,8 @@ interface ModelSelectModalProps {
   open: boolean;
   isFreePlan: boolean;
       hideImageOptions?: boolean;
+  /** خواسته‌های کاربر از چت (منابع، نام‌ها، لحن)؛ پرامپت متن مقاله از قبل با آن پر می‌شود */
+  initialArticleUserPrompt?: string;
 
   onClose: () => void;
   onConfirm: (
@@ -229,16 +231,21 @@ interface ModelSelectModalProps {
     articleUserPrompt: string,
     minSections: number,
     maxSections: number,
+    coverAspectRatio: "1:1" | "16:9",
   ) => void;
 }
 
-const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, onClose, onConfirm }) => {
+const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, initialArticleUserPrompt, onClose, onConfirm }) => {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string>(DEFAULT_MODEL_ID);
   const [selectedImageModel, setSelectedImageModel] = useState<string>(DEFAULT_IMAGE_MODEL_ID);
   const [imageCount, setImageCount] = useState<number>(DEFAULT_IMAGE_COUNT);
   const [imageStyle, setImageStyle] = useState<string>(DEFAULT_IMAGE_STYLE_ID);
   const [imageUserPrompt, setImageUserPrompt] = useState<string>("");
+  // نسبت تصویر شاخص به‌صورت سایز API فرستاده می‌شود، نه داخل prompt
+  const [coverAspectRatio, setCoverAspectRatio] = useState<"1:1" | "16:9">("1:1");
+  // بدون تصویر: مقاله بی‌عکس ساخته می‌شود و کاربر بعداً خودش تصویر شاخص را با prompt می‌سازد
+  const [withoutImages, setWithoutImages] = useState(false);
 
   // --- تنظیمات پیشرفته‌ی مقاله: سبک تصویر + prompt دلخواه متن + prompt دلخواه تصویر ---
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -258,9 +265,11 @@ const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, o
       setImageCount(DEFAULT_IMAGE_COUNT);
       setImageStyle(DEFAULT_IMAGE_STYLE_ID);
       setImageUserPrompt("");
-      setArticleUserPrompt("");
+      setCoverAspectRatio("1:1");
+      setWithoutImages(false);
+      setArticleUserPrompt((initialArticleUserPrompt || "").slice(0, ARTICLE_USER_PROMPT_MAX));
       setSectionRangeId(DEFAULT_SECTION_RANGE_ID);
-      setAdvancedOpen(false);
+      setAdvancedOpen(Boolean(initialArticleUserPrompt));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -276,7 +285,7 @@ const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, o
   if (!open) return null;
 
   const clampCount = (n: number) => Math.max(1, Math.min(MAX_IMAGE_COUNT, n));
-  const effectiveCount = isFreePlan ? 1 : clampCount(imageCount);
+  const effectiveCount = withoutImages ? 0 : isFreePlan ? 1 : clampCount(imageCount);
   const totalCredits = (IMAGE_CREDIT_COST[selectedImageModel] ?? 0) * effectiveCount;
   const selectedSectionRange = SECTION_RANGES.find((r) => r.id === sectionRangeId) ?? SECTION_RANGES[0];
 
@@ -447,8 +456,23 @@ const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, o
                     {t("dashboard.settings.credits", { count: formatFa(totalCredits) })}
                   </span>
                 </div>
+                <label className="mb-2 flex cursor-pointer items-center gap-2 text-[11px] font-bold text-[#0D0F23]">
+                  <input
+                    type="checkbox"
+                    checked={withoutImages}
+                    onChange={(e) => setWithoutImages(e.target.checked)}
+                    className="h-4 w-4 accent-[#5B47FB]"
+                  />
+                  {t("article.image.noneOption")}
+                </label>
+                {!withoutImages && (
                 <Stepper value={effectiveCount} min={1} max={MAX_IMAGE_COUNT} disabled={isFreePlan} onChange={setImageCount} />
-                {isFreePlan ? (
+                )}
+                {withoutImages ? (
+                  <p className="mt-1 text-[10px] leading-5 text-[#0D0F23]">
+                    {t("article.image.noneOptionHint")}
+                  </p>
+                ) : isFreePlan ? (
                   <button
                     type="button"
                     onClick={() => navigate("/subscription")}
@@ -547,6 +571,15 @@ const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, o
                   </div>
                 </div>
 
+                {/* نسبت تصویر شاخص */}
+                <div>
+                  <p className="text-xs font-bold text-[#0D0F23] mb-1.5">{t("article.aspect.label")}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Chip active={coverAspectRatio === "1:1"} onClick={() => setCoverAspectRatio("1:1")}>{t("article.aspect.square")}</Chip>
+                    <Chip active={coverAspectRatio === "16:9"} onClick={() => setCoverAspectRatio("16:9")}>{t("article.aspect.landscape")}</Chip>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-1.5 gap-2">
@@ -606,6 +639,7 @@ const ModelSelectModal: React.FC<ModelSelectModalProps> = ({ open, isFreePlan, o
                 articleUserPrompt.trim(),
                 selectedSectionRange.min,
                 selectedSectionRange.max,
+                coverAspectRatio,
               );
             }}
             className="rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white text-sm font-bold px-6 py-2.5 hover:from-[#6C5BFF] hover:to-[#5B47FB] transition-all shadow-lg shadow-[#5B47FB]/25"

@@ -12,7 +12,9 @@ import product from "./product";
 import pps from "./pps";
 import landing from "./landing";
 import growth from "./growth";
+import category from "./category";
+import doctor from "./doctor";
 
-const it: typeof en = { common, auth, layout, billing, dashboard, support, developer, analyze, article, product, pps, landing, growth };
+const it: typeof en = { common, auth, layout, billing, dashboard, support, developer, analyze, article, product, pps, landing, growth, doctor, category };
 
 export default it;

@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "SEO de produtos",
       "productFixes": "Encontrar e corrigir problemas nas páginas de produto",
       "productArticles": "Artigos de SEO para seus produtos",
-      "allPro": "Tudo do Pro"
+      "allPro": "Tudo do Pro",
+      "seoDoctorFix": "SEO Doctor: encontre e corrija os problemas de SEO do seu site",
+      "seoDoctorFind": "SEO Doctor: encontre os problemas de SEO do seu site",
+      "pastArticles": "Atualize os artigos existentes do seu site",
+      "autoRefresh": "Atualização automática de artigos antigos",
+      "categorySeo": "SEO de páginas de categorias e coleções"
     },
     "creditsForMonths": "créditos para os {months} meses",
     "notes": {
       "tryFew": "alguns produtos para testar",
-      "upTo100": "até 100 produtos por execução"
-    }
+      "upTo100": "até 100 produtos por execução",
+      "scan500": "analisa até 500 páginas · correções com um clique",
+      "scan50": "analisa até 50 páginas",
+      "pastArticles": "Perguntas frequentes, links internos, texto alternativo e conteúdo atualizado",
+      "manualFree": "manual, com a cota gratuita"
+    },
+    "perMonthEquivalent": "por mês (equivalente mensal)",
+    "allFeatures": "Todos os recursos da Sevof estão liberados para você",
+    "articlesWord": {
+      "one": "artigo",
+      "other": "artigos"
+    },
+    "withModel": "com {model}",
+    "withProModel": "com o modelo de alta qualidade {model}",
+    "onceToTry": "Uma vez, para experimentar",
+    "overMonths": "Ao longo de {months} meses · {count} artigos por mês",
+    "everyMonth": "Todo mês"
   },
   "cta": {
     "activating": "Ativando…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "Criação de conteúdo",
-    "product": "SEO de produtos da loja"
+    "product": "SEO de produtos da loja",
+    "seo": "SEO do site inteiro"
   },
   "period": {
     "label": "Período de cobrança",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Ganhe indicando o Sevof",
     "body": "Tem uma página, canal, site ou clientes? Indique o Sevof e ganhe com suas indicações. Envie um pedido de parceria e entraremos em contato.",
     "cta": "Pedir parceria"
+  },
+  "campaign": {
+    "aria": "Promoção {title}",
+    "offerAria": "Oferta do plano de {months} meses",
+    "extended": "Prorrogada",
+    "lastChance": "Última chance, até o fim de {date}",
+    "until": "Só até o fim de {date}",
+    "payOnce": "Pague uma vez e fique tranquilo por {months} meses",
+    "headline": "Plano de {months} meses",
+    "perMonth": "por mês",
+    "days": "dias",
+    "hours": "horas",
+    "minutes": "min",
+    "seconds": "s",
+    "pick": "Escolher {months} meses",
+    "codeAria": "Cupom de {percent} de desconto",
+    "codeTitle": "Aqui está um cupom extra de {percent} de desconto para você",
+    "codeBody": "Ele vale para os planos de {months} meses, mesmo sobre os preços promocionais. Digite-o no campo de cupom no checkout.",
+    "copyAria": "Copiar o código {code}",
+    "copied": "Copiado ✓",
+    "copy": "Copiar",
+    "badge": "Promoção"
+  },
+  "meter": {
+    "usedOf": "{used} de {limit} créditos usados",
+    "noPlan": "Nenhum plano ativo",
+    "remaining": "{count} créditos restantes",
+    "renew": "Renovar",
+    "topUp": "Recarregar",
+    "title": "Créditos usados",
+    "validUntil": "válido até {date}",
+    "of": "de {limit}",
+    "aria": "Porcentagem de créditos usados",
+    "remainingPct": "{count} créditos ({percent}) restantes",
+    "nextQueued": " · o seu próximo plano já foi comprado e começa automaticamente",
+    "noPlanBody": "Você não tem um plano ativo; o Auto Pilot não vai escrever nem publicar artigos.",
+    "exhaustedBody": "Seus créditos acabaram; a redação e a publicação automáticas de artigos foram interrompidas.",
+    "lowBody": "Restam apenas {percent} dos seus créditos. Garanta agora o seu próximo plano para o Auto Pilot continuar sem pausa.",
+    "renewPlan": "Renovar plano",
+    "nextPlan": "Escolher o próximo plano"
   }
 };
 

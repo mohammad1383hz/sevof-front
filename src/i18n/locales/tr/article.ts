@@ -121,7 +121,11 @@ const article: typeof en = {
     "introExisting": "Bu görsel için kullanılan istem bu. Dilediğiniz gibi değiştirin:",
     "introNew": "Henüz istem yok. Görseli oluşturmak için bir istem yazın:",
     "submit": "Yeniden oluştur",
-    "proOnlyShort": "Yalnızca Pro"
+    "proOnlyShort": "Yalnızca Pro",
+    "createWithPrompt": "Bir prompt'tan öne çıkan görsel oluştur",
+    "noImageIntro": "Bu makale görselsiz oluşturuldu. İsterseniz kendi prompt'unuzla bir öne çıkan görsel oluşturun.",
+    "noneOption": "Görsel yok (öne çıkan görseli sonra bir prompt'la oluşturacağım)",
+    "noneOptionHint": "Makale hiç görsel olmadan oluşturulur. Ardından “Öne çıkan görsel” kartında kendi prompt'unuzla bir görsel üretebilirsiniz."
   },
   "meta": {
     "title": "SEO ayarları",
@@ -273,6 +277,74 @@ const article: typeof en = {
     "checkingPlan": "Planınız kontrol ediliyor…",
     "preparing": "Makaleniz hazırlanıyor…",
     "autoRefresh": "Bu sayfa kendiliğinden güncellenir; yenilemenize gerek yok."
+  },
+  "research": {
+    "type": {
+      "article": "Makale",
+      "other": "İçerik sayfası",
+      "shop": "Mağaza",
+      "marketplace": "Pazar yeri",
+      "homepage": "Ana sayfa",
+      "video": "Video",
+      "forum": "Forum",
+      "reference": "Başvuru kaynağı"
+    },
+    "serp": {
+      "commercial": "Çoğunlukla mağazalar",
+      "commercialInsight": "Google bu arama için çoğunlukla satış sayfaları gösteriyor; makaleniz, okuyucuyu kendi ürünlerinize yönlendiren kısa bir satın alma rehberi olarak yazılır.",
+      "informational": "Çoğunlukla makaleler",
+      "informationalInsight": "Google bu arama için nasıl yapılır makaleleri gösteriyor; ilk sayfadaki rakiplerin ele aldığı her konu makalenizde yer alır, artı onların eksikleri.",
+      "mixed": "Karışık",
+      "mixedInsight": "İlk sayfada mağazalar ve makaleler bir arada; makale arayan kişinin sorusunu yanıtlar ve onu satın almaya da hazırlar."
+    },
+    "title": "Google ilk sayfa analizi",
+    "checked": "Yazmadan önce {q} için Google'ın ilk {count} sonucu incelendi",
+    "readPages": {
+      "one": " ve {count} rakibin metni okundu",
+      "other": " ve {count} rakibin metni okundu"
+    },
+    "reading": "“{title}” için gerçek Google sonuçları okunuyor…",
+    "realData": "Gerçek Google verileri",
+    "competitors": "İncelenen rakipler",
+    "sites": {
+      "one": "{count} site",
+      "other": "{count} site"
+    },
+    "pageOne": "Google ilk sayfa",
+    "length": "Makale uzunluğu",
+    "words": {
+      "one": "{count} kelime",
+      "other": "{count} kelime"
+    },
+    "competitorWords": "Rakipler ≈ {count} kelime",
+    "matched": "Rakiplere göre ayarlandı",
+    "position": "Sitenizin mevcut konumu",
+    "rank": "{count}. sıra",
+    "notOnPageOne": "Henüz ilk sayfada değil",
+    "result": "Bunun makaleniz için anlamı:",
+    "references": "📚 Makalede alıntılanacak güvenilir kaynaklar",
+    "headings": {
+      "one": " · {count} başlık",
+      "other": " · {count} başlık"
+    },
+    "yourSite": "Siteniz",
+    "showLess": "Daha az göster",
+    "showAll": "{count} sonucun tümünü göster"
+  },
+  "inbound": {
+    "pendingTitle": "Sitenizdeki eski makalelerden bağlantı ekleniyor",
+    "doneTitle": {
+      "one": "Sitenizdeki {count} eski makale artık buraya bağlantı veriyor",
+      "other": "Sitenizdeki {count} eski makale artık buraya bağlantı veriyor"
+    },
+    "pendingBody": "Yayından birkaç dakika sonra Sevof, sitenizdeki en ilgili eski yazılardan bu makaleye bağlantı verir.",
+    "doneBody": "Google yeni makaleleri zaten bildiği sayfalardaki bağlantılarla bulur; bu bağlantılar dizine eklemeyi hızlandırır.",
+    "anchor": "Bağlantı metni:"
+  },
+  "aspect": {
+    "label": "Öne çıkan görsel oranı",
+    "square": "Kare (1:1)",
+    "landscape": "Yatay (16:9)"
   }
 };
 

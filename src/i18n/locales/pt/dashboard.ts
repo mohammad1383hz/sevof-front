@@ -114,7 +114,27 @@ const dashboard: typeof en = {
     "primary": "Principal",
     "difficulty": "Dificuldade",
     "analyzing": "Estamos analisando seu site em busca de palavras-chave. Pode levar um instante…",
-    "empty": "Nenhuma palavra-chave encontrada ainda."
+    "empty": "Nenhuma palavra-chave encontrada ainda.",
+    "saveFailed": "Não foi possível salvar as palavras-chave.",
+    "added": {
+      "one": "{count} palavra-chave adicionada.",
+      "other": "{count} palavras-chave adicionadas."
+    },
+    "deleteFailed": "Não foi possível excluir.",
+    "manualTitle": "Palavras-chave-alvo do seu site",
+    "stats": "{count} de {max} · {pending} aguardando redação",
+    "body": "Escreva as frases pelas quais o seu site deve ser encontrado no Google (uma por linha). O Auto Pilot escreve um artigo para cada frase antes de outros temas e o liga a páginas relacionadas do seu site.",
+    "placeholder": "Palavra-chave 1\nPalavra-chave 2\nPalavra-chave 3",
+    "aria": "Palavras-chave-alvo, uma frase por linha",
+    "saving": "Salvando…",
+    "addCount": {
+      "one": "Adicionar {count} frase",
+      "other": "Adicionar {count} frases"
+    },
+    "add": "Adicionar",
+    "written": "· escrita",
+    "queued": "· na fila",
+    "remove": "Remover “{keyword}”"
   },
   "difficulty": {
     "Low": "Fácil",
@@ -168,7 +188,10 @@ const dashboard: typeof en = {
     "enable": "Ativar",
     "enabling": "Ativando…",
     "onTitle": "Piloto automático ativado",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "discovering": "Descobrindo…",
+    "updatingKeywords": "Atualizando palavras-chave",
+    "researchingKeywords": "Analisando o seu site e procurando palavras-chave"
   },
   "settings": {
     "title": "Configurações do piloto automático",
@@ -233,7 +256,14 @@ const dashboard: typeof en = {
     "imagePromptHint": "Deixe em branco e o prompt será criado a partir do artigo.",
     "imagePromptPlaceholder": "ex.: Cores quentes, sem texto na imagem",
     "summary": "Resumo",
-    "save": "Salvar configurações"
+    "save": "Salvar configurações",
+    "approveTopicsAria": "Aprovar temas antes de escrever artigos",
+    "approveTopics": "Quero aprovar os temas antes de serem escritos",
+    "approveTopicsOn": "Os novos temas aguardam a sua aprovação em “Oportunidades de conteúdo”; só os temas ativados são escritos.",
+    "approveTopicsOff": "O Auto Pilot escolhe o melhor tema e o escreve sozinho.",
+    "productReference": "Usar a foto real do produto",
+    "productReferenceHint": "Se o artigo for sobre um produto da sua loja, a foto real do produto é usada como referência de imagem para que formato, cor e embalagem correspondam ao original (apenas planos pagos).",
+    "noImagesHint": "Os artigos são criados e publicados sem imagens; adicione você mesmo as imagens no seu site."
   },
   "wp": {
     "title": "Conexão com o WordPress",

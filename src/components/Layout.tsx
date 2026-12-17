@@ -141,6 +141,21 @@ const LogoutButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   </button>
 );
 
+/** دکمه‌ی حساب کاربری — کنار دکمه‌ی خروج؛ به صفحه‌ی /profile می‌رود. */
+const ProfileButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={t("layout.nav.account")}
+    title={t("layout.nav.account")}
+    className="fixed top-3 left-14 z-50 flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E5F0] bg-[#FAFAFE]/90 text-[#9A9DB8] shadow-sm backdrop-blur-md transition-colors hover:border-[#5B47FB]/30 hover:bg-[#EFEDFF] hover:text-[#5B47FB] sm:left-[3.75rem] sm:h-10 sm:w-10"
+  >
+    <svg className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+    </svg>
+  </button>
+);
+
 /** مودال تایید خروج — روی همه‌چیز (z-[60]) نمایش داده می‌شود تا حتی روی
  *  Drawerِ موبایلِ سایدبار (z-50) هم بیفتد. */
 const LogoutConfirmModal: React.FC<{ onConfirm: () => void; onCancel: () => void }> = ({
@@ -338,7 +353,8 @@ const Layout: React.FC<LayoutProps> = ({
         } else {
           // وردپرسی بودن — قبل از هر return خوانده می‌شود تا در همه‌ی مسیرها
           // (shop / not_shop / در حال بررسی) مقدارش به‌روز باشد.
-          setIsWordpress(toBool(s.is_wordpress));
+          // هر سایت فروشگاهی (is_shop، مثل Mixin) و سایت شاپفا هم «سئوی صفحه محصول» دارد
+          setIsWordpress(toBool(s.is_wordpress) || toBool(s.is_shopfa) || toBool(s.is_shop));
 
           // ۱) فروشگاهی است → تمام
           if (toBool(s.is_shop)) {
@@ -692,6 +708,7 @@ const Layout: React.FC<LayoutProps> = ({
       {/* دکمه‌ی خروج — ثابتِ گوشه‌ی چپِ بالا، مستقل از RTL بودن صفحه،
           هم در موبایل هم در دسکتاپ همیشه دیده می‌شود. */}
       <LogoutButton onClick={() => setLogoutConfirmOpen(true)} />
+      <ProfileButton onClick={() => navigate("/profile")} />
       {logoutConfirmOpen && (
         <LogoutConfirmModal
           onConfirm={handleLogout}

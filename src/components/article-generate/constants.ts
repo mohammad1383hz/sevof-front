@@ -21,7 +21,6 @@ export const STEPS = [
   { key: "outline",  get label() { return t("article.steps.outline"); },  get hint() { return t("article.steps.outlineHint"); } },
   { key: "sections", get label() { return t("article.steps.sections"); }, get hint() { return t("article.steps.sectionsHint"); } },
   { key: "meta",     get label() { return t("article.steps.meta"); },     get hint() { return t("article.steps.metaHint"); } },
-  { key: "review",   get label() { return t("article.steps.review"); },   get hint() { return t("article.steps.reviewHint"); } },
   { key: "done",     get label() { return t("article.steps.done"); },     get hint() { return t("article.steps.doneHint"); } },
 ] as const;
 
@@ -31,8 +30,8 @@ export const STATUS_TO_STEP: Record<ArticleStatus, number> = {
   generating_outline: 1,
   generating_sections: 2,
   generating_meta: 3,
-  reviewing: 4,
-  completed: 5,
+  reviewing: 3,        // The review/score step was removed; old articles stuck there show as "meta"
+  completed: 4,
   failed: -1,          // از روی داده‌های موجود محاسبه می‌شود
   paused_credit: -1,   // ← اضافه شد؛ همون منطق failed رو برای محاسبه‌ی step از StepTimeline بگیره
 };
@@ -49,15 +48,6 @@ export const INTENT_LABELS: Record<string, string> = {
   get commercial() { return t("analyze.research.intent.commercial"); },
   get transactional() { return t("analyze.research.intent.transactional"); },
   get navigational() { return t("analyze.research.intent.navigational"); },
-};
-
-export const BREAKDOWN_LABELS: Record<string, string> = {
-  get intent_match() { return t("article.breakdown.intent_match"); },
-  get keyword_usage() { return t("article.breakdown.keyword_usage"); },
-  get entity_coverage() { return t("article.breakdown.entity_coverage"); },
-  get completeness() { return t("article.breakdown.completeness"); },
-  get readability() { return t("article.breakdown.readability"); },
-  get structure() { return t("article.breakdown.structure"); },
 };
 
 export const TARGET_TYPE_LABELS: Record<string, string> = {

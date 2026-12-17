@@ -5,13 +5,15 @@ const growth: typeof en = {
     "near_first_page": "İlk sayfaya yakın",
     "declining": "Tıklamalar düşüyor",
     "low_ctr": "İyi sıra, az tıklama",
-    "manual": "Sizin isteğiniz"
+    "manual": "Sizin isteğiniz",
+    "inbound_link": "Yeni bir makaleye bağlantı"
   },
   "reasonHint": {
     "near_first_page": "Google'ın ikinci sayfasında; daha kapsamlı bir makale ilk sayfaya çıkabilir.",
     "declining": "Tıklamalar geçen aya göre azaldı; metin ve başlık güncellenmeli.",
     "low_ctr": "Sıralaması iyi ama az tıklanıyor; Google'daki başlığı ve açıklaması daha çekici olmalı.",
-    "manual": ""
+    "manual": "",
+    "inbound_link": "Bu yazı artık sitenizdeki yeni bir makaleye bağlantı veriyor; böylece Google onu daha hızlı bulup dizine ekler."
   },
   "status": {
     "queued": "Sırada",
@@ -114,7 +116,11 @@ const growth: typeof en = {
     "showAll": "Tümünü göster ({count})",
     "noDataYet": "Yayınlanan makaleleriniz için henüz Google verisi yok. Google'ın yeni bir makaleyi göstermesi genellikle birkaç gün ile birkaç hafta sürer.",
     "fetching": "Google'dan veri alınıyor; genellikle bir dakikadan az sürer.",
-    "firstSync": "Sonuçlarınızı görmek için “Yeni verileri al”a tıklayın. Bundan sonra veriler her gün otomatik olarak yenilenir."
+    "firstSync": "Sonuçlarınızı görmek için “Yeni verileri al”a tıklayın. Bundan sonra veriler her gün otomatik olarak yenilenir.",
+    "reconnectHint": "“Bağlantıyı kes / hesap değiştir”e tıklayıp yeniden bağlanın; Google sayfasında Search Console erişim kutusunu da işaretleyin.",
+    "propertiesFailed": "Search Console site listesi Google'dan alınamadı.",
+    "promptPlaceholder": "Bu güncellemeden ne istediğiniz, ör. fiyat bölümünü genişletmek veya hizmetler sayfasına bağlantı vermek.",
+    "addPrompt": "+ Bu güncelleme için özel prompt"
   },
   "progress": {
     "queued": "Sırada",
@@ -142,7 +148,9 @@ const growth: typeof en = {
     "cost": "Bu sürüm {credits} krediye mal oldu · yayınlamak ücretsizdir ve önceki sürüme dönebilirsiniz.",
     "discard": "Bırak",
     "sending": "Gönderiliyor…",
-    "publish": "Sitede yayınla"
+    "publish": "Sitede yayınla",
+    "articleTitle": "Makale başlığı",
+    "keepMeta": "Mevcut Google başlığını ve açıklamasını koru (diğer tüm değişiklikler yayınlanır)"
   },
   "audit": {
     "kindSevof": "Sevof makalesi",
@@ -175,7 +183,11 @@ const growth: typeof en = {
     "score": "Puan {score}",
     "notUsed": "Auto Pilot kullanmıyor",
     "include": "“{title}” konusunu Auto Pilot'a geri ver",
-    "exclude": "“{title}” konusunu Auto Pilot'tan çıkar"
+    "exclude": "“{title}” konusunu Auto Pilot'tan çıkar",
+    "awaiting": "Onay bekliyor",
+    "awaitingYou": "Onayınızı bekliyor",
+    "bodyApproval": "Otomasyon ayarlarınızda “Konuları yazmadan önce onayla” açıksa, yeni konular onayınızı bekler ve yalnızca siz açtığınızda yazılır.",
+    "approve": "“{title}” konusunu yazım için onayla"
   },
   "workspace": {
     "changeN": "Değişiklik ",
@@ -225,7 +237,12 @@ const growth: typeof en = {
     "before": "Önce:",
     "failedTitle": "Güncelleme tamamlanamadı",
     "reading": "Makale sitenizden okunuyor",
-    "showingPrevious": "Önceki sürüm gösteriliyor"
+    "showingPrevious": "Önceki sürüm gösteriliyor",
+    "instructionsLabel": "Bu güncellemeden ne istediğiniz (isteğe bağlı)",
+    "instructionsPlaceholder": "ör. fiyat bölümünü genişlet, daha resmi bir ton kullan, hizmetler sayfasına bağlantı ver…",
+    "instructionsHint": "Google analizine göre güncellemek için boş bırakın.",
+    "updateAgain": "Yeniden güncelle",
+    "creditRange": "Yaklaşık {min}–{max} kredi"
   },
   "past": {
     "filter": {
@@ -260,10 +277,10 @@ const growth: typeof en = {
     "progress": "{fetched} / {total}",
     "appearHere": "Makaleler okundukça burada görünür.",
     "info1": "Yayınlamadan önce eski ve yeni sürümü yan yana görürsünüz; onayınız olmadan sitenizde hiçbir şey değişmez.",
-    "info2": "Her makale iç bağlantılar, eski tarihler, güncellik ve uzunluk açısından kontrol edilir; “Güncelleme gerekli” ciddi bir sorun veya Google fırsatı demektir.",
-    "info3": "Güncellemeler metni bugüne uyarlar ve sitenizdeki ilgili makalelere (özellikle yeni Sevof makalelerine) iç bağlantılar ekler.",
-    "info4": "Görseller, videolar, tablolar, mevcut bağlantılar ve ana başlıklara dokunulmaz.",
-    "info5": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz; WordPress de onu yazının revizyonlarında saklar.",
+    "info2": "Her makale iç bağlantılar, eskimiş tarihler, güncellik, uzunluk, SSS, fazladan H1 başlıklar ve alt metni olmayan görseller açısından kontrol edilir; “Güncelleme gerekli” ciddi bir sorun veya Google fırsatı anlamına gelir.",
+    "info3": "Güncellemeler arama niyetine göre yapılır: giriş aramayı doğrudan yanıtlar, eksik alt konular ve SSS (SSS şemasıyla) eklenir, metin güncellenir ve sitenizdeki ilgili makalelere iç bağlantılar eklenir.",
+    "info4": "Güncellemeler ana anahtar kelimeyi ve ilgili kavramları kapsar, doğrudan bir yanıt ve net bir tanımla başlar, SSS'yi 5 soruya çıkarır ve son güncelleme tarihini makalenin başında gösterir.",
+    "info5": "Görseller, videolar, tablolar, mevcut bağlantılar ve ana başlıklar yerinde kalır; yalnızca alt metni olmayan görsellere alt metin eklenir ve tablolar mobilde yatay kaydırılır.",
     "gscHint": "Search Console bağlı değil; güncellemesi en çok tıklamayı getirecek makaleleri önce görmek için {link} bölümünden bağlayın.",
     "filterLabel": "Makaleleri filtrele",
     "searchPlaceholder": "Makale başlıklarında ara…",
@@ -279,7 +296,9 @@ const growth: typeof en = {
     "pagination": "Sayfalama",
     "prev": "Önceki",
     "page": "Sayfa {page} / {pages}",
-    "next": "Sonraki"
+    "next": "Sonraki",
+    "info6": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz.",
+    "info6Wp": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz; WordPress de onu yazının revizyonlarında saklar."
   },
   "referral": {
     "step1Title": "Başvuru gönderin",
@@ -368,6 +387,44 @@ const growth: typeof en = {
     "categoryLink": "Mevcut ürün açıklaması kategorisine bağlantı vermiyor. Onayladığınızda kategori adının metindeki ilk geçtiği yer {link} bağlantısına dönüşür (geçmiyorsa sona bağlantılı kısa bir cümle eklenir). Metnin geri kalanı değişmez.",
     "proposed": "Önerilen",
     "inList": "Sonuç listesinde; henüz yayınlanmadı"
+  },
+  "demand": {
+    "seen": "Google'da {count} kez görüldü",
+    "seenHint": "Sitenizin Search Console'unda bu konudaki gerçek aramalar, son 28 gün",
+    "suggest": "Google bu ifadeyi öneriyor",
+    "suggestHint": "Google yalnızca insanların gerçekten aradığı ifadeleri önerir",
+    "partial": "Genel konu aranıyor",
+    "partialHint": "Bu tam ifade daha az aranıyor ama konunun kendisi Google'da aranıyor",
+    "low": "Düşük arama hacmi",
+    "lowHint": "Bu ifade Google'da az aranıyor; niş kapsam için iyidir, çok trafik için değil",
+    "phrase": "Hedef ifade:"
+  },
+  "auto": {
+    "feature1": "Sitenizdeki ilgili makalelere iç bağlantılar",
+    "feature2": "Sevof tarzında SSS",
+    "feature3": "Sitenizin banner'ı",
+    "feature4": "Güncellenmiş tarihler ve Google başlığı",
+    "saveFailed": "Kaydedilmedi. Lütfen tekrar deneyin.",
+    "title": "Makale güncellemeleri",
+    "on": "Açık",
+    "body": "Her gün sitenizde güncellenmesi gereken bir eski makale, Google verileriyle daha kapsamlı ve güncel hale getirilir.",
+    "bodyPublish": "Güncellemeler doğrudan sitenizde yayınlanır (“Makale yazımı” yayın ayarına göre).",
+    "bodyReview": "Her güncelleme “Eski makaleleri güncelle” bölümünde onayınızı bekler.",
+    "settings": "⚙️ Ayarlar",
+    "upgrade": "Pro'ya geç",
+    "toggleAria": "Otomatik günlük makale güncellemeleri",
+    "seeArticles": "Güncellenmesi gereken makaleleri gör →"
+  },
+  "instructions": {
+    "example": "Örnek:\n• Resmi ve uzman bir ton; okuyucuya “siz” diye hitap et\n• Her fiyat makalesi fiyatı neyin belirlediğini ve bizden nasıl teklif isteneceğini anlatır\n• Tam 5 soruluk SSS\n• Sonuç bölümü okuyucuyu satış ekibimizle iletişime geçmeye davet eder",
+    "saved": "Kaydedildi; bir sonraki güncellemeden itibaren geçerli.",
+    "title": "Özel güncelleme talimatları",
+    "on": "Açık",
+    "body": "Ekibinizin yönergelerini satır satır yazın. Her güncellemede (manuel veya otomatik) yapay zekâ bunları genel kuralların üstünde tutar; yalnızca görseller, bağlantılar, tablolar ve ana başlıklar kilitli kalır ve hiçbir istatistik, fiyat ya da kaynak uydurulmaz. Bir yönerge bu yapı içinde mümkün değilse güncelleme özeti nedenini belirtir.",
+    "remove": "Talimatları kaldır",
+    "saving": "Kaydediliyor…",
+    "save": "Kaydet",
+    "showDate": "Her gerçek güncellemeden sonra makalenin başında “Son güncelleme: tarih” göster"
   }
 };
 

@@ -3,12 +3,13 @@ import type { ArticleIdea } from "../../types";
 import { articleIdeaService } from "../../services/api";
 import ToggleSwitch from "./ToggleSwitch";
 import { t, formatNumber } from "../../i18n";
+import { SearchDemandBadge } from "../SearchDemandBadge";
 
 interface UnusedOpportunitiesPanelProps {
   siteId: string;
 }
 
-type Filter = "all" | "active" | "excluded";
+type Filter = "all" | "awaiting" | "active" | "excluded";
 
 const PAGE_SIZE = 6;
 
@@ -17,6 +18,9 @@ const isUnused = (idea: ArticleIdea) => !idea.has_article && idea.article_id == 
 
 /** وضعیت rejected قدیمی هم برای Auto Pilot کنار گذاشته حساب می‌شود (بک‌اند هم همین را رعایت می‌کند) */
 const isExcluded = (idea: ArticleIdea) => Boolean(idea.autopilot_excluded) || idea.status === "rejected";
+
+/** حالت «تأیید موضوع»: هنوز بررسی نشده؛ روشن کردن سوییچ یعنی تأیید */
+const isAwaiting = (idea: ArticleIdea) => Boolean(idea.awaiting_approval);
 
 const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ siteId }) => {
   const [ideas, setIdeas] = useState<ArticleIdea[]>([]);
@@ -49,18 +53,25 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
   }, [load]);
 
   const counts = useMemo(() => {
-    const excluded = ideas.filter(isExcluded).length;
-    return { all: ideas.length, active: ideas.length - excluded, excluded };
+    const awaiting = ideas.filter(isAwaiting).length;
+    const excluded = ideas.filter(isExcluded).length - awaiting;
+    return { all: ideas.length, awaiting, active: ideas.length - excluded - awaiting, excluded };
   }, [ideas]);
 
   const visible = useMemo(() => {
     const filtered = ideas.filter((idea) =>
-      filter === "all" ? true : filter === "excluded" ? isExcluded(idea) : !isExcluded(idea),
+      filter === "all"
+        ? true
+        : filter === "awaiting"
+          ? isAwaiting(idea)
+          : filter === "excluded"
+            ? isExcluded(idea) && !isAwaiting(idea)
+            : !isExcluded(idea),
     );
     return showAll ? filtered : filtered.slice(0, PAGE_SIZE);
   }, [ideas, filter, showAll]);
 
-  const filteredTotal = filter === "all" ? counts.all : filter === "active" ? counts.active : counts.excluded;
+  const filteredTotal = counts[filter];
 
   const handleToggle = async (idea: ArticleIdea, includeInAutopilot: boolean) => {
     if (pendingIds.has(idea.id)) return;
@@ -70,6 +81,7 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
     const optimistic: ArticleIdea = {
       ...idea,
       autopilot_excluded: !includeInAutopilot,
+      awaiting_approval: false,
       status: includeInAutopilot && idea.status === "rejected" ? "suggested" : idea.status,
     };
 
@@ -103,6 +115,7 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
 
   const filters: { key: Filter; label: string; count: number }[] = [
     { key: "all", label: t("growth.unused.all"), count: counts.all },
+    ...(counts.awaiting > 0 ? [{ key: "awaiting" as Filter, label: t("growth.unused.awaiting"), count: counts.awaiting }] : []),
     { key: "active", label: t("growth.unused.active"), count: counts.active },
     { key: "excluded", label: t("growth.unused.excluded"), count: counts.excluded },
   ];
@@ -129,7 +142,7 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
         </svg>
         <p className="text-[11px] sm:text-xs leading-6 text-[#3B3F5C]">
-          {t("growth.unused.body")}
+          {t("growth.unused.body")} {t("growth.unused.bodyApproval")}
         </p>
       </div>
 
@@ -197,6 +210,7 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
             <ul className="space-y-2">
               {visible.map((idea) => {
                 const excluded = isExcluded(idea);
+                const awaiting = isAwaiting(idea);
                 const pending = pendingIds.has(idea.id);
 
                 return (
@@ -219,17 +233,17 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
                         {idea.entity?.name && (
                           <span className="text-[11px] text-[#9A9DB8] truncate max-w-[12rem]">{idea.entity.name}</span>
                         )}
-                        {idea.seo_score !== null && (
-                          <span className="text-[11px] font-bold text-[#5B47FB] bg-[#EFEDFF] rounded-full px-2 py-0.5">
-                            {t("growth.unused.score", { score: idea.seo_score })}
-                          </span>
-                        )}
+                        <SearchDemandBadge demand={idea.search_demand} showPhrase={false} compact />
                         <span
                           className={`text-[11px] font-bold rounded-full px-2 py-0.5 ${
-                            excluded ? "bg-[#F7EEEA] text-[#B3453A]" : "bg-[#F3F2FB] text-[#3B3F5C]"
+                            awaiting
+                              ? "bg-[#FBF3E2] text-[#8A6A2F]"
+                              : excluded
+                                ? "bg-[#F7EEEA] text-[#B3453A]"
+                                : "bg-[#F3F2FB] text-[#3B3F5C]"
                           }`}
                         >
-                          {excluded ? t("growth.unused.notUsed") : t("growth.unused.active")}
+                          {awaiting ? t("growth.unused.awaitingYou") : excluded ? t("growth.unused.notUsed") : t("growth.unused.active")}
                         </span>
                       </div>
                     </div>
@@ -238,7 +252,7 @@ const UnusedOpportunitiesPanel: React.FC<UnusedOpportunitiesPanelProps> = ({ sit
                       checked={!excluded}
                       disabled={pending}
                       onChange={(checked) => handleToggle(idea, checked)}
-                      label={excluded ? t("growth.unused.include", { title: idea.title }) : t("growth.unused.exclude", { title: idea.title })}
+                      label={awaiting ? t("growth.unused.approve", { title: idea.title }) : excluded ? t("growth.unused.include", { title: idea.title }) : t("growth.unused.exclude", { title: idea.title })}
                     />
                   </li>
                 );

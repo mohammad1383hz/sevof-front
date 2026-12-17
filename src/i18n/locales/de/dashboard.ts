@@ -114,7 +114,27 @@ const dashboard: typeof en = {
     "primary": "Haupt-Keyword",
     "difficulty": "Schwierigkeit",
     "analyzing": "Wir analysieren Ihre Website und suchen nach Keywords. Das kann einen Moment dauern …",
-    "empty": "Noch keine Keywords gefunden."
+    "empty": "Noch keine Keywords gefunden.",
+    "saveFailed": "Die Keywords konnten nicht gespeichert werden.",
+    "added": {
+      "one": "{count} Keyword hinzugefügt.",
+      "other": "{count} Keywords hinzugefügt."
+    },
+    "deleteFailed": "Konnte nicht gelöscht werden.",
+    "manualTitle": "Ziel-Keywords Ihrer Website",
+    "stats": "{count} von {max} · {pending} warten aufs Schreiben",
+    "body": "Schreiben Sie die Phrasen, für die Ihre Website bei Google gefunden werden soll (eine pro Zeile). Auto Pilot schreibt zu jeder Phrase vor anderen Themen einen Artikel und verlinkt ihn mit passenden Seiten Ihrer Website.",
+    "placeholder": "Keyword 1\nKeyword 2\nKeyword 3",
+    "aria": "Ziel-Keywords, eine Phrase pro Zeile",
+    "saving": "Wird gespeichert…",
+    "addCount": {
+      "one": "{count} Phrase hinzufügen",
+      "other": "{count} Phrasen hinzufügen"
+    },
+    "add": "Hinzufügen",
+    "written": "· geschrieben",
+    "queued": "· in der Warteschlange",
+    "remove": "„{keyword}“ entfernen"
   },
   "difficulty": {
     "Low": "Leicht",
@@ -168,7 +188,10 @@ const dashboard: typeof en = {
     "enable": "Einschalten",
     "enabling": "Wird eingeschaltet …",
     "onTitle": "Autopilot ist aktiv",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "discovering": "Wird erkundet…",
+    "updatingKeywords": "Keywords werden aktualisiert",
+    "researchingKeywords": "Ihre Website wird analysiert und nach Keywords gesucht"
   },
   "settings": {
     "title": "Autopilot-Einstellungen",
@@ -233,7 +256,14 @@ const dashboard: typeof en = {
     "imagePromptHint": "Leer lassen, und der Prompt wird aus dem Artikel erstellt.",
     "imagePromptPlaceholder": "z. B. Warme Farben, kein Text im Bild",
     "summary": "Auf einen Blick",
-    "save": "Einstellungen speichern"
+    "save": "Einstellungen speichern",
+    "approveTopicsAria": "Themen vor dem Schreiben freigeben",
+    "approveTopics": "Themen vor dem Schreiben von mir freigeben lassen",
+    "approveTopicsOn": "Neue Themen warten unter „Content-Chancen“ auf Ihre Freigabe; nur eingeschaltete Themen werden geschrieben.",
+    "approveTopicsOff": "Auto Pilot wählt das beste Thema und schreibt es selbstständig.",
+    "productReference": "Echtes Produktfoto verwenden",
+    "productReferenceHint": "Geht es im Artikel um ein Produkt aus Ihrem Shop, dient das echte Produktfoto als Bildvorlage, damit Form, Farbe und Verpackung dem Original entsprechen (nur bezahlte Tarife).",
+    "noImagesHint": "Artikel werden ohne Bilder erstellt und veröffentlicht; fügen Sie Bilder selbst auf Ihrer Website hinzu."
   },
   "wp": {
     "title": "WordPress-Verbindung",

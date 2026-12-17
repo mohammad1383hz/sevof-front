@@ -11,15 +11,11 @@ const StatisticsGrid: React.FC<StatisticsGridProps> = ({ statistics }) => {
     { label: t("dashboard.stats.published"), value: statistics.published, cls: "text-[#5B47FB]" },
     { label: t("dashboard.stats.generating"), value: statistics.generating, cls: "text-[#B08D57]" },
     { label: t("dashboard.stats.failed"), value: statistics.failed, cls: "text-rose-600" },
-    {
-      label: t("dashboard.stats.avgSeo"),
-      value: statistics.average_seo_score !== null ? statistics.average_seo_score : "—",
-    },
     { label: t("dashboard.stats.totalWords"), value: formatNumber(statistics.total_words) },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
       {items.map((item) => (
         <div
           key={item.label}

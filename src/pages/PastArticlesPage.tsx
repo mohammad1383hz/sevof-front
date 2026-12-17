@@ -4,6 +4,7 @@ import Layout from "../components/Layout";
 import type { SidebarView } from "../components/Sidebar";
 import PastArticleWorkspace from "../components/dashboard/PastArticleWorkspace";
 import RefreshProgress from "../components/dashboard/RefreshProgress";
+import RefreshInstructionsCard from "../components/dashboard/RefreshInstructionsCard";
 import { InternalLinksBadge, SeoIssueList } from "../components/dashboard/SeoAuditView";
 import { BUSY_STATUSES, REASON_HINT, REASON_LABEL, STATUS_LABEL, fa, faPos } from "../components/dashboard/refreshLabels";
 import {
@@ -284,6 +285,7 @@ const PastArticlesPage: React.FC = () => {
               <p>• {t("growth.past.info3")}</p>
               <p>• {t("growth.past.info4")}</p>
               <p>• {t("growth.past.info5")}</p>
+              <p>• {connectionType === "wordpress" ? t("growth.past.info6Wp") : t("growth.past.info6")}</p>
               {!data.search_console_connected && (
                 <p className="mt-1 font-bold text-[#4935E0]">
                   • {tx("growth.past.gscHint", {
@@ -296,6 +298,8 @@ const PastArticlesPage: React.FC = () => {
                 </p>
               )}
             </div>
+
+            {siteId && <RefreshInstructionsCard siteId={siteId} />}
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div role="tablist" aria-label={t("growth.past.filterLabel")} className="flex gap-1 overflow-x-auto rounded-xl bg-[#F3F2FB] p-1">

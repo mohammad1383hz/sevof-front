@@ -54,7 +54,10 @@ const layout = {
     "articles": "Articles",
     "conversations": "Chats",
     "noConversations": "No chats yet.",
-    "untitledConversation": "Untitled chat"
+    "untitledConversation": "Untitled chat",
+    "seoDoctor": "SEO Doctor",
+    "categorySeo": "Category SEO",
+    "account": "Account"
   },
   "articles": {
     "title": "Articles",

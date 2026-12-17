@@ -123,6 +123,87 @@ const pps: typeof en = {
     "restore": "Ripristino non riuscito.",
     "noneSelected": "Nessun campo selezionato.",
     "submit": "Impossibile inviare le modifiche."
+  },
+  "sendFailed": "Invio non riuscito",
+  "retry": "Riprova",
+  "chooseProducts": "Scegli i prodotti",
+  "productCount": {
+    "one": "{count} prodotto",
+    "other": "{count} prodotti"
+  },
+  "maxPerRun": "Fino a {count} prodotti per esecuzione",
+  "sortLabel": "Ordina",
+  "filterAria": "Filtro per stato di ottimizzazione",
+  "inReview": "In revisione; non ancora pubblicato",
+  "optimized": "Ottimizzato",
+  "noMatches": "Nessun risultato per questa ricerca.",
+  "allOptimized": "Tutti i prodotti sono ottimizzati o in revisione.",
+  "noneWithStatus": "Nessun prodotto ha questo stato.",
+  "showAll": "Mostra tutti i prodotti",
+  "selectedCount": {
+    "one": "{count} prodotto selezionato",
+    "other": "{count} prodotti selezionati"
+  },
+  "selectHint": "Scegli i prodotti dall'elenco",
+  "startCount": {
+    "one": "Ottimizza {count} prodotto",
+    "other": "Ottimizza {count} prodotti"
+  },
+  "filter": {
+    "not_optimized": "Non ottimizzato",
+    "optimized": "Ottimizzato",
+    "in_progress": "In revisione",
+    "all": "Tutti"
+  },
+  "sort": {
+    "newest": "Più recenti",
+    "oldest": "Meno recenti",
+    "name": "Nome (A–Z)",
+    "price_desc": "Prezzo: dal più alto",
+    "price_asc": "Prezzo: dal più basso"
+  },
+  "sync": {
+    "countRange": "Inserisci un numero tra {min} e {max}.",
+    "startFailed": "Impossibile avviare l'aggiunta dei prodotti.",
+    "refreshFailed": "Impossibile avviare l'aggiornamento dei prodotti.",
+    "refreshStarted": "L'aggiornamento dei dati dei prodotti è iniziato.",
+    "categoryFailed": "Impossibile aggiungere i prodotti della categoria.",
+    "categoryAdded": "{count} prodotti aggiunti da «{category}».",
+    "refreshDone": "I dati dei prodotti sono stati aggiornati dal tuo sito.",
+    "syncDone": "Aggiunta completata; nell'elenco ci sono {count} prodotti.",
+    "refreshing": "Aggiornamento dei dati dei prodotti dal tuo sito…",
+    "adding": "Aggiunta degli ultimi prodotti del tuo sito…",
+    "refreshingBody": "Nomi, prezzi e disponibilità dei prodotti vengono riletti dal tuo sito. Puoi chiudere questa pagina; continua in background.",
+    "progress": "{count} di {total} prodotti aggiunti · mancano circa {minutes} min. Puoi chiudere questa pagina; continua in background.",
+    "missingTitle": "Non trovi un prodotto nell'elenco?",
+    "missingBody": "Per impostazione predefinita vengono aggiunti gli ultimi {min} prodotti del tuo sito. Ne vuoi di più? (tra {min} e {max} prodotti recenti)",
+    "proOnly": " (piano Pro)",
+    "upgrade": "Passa a Pro",
+    "addLatest": "Aggiungi gli ultimi prodotti",
+    "changedTitle": "Hai cambiato nome o prezzo di un prodotto sul tuo sito?",
+    "changedBody": "Questo pulsante rilegge dal tuo sito nome, prezzo e disponibilità dei prodotti di questo elenco. (Avviene anche automaticamente ogni notte.)",
+    "refreshButton": "Aggiorna i dati dei prodotti",
+    "categoryTitle": "Vuoi i prodotti di una categoria?",
+    "categoryBody": "Incolla il link della pagina della categoria (collezione) per aggiungerne tutti i prodotti (fino a {max}).",
+    "addCategory": "Aggiungi categoria",
+    "retryFailed": "Nuovo tentativo non riuscito."
+  },
+  "plugin": {
+    "title": "Installa il plugin Sevof per WordPress per risultati più precisi",
+    "body": "Senza il plugin, i problemi vengono comunque controllati dalla pagina pubblica del prodotto. Con il plugin:",
+    "point1": "Titolo SEO, meta description e parola chiave principale vengono letti direttamente da Rank Math o Yoast, quindi nessun falso problema.",
+    "point2": "Le modifiche vengono salvate sul tuo sito con un clic.",
+    "point3": "Descrizioni, specifiche e FAQ vengono inserite esattamente con lo stile e il modello della tua attuale pagina prodotto.",
+    "connect": "Installa e collega il plugin",
+    "download": "Scarica il plugin"
+  },
+  "instructions": {
+    "title": "Scrivi la descrizione così (facoltativo)",
+    "cancel": "Lascia stare",
+    "aria": "Istruzioni personalizzate per la descrizione del prodotto",
+    "placeholder": "ad es. tono amichevole, circa 300 parole, sottolinea che è impermeabile e ha 18 mesi di garanzia.",
+    "hint": "Lascia vuoto per scriverla automaticamente come sempre. Con le istruzioni, la descrizione viene riscritta anche se è già completa.",
+    "open": "Voglio scrivere la descrizione con le mie istruzioni (facoltativo)"
   }
 };
 

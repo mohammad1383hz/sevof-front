@@ -31,6 +31,8 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
   const [detail, setDetail] = useState<ArticleRefreshDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"apply" | "discard" | null>(null);
+  // اغلب عنوان و توضیح گوگل فعلی بهتر است؛ کاربر می‌تواند فقط همین دو را دست‌نخورده نگه دارد
+  const [keepMeta, setKeepMeta] = useState(false);
   const [openSection, setOpenSection] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -67,7 +69,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
     setError(null);
     const res =
       action === "apply"
-        ? await searchConsoleInsightsService.applyRefresh(siteId, refreshId)
+        ? await searchConsoleInsightsService.applyRefresh(siteId, refreshId, keepMeta)
         : await searchConsoleInsightsService.discardRefresh(siteId, refreshId);
     setBusy(null);
     if (!res.success) {
@@ -78,12 +80,14 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
     onClose();
   };
 
+  const googleMetaProposed = !!(detail?.meta.after.meta_title || detail?.meta.after.meta_description);
+
   const metaRows = detail
-    ? (["meta_title", "meta_description"] as const)
+    ? (["title", "meta_title", "meta_description"] as const)
         .filter((key) => detail.meta.after[key])
         .map((key) => ({
           key,
-          label: key === "meta_title" ? t("growth.preview.googleTitle") : t("growth.preview.googleDescription"),
+          label: key === "title" ? t("growth.preview.articleTitle") : key === "meta_title" ? t("growth.preview.googleTitle") : t("growth.preview.googleDescription"),
           before: detail.meta.before[key] || "—",
           after: detail.meta.after[key] as string,
         }))
@@ -212,9 +216,23 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
 
         {detail && (
           <footer className="flex flex-col-reverse gap-2 border-t border-[#E4E5F0] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <p className="text-[11px] text-[#6C7193]">
-              {t("growth.preview.cost", { credits: fa(detail.credit_used) })}
-            </p>
+            <div className="space-y-1.5">
+              <p className="text-[11px] text-[#6C7193]">
+                {t("growth.preview.cost", { credits: fa(detail.credit_used) })}
+              </p>
+              {detail.status === "ready" && googleMetaProposed && (
+                <label className="flex items-center gap-2 text-[11px] font-bold text-[#3B3F5C]">
+                  <input
+                    type="checkbox"
+                    checked={keepMeta}
+                    onChange={(e) => setKeepMeta(e.target.checked)}
+                    disabled={!!busy}
+                    className="h-3.5 w-3.5 accent-[#5B47FB]"
+                  />
+                  {t("growth.preview.keepMeta")}
+                </label>
+              )}
+            </div>
             {detail.status === "ready" && (
               <div className="flex gap-2">
                 <button

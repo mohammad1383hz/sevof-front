@@ -32,7 +32,6 @@ const RecentArticlesList: React.FC<RecentArticlesListProps> = ({ articles, onArt
                     {article.completed_at && ` · ${t("dashboard.recent.publishedOn", { date: formatDate(article.completed_at) })}`}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 mt-1.5 text-[11px] sm:text-xs text-[#0D0F23]">
-                    {article.seo_score !== null && <span className="shrink-0">SEO: {article.seo_score}</span>}
                     {article.word_count !== null && (
                       <span className="shrink-0">{t("article.words", { count: article.word_count })}</span>
                     )}

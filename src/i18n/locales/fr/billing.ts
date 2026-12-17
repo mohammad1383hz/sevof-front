@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "SEO produits",
       "productFixes": "Détecter et corriger les problèmes des fiches produits",
       "productArticles": "Articles SEO pour vos produits",
-      "allPro": "Tout ce qu'inclut Pro"
+      "allPro": "Tout ce qu'inclut Pro",
+      "seoDoctorFix": "SEO Doctor : trouvez et corrigez les problèmes SEO de votre site",
+      "seoDoctorFind": "SEO Doctor : trouvez les problèmes SEO de votre site",
+      "pastArticles": "Mettre à jour les articles existants de votre site",
+      "autoRefresh": "Actualisation automatique des anciens articles",
+      "categorySeo": "SEO des pages catégories et collections"
     },
     "creditsForMonths": "crédits pour les {months} mois",
     "notes": {
       "tryFew": "quelques produits pour essayer",
-      "upTo100": "jusqu'à 100 produits par passage"
-    }
+      "upTo100": "jusqu'à 100 produits par passage",
+      "scan500": "analyse jusqu'à 500 pages · corrections en un clic",
+      "scan50": "analyse jusqu'à 50 pages",
+      "pastArticles": "FAQ, liens internes, textes alternatifs et contenu actualisé",
+      "manualFree": "manuel, avec le quota gratuit"
+    },
+    "perMonthEquivalent": "par mois (équivalent mensuel)",
+    "allFeatures": "Toutes les fonctionnalités de Sevof sont débloquées pour vous",
+    "articlesWord": {
+      "one": "article",
+      "other": "articles"
+    },
+    "withModel": "avec {model}",
+    "withProModel": "avec le modèle haut de gamme {model}",
+    "onceToTry": "Une fois, pour essayer",
+    "overMonths": "Sur {months} mois · {count} articles par mois",
+    "everyMonth": "Chaque mois"
   },
   "cta": {
     "activating": "Activation…",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "Création de contenu",
-    "product": "SEO des produits de la boutique"
+    "product": "SEO des produits de la boutique",
+    "seo": "SEO de tout le site"
   },
   "period": {
     "label": "Période de facturation",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Gagnez de l'argent en recommandant Sevof",
     "body": "Vous avez une page, une chaîne, un site ou des clients ? Recommandez Sevof et gagnez de l'argent grâce à vos recommandations. Envoyez une demande de partenariat et nous vous contacterons.",
     "cta": "Demander un partenariat"
+  },
+  "campaign": {
+    "aria": "Promo {title}",
+    "offerAria": "Offre sur la formule {months} mois",
+    "extended": "Prolongée",
+    "lastChance": "Dernière chance, jusqu'à la fin du {date}",
+    "until": "Seulement jusqu'à la fin du {date}",
+    "payOnce": "Payez une fois, soyez tranquille pendant {months} mois",
+    "headline": "Formule {months} mois",
+    "perMonth": "par mois",
+    "days": "jours",
+    "hours": "heures",
+    "minutes": "min",
+    "seconds": "s",
+    "pick": "Choisir {months} mois",
+    "codeAria": "Code de réduction de {percent}",
+    "codeTitle": "Voici un code de réduction supplémentaire de {percent} pour vous",
+    "codeBody": "Il fonctionne sur les formules {months} mois, même en plus des prix promotionnels. Saisissez-le dans le champ du code de réduction au paiement.",
+    "copyAria": "Copier le code {code}",
+    "copied": "Copié ✓",
+    "copy": "Copier",
+    "badge": "Promo"
+  },
+  "meter": {
+    "usedOf": "{used} crédits utilisés sur {limit}",
+    "noPlan": "Aucune formule active",
+    "remaining": "{count} crédits restants",
+    "renew": "Renouveler",
+    "topUp": "Recharger",
+    "title": "Crédits utilisés",
+    "validUntil": "valable jusqu'au {date}",
+    "of": "sur {limit}",
+    "aria": "Pourcentage de crédits utilisés",
+    "remainingPct": "{count} crédits ({percent}) restants",
+    "nextQueued": " · votre prochaine formule est achetée et démarre automatiquement",
+    "noPlanBody": "Vous n'avez pas de formule active ; Auto Pilot ne rédigera ni ne publiera d'articles.",
+    "exhaustedBody": "Vous n'avez plus de crédits ; la rédaction et la publication automatiques d'articles sont arrêtées.",
+    "lowBody": "Il ne vous reste que {percent} de vos crédits. Prenez dès maintenant votre prochaine formule pour qu'Auto Pilot continue sans interruption.",
+    "renewPlan": "Renouveler la formule",
+    "nextPlan": "Choisir votre prochaine formule"
   }
 };
 

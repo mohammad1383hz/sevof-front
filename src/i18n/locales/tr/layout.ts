@@ -56,7 +56,10 @@ const layout: typeof en = {
     "articles": "Makaleler",
     "conversations": "Sohbetler",
     "noConversations": "Henüz sohbet yok.",
-    "untitledConversation": "Başlıksız sohbet"
+    "untitledConversation": "Başlıksız sohbet",
+    "seoDoctor": "SEO Doktoru",
+    "categorySeo": "Kategori SEO'su",
+    "account": "Hesap"
   },
   "articles": {
     "title": "Makaleler",

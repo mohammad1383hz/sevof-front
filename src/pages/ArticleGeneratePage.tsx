@@ -16,8 +16,9 @@ import {
 } from "../components/article-generate/PublishToWordPressBar";
 import { StepTimeline } from "../components/article-generate/StepTimeline";
 import { BriefCard } from "../components/article-generate/BriefCard";
+import { GoogleResearchCard } from "../components/article-generate/GoogleResearchCard";
+import { InboundLinksCard } from "../components/article-generate/InboundLinksCard";
 // import { SectionsCard } from "../components/article-generate/SectionsCard";
-import { SeoReviewCard } from "../components/article-generate/SeoReviewCard";
 import { ArticleImageCard } from "../components/article-generate/ArticleImageCard";
 import { ErrorBanner } from "../components/article-generate/ErrorBanner";
 import type { ChatTargetSelection } from "../components/article-generate/chatTarget";
@@ -30,6 +31,8 @@ interface ArticleGeneratePageProps {
   ideaId?: number | string;
   /** برای باز کردن مقاله‌ای که قبلاً ساخته/شروع شده */
   articleId?: number | string;
+  /** پرامپت متن مقاله‌ی پیش‌فرض در مودال (خواسته‌های کاربر در چت) */
+  initialArticleUserPrompt?: string;
   /** وقتی true باشد صفحه داخل سشن محتوا رندر می‌شود و Layout/route جدید نمی‌سازد. */
   embedded?: boolean;
   onArticleStarted?: (articleId: string, ideaId: string) => void;
@@ -61,6 +64,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
   siteId,
   ideaId,
   articleId,
+  initialArticleUserPrompt,
   embedded = false,
   onArticleStarted,
   onArticleBack,
@@ -90,6 +94,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
   // ── سبک تصویرِ انتخابی (minimal | infographic | conceptual | realistic | product) ──
   const [imageStyleChosen, setImageStyleChosen] = useState<string | null>(null);
   const [imageUserPromptChosen, setImageUserPromptChosen] = useState<string>("");
+  const [coverAspectRatioChosen, setCoverAspectRatioChosen] = useState<"1:1" | "16:9">("1:1");
   // ── prompt دلخواه متن مقاله + بازه‌ی بخش‌بندی (از ModelSelectModal) ──
   const [articleUserPromptChosen, setArticleUserPromptChosen] = useState<string>("");
   const [minSectionsChosen, setMinSectionsChosen] = useState<number | null>(null);
@@ -193,6 +198,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
           image_count: imageCountChosen,
           image_style: imageStyleChosen,
           ...(imageUserPromptChosen ? { image_user_prompt: imageUserPromptChosen } : {}),
+          cover_aspect_ratio: coverAspectRatioChosen,
           ...(articleUserPromptChosen ? { article_user_prompt: articleUserPromptChosen } : {}),
           min_sections: minSectionsChosen,
           max_sections: maxSectionsChosen,
@@ -433,8 +439,10 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
     articleUserPrompt: string,
     minSections: number,
     maxSections: number,
+    coverAspectRatio: "1:1" | "16:9",
   ) => {
     setImageUserPromptChosen(imageUserPrompt);
+    setCoverAspectRatioChosen(coverAspectRatio);
     setArticleUserPromptChosen(articleUserPrompt);
     setMinSectionsChosen(minSections);
     setMaxSectionsChosen(maxSections);
@@ -562,6 +570,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
         <ModelSelectModal
           open={showModelModal}
           isFreePlan={isFreePlan}
+          initialArticleUserPrompt={initialArticleUserPrompt}
           onClose={handleCancelModelModal}
           onConfirm={handleConfirmModel}
         />
@@ -630,8 +639,9 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
             />
             <StepTimeline article={article} />
             <ErrorBanner article={article} onRetry={handleRetry} retrying={retrying} embedded={embedded} />
+            <InboundLinksCard article={article} />
+            <GoogleResearchCard article={article} />
             <BriefCard article={article} />
-            <SeoReviewCard article={article} />
 
             <DesktopArticleThread
               siteId={siteId}
@@ -671,6 +681,8 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
           <div className="mb-4 space-y-3">
             <StepTimeline article={article} />
             <ErrorBanner article={article} onRetry={handleRetry} retrying={retrying} embedded={embedded} />
+            <InboundLinksCard article={article} />
+            <GoogleResearchCard article={article} />
             <BriefCard article={article} />
           </div>
         </div>

@@ -7,8 +7,10 @@ import AnalyzePage from "./pages/AnalyzePage";
 import KeywordAnalysisPage from "./pages/KeywordAnalysisPage";
 import ArticlesDashboardPage from "./pages/ArticlesDashboardPage";
 import PastArticlesPage from "./pages/PastArticlesPage";
+import SeoAuditPage from "./pages/SeoAuditPage";
 import ReferralPage from "./pages/ReferralPage";
 import ShopifyConnectPage, { pendingShopifyPath, rememberPendingShop } from "./pages/ShopifyConnectPage";
+import ProfilePage from "./pages/ProfilePage";
 import { authService } from "./services/api";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
@@ -24,6 +26,7 @@ import ApiDocsPage from "./pages/ApiDocsPage"; // ⬅️ جدید: مستندا�
 import ImpersonatePage from "./pages/ImpersonatePage";
 import ProductSeoPage from "./pages/ProductSeoPage"; // ⬅️ جدید: سئوی محصولات
 import PageProductSeoPage from "./pages/PageProductSeoPage"; // ⬅️ جدید: بهینه‌سازی سئوی صفحه‌ی محصول
+import CategorySeoPage from "./pages/CategorySeoPage"; // Category and brand SEO
 import EduWordpressPage from "./pages/EduWordpressPage"; // ⬅️ جدید: ویدیوی آموزش اتصال وردپرس
 
 /** لینک‌های قدیمی مقاله را به صفحه‌ی واحد Chat Session منتقل می‌کند. */
@@ -103,6 +106,12 @@ const App: React.FC = () => {
           element={isAuth ? <PageProductSeoPage /> : <Navigate to="/login" replace />}
         />
 
+        {/* سئوی دسته‌بندی‌ها و برندها: متن صفحه‌ی دسته، عنوان و متای سئو، سوالات متداول */}
+        <Route
+          path="/sites/:siteId/category-seo"
+          element={isAuth ? <CategorySeoPage /> : <Navigate to="/login" replace />}
+        />
+
         {/* پلن‌ها و فعال‌سازی اشتراک */}
         <Route
           path="/subscription"
@@ -143,6 +152,7 @@ const App: React.FC = () => {
 
         {/* کسب درآمد با معرفی: فرم درخواست همکاری */}
         <Route path="/referral" element={isAuth ? <ReferralPage /> : <Navigate to="/login" replace />} />
+        <Route path="/profile" element={isAuth ? <ProfilePage /> : <Navigate to="/login" replace />} />
 
         {/* Install started from Shopify: pick which site the store belongs to (resumes after sign-in) */}
         <Route path="/shopify/connect" element={isAuth ? <ShopifyConnectPage /> : <ShopifyLoginRedirect />} />
@@ -151,6 +161,12 @@ const App: React.FC = () => {
         <Route
           path="/sites/:siteId/past-articles"
           element={isAuth ? <PastArticlesPage /> : <Navigate to="/login" replace />}
+        />
+
+        {/* دکتر سئو: اسکن رایگان سایت و رفع ایرادها */}
+        <Route
+          path="/sites/:siteId/seo-audit"
+          element={isAuth ? <SeoAuditPage /> : <Navigate to="/login" replace />}
         />
 
         {/* داشبورد مقالات: وضعیت Agent، فرصت‌ها، آمار، تایم‌لاین */}

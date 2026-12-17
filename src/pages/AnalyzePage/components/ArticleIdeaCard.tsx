@@ -3,6 +3,7 @@ import type { ArticleIdea } from "../../../types";
 import type { ArticleIdeaUpdateRequest } from "../../../services/api";
 import { ScoreRow } from "./ScoreRow";
 import { t } from "../../../i18n";
+import { SearchDemandBadge } from "../../../components/SearchDemandBadge";
 
 const createEditForm = (idea: ArticleIdea) => ({
   title: idea.title || "",
@@ -273,6 +274,12 @@ export function ArticleIdeaCard({
             </button>
           </div>
         </form>
+      )}
+
+      {idea.search_demand && (
+        <div className="mb-2.5">
+          <SearchDemandBadge demand={idea.search_demand} />
+        </div>
       )}
 
       {idea.hook && <p className="text-xs text-[#5B47FB] font-medium leading-5 mb-2">{idea.hook}</p>}

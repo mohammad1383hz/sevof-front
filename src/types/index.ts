@@ -68,6 +68,46 @@ export interface ArticleIdeaScoreBreakdown {
   suggested_content_type?: "article" | "service_page" | "product_page" | "avoid" | null;
 }
 
+/** شاهد تقاضای واقعی جستجو برای عبارت هدف یک ایده (SearchDemandService بک‌اند) */
+export interface SearchDemand {
+  phrase: string;
+  /** search_console: عدد واقعی نمایش از سرچ کنسول سایت | google_suggest: در پیشنهادهای گوگل | partial_suggest: فقط موضوع کلی | none: جستجوی کم */
+  source: "search_console" | "google_suggest" | "partial_suggest" | "none" | null;
+  impressions?: number;
+  topic_impressions?: number;
+  score: number | null;
+}
+
+export type SerpPageType = "article" | "other" | "shop" | "marketplace" | "homepage" | "video" | "forum" | "reference";
+
+/** صفحه‌ی اول گوگل که قبل از نوشتن مقاله خوانده شد */
+export interface GoogleSerpSummary {
+  query: string;
+  fetched_at: string;
+  serp_type: "commercial" | "informational" | "mixed";
+  types: Partial<Record<SerpPageType, number>>;
+  own_position: number | null;
+  median_words: number | null;
+  recommended_words: number | null;
+  /** منبع بی‌طرف قابل استناد (مرجع/دولتی/دانشگاهی صفحه‌ی اول یا ویکی‌پدیا) */
+  references?: { title: string; url: string; source: string }[];
+  results: {
+    position: number;
+    title: string;
+    domain: string;
+    link: string | null;
+    type: SerpPageType;
+    own: boolean;
+    words: number | null;
+    headings: number;
+  }[];
+}
+
+export interface GoogleResearch {
+  demand: SearchDemand | null;
+  serp: GoogleSerpSummary | null;
+}
+
 export interface ArticleIdeaRelatedLink {
   url: string;
   title: string;
@@ -108,12 +148,15 @@ export interface ArticleIdea {
   status: "suggested" | "approved" | "rejected" | "used";
   /** کاربر گفته Auto Pilot از این ایده مقاله نسازد */
   autopilot_excluded?: boolean;
+  /** حالت «تأیید موضوع»: ایده‌ی اتوماسیون که هنوز صاحب سایت بررسی‌اش نکرده */
+  awaiting_approval?: boolean;
   created_at: string;
   seo_score: number | null;
   score_breakdown: ArticleIdeaScoreBreakdown | null;
   scored_at: string | null;
   scoring_error: string | null;
   is_scored: boolean;
+  search_demand?: SearchDemand | null;
 }
 // ─── User ──────────────────────────────────────────────────────────────────────
 // UserResource بک‌اند احتمالاً بعداً فیلدهای بیشتری برمی‌گردونه (avatar, role, ...)
@@ -304,6 +347,7 @@ export interface Article {
   image_prompt?: string | null;
   image_status?: ArticleImageStatus;
   image_error?: string | null;
+  image_count?: number | null; // ۰ = کاربر «بدون تصویر» زده
   sections: ArticleSection[];
   meta_title?: string | null;
   excerpt?: string | null;
@@ -313,6 +357,19 @@ export interface Article {
   og_description?: string | null;
   faq_schema?: Record<string, unknown> | null;
   faq?: ArticleFaqItem[] | null;
+  google_research?: GoogleResearch | null;
+  publish_status?: "draft" | "published" | "failed" | null;
+  published_at?: string | null;
+  /** پست‌های قدیمی سایت که بعد از انتشار به این مقاله لینک داده‌اند */
+  inbound_links?: ArticleInboundLink[];
+}
+
+export interface ArticleInboundLink {
+  post_title: string | null;
+  post_url: string | null;
+  anchor: string | null;
+  status: "applied" | "reverted";
+  applied_at: string | null;
 }
 
 /** وضعیت‌های هر بخش — مطابق ثابت‌های App\Models\ArticleSection */
@@ -399,6 +456,8 @@ export interface ArticleListItem {
   status: ArticleStatus;
   publish_status?: "draft" | "published" | "failed" | null;
   wp_permalink?: string | null;
+  /** لینک «مشاهده»: میکسین/شاپفا، یا صفحه‌ی ویرایش برای پیش‌نویس وردپرس */
+  view_url?: string | null;
   seo_score: number | null;
   word_count: number | null;
   completed_at: string | null;
@@ -467,6 +526,7 @@ export interface DashboardStatistics {
   average_seo_score: number | null;
   total_words: number;
   keywords_found?: number;
+  keywords_researching?: boolean;
   opportunities_discovered?: number;
   articles_written?: number;
   articles_published?: number;
@@ -545,8 +605,16 @@ export interface AgentSetting {
   last_articles_run_at: string | null;
   next_articles_run_at: string | null;
   status: string | null;
+  /** شاخص‌های صاحب سایت برای «آپدیت مقاله‌ها» */
+  refresh_instructions?: string | null;
+  refresh_show_updated_date?: boolean;
+  /** به‌روزرسانی خودکار مقاله‌ها (کارت «ویرایش مقاله‌ها») */
+  refresh_enabled?: boolean;
+  default_publish_status?: "draft" | "publish";
 }
 export interface UpdateAgentSettingPayload {
+  refresh_instructions?: string | null;
+  refresh_show_updated_date?: boolean;
   agent_enabled?: boolean; // ⬅️ اضافه کنید
   /** به‌روزرسانی خودکار مقاله‌ها با داده‌ی سرچ کنسول (فقط Pro) */
   refresh_enabled?: boolean;
@@ -557,6 +625,8 @@ export interface UpdateAgentSettingPayload {
   default_publish_status?: "draft" | "publish";
   daily_start_hour?: number;
   publish_interval_days?: number;
+  cover_aspect_ratio?: "1:1" | "16:9";
+  require_idea_approval?: boolean;
 }
 
 export interface DashboardAgent {
@@ -576,6 +646,9 @@ export interface DashboardAgent {
   image_model?: string;
   images_per_article?: number;
   image_user_prompt?: string | null;
+  image_product_reference?: boolean;
+  cover_aspect_ratio?: "1:1" | "16:9";
+  require_idea_approval?: boolean;
   article_user_prompt?: string | null;   // ⬅️ جدید
   min_sections?: number | null;          // ⬅️ جدید
   max_sections?: number | null; 
@@ -610,6 +683,7 @@ export interface DashboardStatistics {
   average_seo_score: number | null;
   total_words: number;
   keywords_found?: number;
+  keywords_researching?: boolean;
   opportunities_discovered?: number;
   articles_written?: number;
   articles_published?: number;

@@ -233,7 +233,10 @@ const analyze: typeof en = {
     "fetchingGsc": "Obteniendo datos de Search Console…",
     "gscConnected": "Search Console conectado",
     "placeholder": "Haz una pregunta o cuéntanos qué necesitas…",
-    "send": "Enviar"
+    "send": "Enviar",
+    "chat": "Chat",
+    "creditNeeded": "Se necesita un plan activo con créditos suficientes para seguir chateando.",
+    "noReply": "No se recibió respuesta; inténtalo de nuevo."
   },
   "credits": {
     "banner": "Has agotado tus créditos gratuitos del asistente de contenidos. {still} Elige un plan para seguir chateando.",

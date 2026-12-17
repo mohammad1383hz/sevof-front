@@ -1,3 +1,5 @@
+import { plural } from "../../plural";
+
 const auth = {
   "login": {
     "trustedBy": "Trusted by {count} customers",
@@ -56,6 +58,55 @@ const auth = {
     "codeWrong": "That code isn't correct.",
     "resendFailed": "We couldn't resend the code. Please try again.",
     "passwordShort": "Your password needs at least 6 characters."
+  },
+  "profile": {
+    "title": "Your account",
+    "intro": "See and edit your account details here. To change your email, we'll send a verification code to the new address.",
+    "back": "Back",
+    "loadFailed": "Couldn't load your account details.",
+    "name": "Full name",
+    "optional": "(optional)",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "saveFailed": "Couldn't save.",
+    "email": "Email",
+    "newEmail": "New email",
+    "notSet": "Not set",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "change": "Change",
+    "add": "Add",
+    "sendCode": "Send verification code",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "sendFailed": "Couldn't send the code.",
+    "verifyFailed": "Couldn't verify the code.",
+    "enterCode": "Enter the 6-digit code we sent to {email}.",
+    "code": "Verification code",
+    "checking": "Checking…",
+    "verifySave": "Verify and save",
+    "edit": "Edit",
+    "resend": "Resend code",
+    "memberSince": "Member since {date}",
+    "billing": "Billing and payment history",
+    "billingHint": "For each purchase you can print the receipt, or choose “Save as PDF” in the print dialog.",
+    "paymentsFailed": "Couldn't load your payment history.",
+    "noPayments": "No purchases yet.",
+    "getReceipt": "Get receipt",
+    "purchase": "{plan} plan — {months}",
+    "months": plural({"one":"{count} month","other":"{count} months"}),
+    "gatewayStripe": "Card (Stripe)",
+    "receipt": "Payment receipt",
+    "paid": "Paid",
+    "receiptNo": "Receipt number",
+    "paidOn": "Payment date",
+    "buyer": "Customer",
+    "description": "Description",
+    "method": "Payment method",
+    "reference": "Reference",
+    "amountPaid": "Amount paid",
+    "receiptNote": "This receipt was issued automatically from your Sevof account."
   }
 };
 

@@ -46,6 +46,8 @@ type SessionConversationMessage = ContentConversationMessage & {
 type ActiveArticle = {
   ideaId?: string;
   articleId?: string;
+  /** خواسته‌های کاربر از چت که پرامپت متن مقاله را از قبل پر می‌کند */
+  articleUserPrompt?: string;
 };
 
 const asPositiveNumber = (value: unknown): number | undefined => {
@@ -1160,6 +1162,66 @@ const handleContentChat = async ({ message, mode, label, entity_name, entity_sco
     return true;
   }
 
+  // پیام آزاد: اول سرور تشخیص می‌دهد کاربر چه می‌خواهد. فقط اگر واقعاً ایده یا بررسی رقبا خواسته،
+  // همان مسیر قبلی اجرا می‌شود؛ وگرنه جواب گفتگو (یا تغییر مقاله، مثل ساخت تصویرش) همین‌جا نشان داده می‌شود.
+  if (mode === "free_chat") {
+    const pendingId = `user-chat-${Date.now()}`;
+    setConversationMessages((messages) => [...messages, { id: pendingId, role: "user" as const, kind: "request" as const, message, label, pending: true }]);
+    scrollToBottom();
+
+    const history = conversationMessages
+      .filter((m) => typeof m.message === "string" && m.message.trim() !== "" && (m.kind === "request" || m.kind === "confirmation"))
+      .slice(-10)
+      .map((m) => ({ role: m.role === "user" ? ("user" as const) : ("assistant" as const), content: String(m.message).slice(0, 4000) }));
+    const res = await contentChatSessionService.assistant(site.id, { message, history });
+    setConversationMessages((messages) => messages.filter((m) => m.id !== pendingId));
+
+    const intent = res.success ? res.data?.intent : null;
+    if (intent === "ideas" || intent === "competitor_gap") {
+      return handleContentChat({
+        message,
+        mode: intent === "ideas" ? "trend_opportunities" : "content_gap",
+        label: intent === "ideas" ? t("analyze.chatBar.trends.label") : t("analyze.chatBar.gap.label"),
+        entity_name,
+        entity_scope,
+      });
+    }
+
+    await appendPersistedMessage(
+      { id: `user-chat-${Date.now()}`, role: "user", kind: "request", message, label },
+      { role: "user", kind: "request", content: message, label, metadata: { mode } },
+    );
+
+    // «درباره‌ی X مقاله بنویس»: متن در چت نوشته نمی‌شود؛ موضوع آماده شده و همان کار دکمه‌ی «تولید مقاله» انجام می‌شود
+    const writeIdea = intent === "write_article" ? res.data?.idea : undefined;
+    if (writeIdea) {
+      await appendPersistedMessage(
+        { id: `assistant-chat-${Date.now()}`, role: "assistant", kind: "confirmation", message: res.data!.reply },
+        { role: "assistant", kind: "confirmation", content: res.data!.reply, metadata: { mode, intent, idea_id: writeIdea.id } },
+      );
+      if (writeIdea.has_article && writeIdea.article_id) viewArticleForIdea(writeIdea);
+      else await startArticleForIdea(writeIdea, res.data?.instructions || undefined);
+      return true;
+    }
+
+    const isCreditError = (res as any).status === 402 || (res.data as any)?.code === "insufficient_credit";
+    const replyText = res.success && res.data?.reply
+      ? res.data.reply
+      : isCreditError
+      ? t("analyze.chatBar.creditNeeded")
+      : res.message || t("analyze.chatBar.noReply");
+    const replyKind = res.success ? ("confirmation" as const) : ("error" as const);
+
+    await appendPersistedMessage(
+      { id: `assistant-chat-${Date.now()}`, role: "assistant", kind: replyKind, message: replyText },
+      { role: "assistant", kind: replyKind, content: replyText, metadata: { mode, intent } },
+    );
+    if (isCreditError) openUpgradeModal(replyText);
+    autoScrollEnabled.current = true;
+    scrollToBottom();
+    return true;
+  }
+
   const requestMessageId = `user-request-${Date.now()}`;
   const selectedForRequest = selectedEntity;
   if (mode === "trend_opportunities") setSubmittingTrend(true);
@@ -1666,7 +1728,7 @@ React.useEffect(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleIdParam, ideaIdParam, site?.id]);
 
-  const startArticleForIdea = async (idea: ArticleIdea) => {
+  const startArticleForIdea = async (idea: ArticleIdea, articleUserPrompt?: string) => {
     if (!site) return;
     // این ایده همین الان فعال است یا قبلاً برایش تولید مقاله شروع شده — دوباره کاری لازم نیست.
     if (activeArticle?.ideaId === idea.id || ideaArticleStartedIds.has(idea.id)) return;
@@ -1703,7 +1765,7 @@ React.useEffect(() => {
       label: articleRequest.label,
       metadata: { idea_id: idea.id, source: "article_idea" },
     });
-    setActiveArticle({ ideaId: idea.id });
+    setActiveArticle({ ideaId: idea.id, articleUserPrompt });
     requestAnimationFrame(() => scrollToBottom());
   };
 
@@ -1853,6 +1915,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
       siteId={site.id}
       ideaId={activeArticle.ideaId}
       articleId={activeArticle.articleId}
+      initialArticleUserPrompt={activeArticle.articleUserPrompt}
       embedded
       onArticleStarted={handleArticleStarted}
       onArticleBack={handleArticleBack}

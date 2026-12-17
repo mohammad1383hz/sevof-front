@@ -10,7 +10,7 @@ const translated = <K extends string>(prefix: string, keys: readonly K[]): Recor
   return out;
 };
 
-const REASONS = ["near_first_page", "declining", "low_ctr", "manual"] as const;
+const REASONS = ["near_first_page", "declining", "low_ctr", "manual", "inbound_link"] as const;
 
 export const REASON_LABEL: Record<RefreshReason, string> = translated("growth.reason", REASONS);
 

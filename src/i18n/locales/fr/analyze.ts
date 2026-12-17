@@ -233,7 +233,10 @@ const analyze: typeof en = {
     "fetchingGsc": "Récupération des données Search Console…",
     "gscConnected": "Search Console connecté",
     "placeholder": "Posez une question ou décrivez votre besoin…",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "chat": "Discussion",
+    "creditNeeded": "Une formule active avec suffisamment de crédits est nécessaire pour continuer la discussion.",
+    "noReply": "Aucune réponse reçue ; veuillez réessayer."
   },
   "credits": {
     "banner": "Vous avez épuisé vos crédits gratuits pour l'assistant de contenu. {still} Choisissez une offre pour continuer à discuter.",

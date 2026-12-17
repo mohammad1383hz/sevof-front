@@ -114,7 +114,27 @@ const dashboard: typeof en = {
     "primary": "Principal",
     "difficulty": "Difficulté",
     "analyzing": "Nous analysons votre site pour trouver des mots-clés. Cela peut prendre un moment…",
-    "empty": "Aucun mot-clé trouvé pour l'instant."
+    "empty": "Aucun mot-clé trouvé pour l'instant.",
+    "saveFailed": "Impossible d'enregistrer les mots-clés.",
+    "added": {
+      "one": "{count} mot-clé ajouté.",
+      "other": "{count} mots-clés ajoutés."
+    },
+    "deleteFailed": "Suppression impossible.",
+    "manualTitle": "Mots-clés cibles de votre site",
+    "stats": "{count} sur {max} · {pending} en attente de rédaction",
+    "body": "Écrivez les expressions pour lesquelles votre site doit être trouvé sur Google (une par ligne). Auto Pilot rédige un article pour chaque expression avant les autres sujets et le relie aux pages pertinentes de votre site.",
+    "placeholder": "Mot-clé 1\nMot-clé 2\nMot-clé 3",
+    "aria": "Mots-clés cibles, une expression par ligne",
+    "saving": "Enregistrement…",
+    "addCount": {
+      "one": "Ajouter {count} expression",
+      "other": "Ajouter {count} expressions"
+    },
+    "add": "Ajouter",
+    "written": "· rédigé",
+    "queued": "· en file d'attente",
+    "remove": "Supprimer « {keyword} »"
   },
   "difficulty": {
     "Low": "Facile",
@@ -168,7 +188,10 @@ const dashboard: typeof en = {
     "enable": "Activer",
     "enabling": "Activation…",
     "onTitle": "Le pilote automatique est activé",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "discovering": "Exploration…",
+    "updatingKeywords": "Mise à jour des mots-clés",
+    "researchingKeywords": "Analyse de votre site et recherche de mots-clés"
   },
   "settings": {
     "title": "Réglages du pilote automatique",
@@ -233,7 +256,14 @@ const dashboard: typeof en = {
     "imagePromptHint": "Laissez vide et la consigne sera créée à partir de l'article.",
     "imagePromptPlaceholder": "ex. Couleurs chaudes, aucun texte sur l'image",
     "summary": "En bref",
-    "save": "Enregistrer les réglages"
+    "save": "Enregistrer les réglages",
+    "approveTopicsAria": "Valider les sujets avant la rédaction des articles",
+    "approveTopics": "Me laisser valider les sujets avant leur rédaction",
+    "approveTopicsOn": "Les nouveaux sujets attendent votre validation dans « Opportunités de contenu » ; seuls les sujets activés sont rédigés.",
+    "approveTopicsOff": "Auto Pilot choisit le meilleur sujet et le rédige tout seul.",
+    "productReference": "Utiliser la vraie photo du produit",
+    "productReferenceHint": "Si l'article porte sur un produit de votre boutique, sa vraie photo sert de référence d'image pour que la forme, la couleur et l'emballage correspondent à l'original (offres payantes uniquement).",
+    "noImagesHint": "Les articles sont créés et publiés sans images ; ajoutez vous-même des images sur votre site."
   },
   "wp": {
     "title": "Connexion WordPress",

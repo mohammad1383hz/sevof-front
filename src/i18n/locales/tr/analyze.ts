@@ -233,7 +233,10 @@ const analyze: typeof en = {
     "fetchingGsc": "Search Console'dan veriler alınıyor…",
     "gscConnected": "Search Console bağlı",
     "placeholder": "Bir soru sorun ya da neye ihtiyacınız olduğunu yazın…",
-    "send": "Gönder"
+    "send": "Gönder",
+    "chat": "Sohbet",
+    "creditNeeded": "Sohbete devam etmek için yeterli kredisi olan aktif bir paket gerekir.",
+    "noReply": "Yanıt alınamadı; lütfen tekrar deneyin."
   },
   "credits": {
     "banner": "İçerik asistanıyla sohbet için ücretsiz kredileriniz bitti. {still} Sohbete devam etmek için bir plan seçin.",

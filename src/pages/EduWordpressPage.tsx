@@ -66,7 +66,7 @@ const EduWordpressPage: React.FC = () => {
                 aria-label={t("growth.edu.play")}
                 className="group absolute inset-0 flex items-center justify-center bg-gradient-to-t from-[#0D0F23]/70 via-[#0D0F23]/20 to-[#0D0F23]/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#5B47FB]/50"
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white shadow-xl shadow-[#5B47FB]/40 transition-transform duration-200 group-hover:scale-105 group-active:scale-95 sm:h-24 sm:w-24">
+                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white shadow-xl shadow-[#5B47FB]/40 transition-transform duration-200 group-hover:scale-105 group-active:scale-95 sm:h-24 sm:w-24">
                   <svg className="h-8 w-8 translate-x-[-2px] sm:h-10 sm:w-10" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z" />
                   </svg>

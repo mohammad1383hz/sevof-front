@@ -29,16 +29,17 @@ export function useCountdown(initialSeconds: number | null | undefined, onExpire
   useEffect(() => {
     if ((initialSeconds ?? 0) <= 0) return;
 
+    // Counts against an absolute deadline instead of "minus one per tick": browsers throttle timers in background tabs,
+    // so a decrementing counter drifts. The start value comes from the server, so a wrong local clock does not matter.
+    const deadline = Date.now() + (initialSeconds ?? 0) * 1000;
     const id = setInterval(() => {
-      setSecondsLeft((previous) => {
-        if (previous <= 1) {
-          clearInterval(id);
-          onExpireRef.current?.();
-          return 0;
-        }
-        return previous - 1;
-      });
-    }, 1_000);
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left <= 0) {
+        clearInterval(id);
+        onExpireRef.current?.();
+      }
+    }, 1000);
 
     return () => clearInterval(id);
   }, [initialSeconds]);

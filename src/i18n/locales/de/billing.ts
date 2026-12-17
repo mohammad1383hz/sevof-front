@@ -49,13 +49,33 @@ const billing: typeof en = {
       "productSeo": "Produkt-SEO",
       "productFixes": "Probleme auf Produktseiten finden und beheben",
       "productArticles": "SEO-Artikel für Ihre Produkte",
-      "allPro": "Alles aus Pro"
+      "allPro": "Alles aus Pro",
+      "seoDoctorFix": "SEO-Doktor: SEO-Probleme Ihrer Website finden und beheben",
+      "seoDoctorFind": "SEO-Doktor: SEO-Probleme Ihrer Website finden",
+      "pastArticles": "Bestehende Artikel Ihrer Website aktualisieren",
+      "autoRefresh": "Automatische Auffrischung älterer Artikel",
+      "categorySeo": "SEO für Kategorie- und Kollektionsseiten"
     },
     "creditsForMonths": "Credits für alle {months} Monate",
     "notes": {
       "tryFew": "ein paar Produkte zum Testen",
-      "upTo100": "bis zu 100 Produkte pro Durchlauf"
-    }
+      "upTo100": "bis zu 100 Produkte pro Durchlauf",
+      "scan500": "prüft bis zu 500 Seiten · Behebung mit einem Klick",
+      "scan50": "prüft bis zu 50 Seiten",
+      "pastArticles": "FAQs, interne Links, Alt-Texte und frische Texte",
+      "manualFree": "manuell, mit dem kostenlosen Kontingent"
+    },
+    "perMonthEquivalent": "pro Monat (monatlicher Gegenwert)",
+    "allFeatures": "Alle Sevof-Funktionen sind für Sie freigeschaltet",
+    "articlesWord": {
+      "one": "Artikel",
+      "other": "Artikel"
+    },
+    "withModel": "mit {model}",
+    "withProModel": "mit dem hochwertigen Modell {model}",
+    "onceToTry": "Einmalig, zum Ausprobieren",
+    "overMonths": "Über {months} Monate · {count} Artikel pro Monat",
+    "everyMonth": "Jeden Monat"
   },
   "cta": {
     "activating": "Wird aktiviert …",
@@ -182,7 +202,8 @@ const billing: typeof en = {
   },
   "groups": {
     "content": "Content-Erstellung",
-    "product": "Produkt-SEO für Ihren Shop"
+    "product": "Produkt-SEO für Ihren Shop",
+    "seo": "SEO für die ganze Website"
   },
   "period": {
     "label": "Abrechnungszeitraum",
@@ -227,6 +248,46 @@ const billing: typeof en = {
     "title": "Mit Sevof-Empfehlungen verdienen",
     "body": "Sie haben eine Seite, einen Kanal, eine Website oder Kunden? Empfehlen Sie Sevof und verdienen Sie an Ihren Empfehlungen. Senden Sie eine Partnerschaftsanfrage und wir melden uns.",
     "cta": "Partnerschaft anfragen"
+  },
+  "campaign": {
+    "aria": "{title}-Angebot",
+    "offerAria": "Angebot für den {months}-Monats-Tarif",
+    "extended": "Verlängert",
+    "lastChance": "Letzte Chance, bis Ende {date}",
+    "until": "Nur bis Ende {date}",
+    "payOnce": "Einmal zahlen, {months} Monate entspannen",
+    "headline": "{months}-Monats-Tarif",
+    "perMonth": "pro Monat",
+    "days": "Tage",
+    "hours": "Std.",
+    "minutes": "Min.",
+    "seconds": "Sek.",
+    "pick": "{months} Monate wählen",
+    "codeAria": "{percent} Rabattcode",
+    "codeTitle": "Hier ist ein zusätzlicher Rabattcode über {percent} für Sie",
+    "codeBody": "Er gilt für {months}-Monats-Tarife, sogar zusätzlich zu Angebotspreisen. Geben Sie ihn an der Kasse im Feld für den Rabattcode ein.",
+    "copyAria": "Code {code} kopieren",
+    "copied": "Kopiert ✓",
+    "copy": "Kopieren",
+    "badge": "Angebot"
+  },
+  "meter": {
+    "usedOf": "{used} von {limit} Credits verbraucht",
+    "noPlan": "Kein aktiver Tarif",
+    "remaining": "{count} Credits übrig",
+    "renew": "Verlängern",
+    "topUp": "Aufladen",
+    "title": "Verbrauchte Credits",
+    "validUntil": "gültig bis {date}",
+    "of": "von {limit}",
+    "aria": "Anteil verbrauchter Credits",
+    "remainingPct": "{count} Credits ({percent}) übrig",
+    "nextQueued": " · Ihr nächster Tarif ist gekauft und startet automatisch",
+    "noPlanBody": "Sie haben keinen aktiven Tarif; Auto Pilot schreibt und veröffentlicht keine Artikel.",
+    "exhaustedBody": "Ihre Credits sind aufgebraucht; das automatische Schreiben und Veröffentlichen von Artikeln wurde gestoppt.",
+    "lowBody": "Nur noch {percent} Ihrer Credits sind übrig. Holen Sie sich jetzt Ihren nächsten Tarif, damit Auto Pilot ohne Pause weiterläuft.",
+    "renewPlan": "Tarif verlängern",
+    "nextPlan": "Nächsten Tarif wählen"
   }
 };
 

@@ -1,3 +1,5 @@
+import { plural } from "../../plural";
+
 const dashboard = {
   "view": "View",
   "noResults": "Nothing matches your search.",
@@ -112,7 +114,21 @@ const dashboard = {
     "primary": "Main",
     "difficulty": "Difficulty",
     "analyzing": "We're analyzing your site to find keywords. This can take a moment…",
-    "empty": "No keywords found yet."
+    "empty": "No keywords found yet.",
+    "saveFailed": "Couldn't save the keywords.",
+    "added": plural({"one":"{count} keyword added.","other":"{count} keywords added."}),
+    "deleteFailed": "Couldn't delete it.",
+    "manualTitle": "Your site's target keywords",
+    "stats": "{count} of {max} · {pending} waiting to be written",
+    "body": "Write the phrases you want your site to be found for on Google (one per line). Auto Pilot writes an article for each phrase before other topics and links it to related pages on your site.",
+    "placeholder": "Keyword 1\nKeyword 2\nKeyword 3",
+    "aria": "Target keywords, one phrase per line",
+    "saving": "Saving…",
+    "addCount": plural({"one":"Add {count} phrase","other":"Add {count} phrases"}),
+    "add": "Add",
+    "written": "· written",
+    "queued": "· queued",
+    "remove": "Remove “{keyword}”"
   },
   "difficulty": {
     "Low": "Easy",
@@ -166,7 +182,10 @@ const dashboard = {
     "enable": "Turn on",
     "enabling": "Turning on…",
     "onTitle": "Autopilot is on",
-    "settings": "Settings"
+    "settings": "Settings",
+    "discovering": "Discovering…",
+    "updatingKeywords": "Updating keywords",
+    "researchingKeywords": "Analyzing your site and searching for keywords"
   },
   "settings": {
     "title": "Autopilot settings",
@@ -231,7 +250,14 @@ const dashboard = {
     "imagePromptHint": "Leave empty and the prompt is created from the article.",
     "imagePromptPlaceholder": "e.g. Warm colors, no text on the image",
     "summary": "At a glance",
-    "save": "Save settings"
+    "save": "Save settings",
+    "approveTopicsAria": "Approve topics before writing articles",
+    "approveTopics": "Let me approve topics before they're written",
+    "approveTopicsOn": "New topics wait for your approval in “Content opportunities”; only topics you switch on get written.",
+    "approveTopicsOff": "Auto Pilot picks the best topic and writes it on its own.",
+    "productReference": "Use the real product photo",
+    "productReferenceHint": "If the article is about a product from your store, the product's real photo is used as the image reference so its shape, color and packaging match the original (paid plans only).",
+    "noImagesHint": "Articles are created and published without any images; add images on your site yourself."
   },
   "wp": {
     "title": "WordPress connection",

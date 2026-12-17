@@ -5,6 +5,7 @@ import type { SidebarView } from "../components/Sidebar";
 import { dashboardService, agentService, subscriptionService } from "../services/api";
 import type { DashboardData } from "../types";
 import AgentStatusCard from "../components/dashboard/AgentStatusCard";
+import CreditMeter from "../components/CreditMeter";
 import type { PerformanceStatKey } from "../components/dashboard/AgentStatusCard";
 import StatisticsGrid from "../components/dashboard/StatisticsGrid";
 import UnusedOpportunitiesPanel from "../components/dashboard/UnusedOpportunitiesPanel";
@@ -12,6 +13,7 @@ import RecentArticlesList from "../components/dashboard/RecentArticlesList";
 import SiteConnectionPanel from "../components/dashboard/SiteConnectionPanel";
 import { t } from "../i18n";
 import SearchConsoleResultsPanel from "../components/dashboard/SearchConsoleResultsPanel";
+import RefreshAutomationCard from "../components/dashboard/RefreshAutomationCard";
 
 const ArticlesDashboardPage: React.FC = () => {
   const { siteId } = useParams<{ siteId: string }>();
@@ -69,6 +71,14 @@ const ArticlesDashboardPage: React.FC = () => {
     setLoading(true);
     Promise.all([fetchDashboard(), fetchSubscriptionStatus()]).finally(() => setLoading(false));
   }, [siteId, fetchDashboard, fetchSubscriptionStatus]);
+
+  /* ── تا وقتی تحقیق کلمات کلیدی در حال اجراست، داشبورد هر ۱۵ ثانیه تازه شود تا عدد واقعی بیاید ── */
+  const keywordsResearching = !!dashboard?.statistics?.keywords_researching;
+  useEffect(() => {
+    if (!keywordsResearching) return;
+    const id = window.setInterval(fetchDashboard, 15000);
+    return () => window.clearInterval(id);
+  }, [keywordsResearching, fetchDashboard]);
 
   const handleArticleClick = (articleId: string) => {
     if (siteId) navigate(`/sites/${siteId}/articles/${articleId}`);
@@ -190,6 +200,10 @@ const ArticlesDashboardPage: React.FC = () => {
               onUpgradeClick={handleUpgradeClick}
               isTogglingAutoPilot={togglingAutoPilot}
             />
+
+            <RefreshAutomationCard siteId={siteId} hasProSubscription={hasProSubscription} />
+
+            <CreditMeter />
 
             <SearchConsoleResultsPanel siteId={siteId} />
 

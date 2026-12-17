@@ -4,6 +4,7 @@ import axios from "axios";
 import { t, getLang } from "../i18n";
 import type {
   ApiResponse,
+  User,
   AuthTokenResponseData,
   GoogleAuthRequest,
   MeResponseData,
@@ -300,6 +301,13 @@ export const contentChatSessionService = {
 payload?: { title?: string | null; kind?: "analysis" | "product" },  ): Promise<ApiResponse<ContentChatSessionResponse>> =>
     request(api.post(`/api/v1/sites/${siteId}/chat-sessions`, payload ?? {})),
 
+  /** پیام آزاد: سرور تشخیص می‌دهد گفتگو است، ایده می‌خواهد یا تغییر یک مقاله (مثل تصویرش) */
+  assistant: (
+    siteId: number | string,
+    payload: { message: string; history?: Array<{ role: "user" | "assistant"; content: string }> },
+  ): Promise<ApiResponse<{ intent: "ideas" | "competitor_gap" | "write_article" | "article_edit" | "chat"; reply: string; article?: { id: string; title: string }; idea?: ArticleIdea; instructions?: string | null }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/chat-sessions/assistant`, payload)),
+
   firstMessage: (
     siteId: number | string,
     payload: ContentChatSessionMessagePayload,
@@ -436,7 +444,7 @@ export type GscArticleRow = {
   top_query: string | null;
 };
 
-export type RefreshReason = "near_first_page" | "declining" | "low_ctr" | "manual";
+export type RefreshReason = "near_first_page" | "declining" | "low_ctr" | "manual" | "inbound_link";
 
 export type RefreshStatus = "queued" | "generating" | "ready" | "applying" | "applied" | "reverted" | "discarded" | "failed";
 
@@ -456,7 +464,7 @@ export type ArticleRefreshSummary = {
   status: RefreshStatus;
   stage: RefreshStage;
   stage_started_at: string | null;
-  trigger: "manual" | "agent";
+  trigger: "manual" | "agent" | "link";
   reason: RefreshReason;
   summary: string | null;
   metrics: Partial<GscArticleRow> & { potential_clicks?: number | null } | null;
@@ -476,7 +484,7 @@ export type RefreshNewLink = {
   anchor: string;
   url: string;
   title: string;
-  kind: "youtix" | "product" | "post";
+  kind: "sevof" | "product" | "post";
   section: string;
 };
 
@@ -486,8 +494,8 @@ export type ArticleRefreshDetail = ArticleRefreshSummary & {
   format: "markdown" | "html";
   queries: Array<{ query: string; clicks: number; impressions: number; ctr: number; position: number | null }>;
   meta: {
-    before: { meta_title?: string | null; meta_description?: string | null };
-    after: { meta_title?: string | null; meta_description?: string | null };
+    before: { title?: string | null; meta_title?: string | null; meta_description?: string | null };
+    after: { title?: string | null; meta_title?: string | null; meta_description?: string | null };
   };
   sections: Array<{ id: number; heading: string; instruction: string | null; before: string; after: string }>;
   /** کل مقاله به ترتیب؛ در بخش تغییرکرده پاراگراف‌های عوض‌شده با data-yx-edit / data-yx-n برجسته‌اند */
@@ -524,14 +532,16 @@ export const searchConsoleInsightsService = {
   get: (siteId: number | string): Promise<ApiResponse<SearchConsoleInsights>> =>
     request(api.get(`/api/v1/sites/${siteId}/search-console/insights`)),
 
-  startRefresh: (siteId: number | string, articleId: number | string): Promise<ApiResponse<{ data: ArticleRefreshSummary }>> =>
-    request(api.post(`/api/v1/sites/${siteId}/articles/${articleId}/refresh`)),
+  /** instructions: خواسته‌ی دلخواه کاربر برای همین نوبت آپدیت (اختیاری) */
+  startRefresh: (siteId: number | string, articleId: number | string, instructions?: string): Promise<ApiResponse<{ data: ArticleRefreshSummary }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/articles/${articleId}/refresh`, instructions?.trim() ? { instructions: instructions.trim() } : {})),
 
   getRefresh: (siteId: number | string, refreshId: string): Promise<ApiResponse<{ data: ArticleRefreshDetail }>> =>
     request(api.get(`/api/v1/sites/${siteId}/article-refreshes/${refreshId}`)),
 
-  applyRefresh: (siteId: number | string, refreshId: string): Promise<ApiResponse<{ data: ArticleRefreshSummary }>> =>
-    request(api.post(`/api/v1/sites/${siteId}/article-refreshes/${refreshId}/apply`)),
+  /** keepMeta: عنوان و توضیح گوگل فعلی دست‌نخورده بماند و فقط بقیه‌ی تغییرها منتشر شود */
+  applyRefresh: (siteId: number | string, refreshId: string, keepMeta = false): Promise<ApiResponse<{ data: ArticleRefreshSummary }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/article-refreshes/${refreshId}/apply`, keepMeta ? { keep_meta: true } : {})),
 
   revertRefresh: (siteId: number | string, refreshId: string): Promise<ApiResponse<{ data: ArticleRefreshSummary }>> =>
     request(api.post(`/api/v1/sites/${siteId}/article-refreshes/${refreshId}/revert`)),
@@ -546,7 +556,7 @@ export type PastArticleFilter = "all" | "needs_update" | "opportunity" | "update
 
 /** ایرادی که بررسی خودکار سئو در مقاله پیدا کرده */
 export type SeoIssue = {
-  code: "outdated_year_title" | "no_internal_links" | "weak_internal_links" | "outdated_year_text" | "thin_content" | "no_headings" | "stale";
+  code: "outdated_year_title" | "no_internal_links" | "weak_internal_links" | "outdated_year_text" | "thin_content" | "no_headings" | "stale" | "no_faq" | "h1_in_content" | "img_alt_missing";
   severity: "high" | "medium";
   label: string;
   detail: string;
@@ -628,8 +638,241 @@ export const pastArticlesService = {
   sync: (siteId: number | string): Promise<ApiResponse<{ message: string }>> =>
     request(api.post(`/api/v1/sites/${siteId}/past-articles/sync`)),
 
-  startRefresh: (siteId: number | string, postId: string): Promise<ApiResponse<{ data: { id: string; status: RefreshStatus } }>> =>
-    request(api.post(`/api/v1/sites/${siteId}/past-articles/${postId}/refresh`)),
+  /** instructions: خواسته‌ی دلخواه کاربر برای همین نوبت آپدیت (اختیاری) */
+  startRefresh: (siteId: number | string, postId: string, instructions?: string): Promise<ApiResponse<{ data: { id: string; status: RefreshStatus } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/past-articles/${postId}/refresh`, instructions?.trim() ? { instructions: instructions.trim() } : {})),
+};
+
+// ─── دکتر سئو: اسکن رایگان سایت و رفع ایرادها ─────────────────────────────────
+
+export type SeoAuditStatus = "queued" | "crawling" | "analyzing" | "done" | "failed";
+export type SeoSeverity = "error" | "warning" | "notice";
+export type SeoCategory = "technical" | "content" | "structure" | "images" | "schema";
+export type SeoFixStatus = "generating" | "ready" | "applying" | "applied" | "failed" | "reverted";
+
+export type SiteAudit = {
+  id: number;
+  status: SeoAuditStatus;
+  score: number | null;
+  start_url: string;
+  pages_crawled: number;
+  pages_found: number | null;
+  max_pages: number;
+  summary: {
+    severities?: Record<SeoSeverity, number>;
+    categories?: Record<SeoCategory, number>;
+    category_scores?: Record<SeoCategory, number>;
+    issues?: number;
+    pages?: number;
+    html_pages?: number;
+    indexable_pages?: number;
+    robots_blocked?: number;
+    broken_pages?: number;
+    /** صفحه‌هایی که در زمان مجاز جواب ندادند (جدا از صفحه‌های خراب) */
+    unreachable_pages?: number;
+    /** اسکن زودتر تمام شد: سایت جواب نداد یا سقف زمان رسید */
+    crawl_stopped?: "unresponsive" | "time_limit" | "user" | "blocked" | null;
+    sitemap_urls?: number | null;
+    redirected_pages?: number;
+    avg_ms?: number;
+    images_checked?: number;
+    external_checked?: number;
+    /** فقط حین اسکن */
+    live?: {
+      error?: number;
+      warning?: number;
+      notice?: number;
+      ms?: number;
+      broken?: number;
+      timeouts?: number;
+      redirects?: number;
+      images_total?: number;
+      images_checked?: number;
+      external_total?: number;
+      external_checked?: number;
+    };
+  } | null;
+  site_checks: {
+    origin?: string;
+    via?: string;
+    robots_found?: boolean;
+    /** null: سایت به موقع جواب نداد (نامعلوم، نه «ندارد») */
+    sitemap_found?: boolean | null;
+    sitemap_urls?: number;
+    https?: boolean;
+    http_redirects_to_https?: boolean;
+    http_serves_content?: boolean;
+    www_duplicate?: boolean;
+    soft_404?: boolean;
+    redirect_checks?: string;
+  } | null;
+  recent: {
+    id: number;
+    url: string;
+    status: number | null;
+    ms: number | null;
+    title: string | null;
+    redirected: boolean;
+    blocked: boolean;
+    issues: Record<SeoSeverity, number> | null;
+  }[];
+  error: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+export type SeoAdvice = {
+  status: "generating" | "ready" | "failed";
+  summary?: string;
+  impact?: "high" | "medium" | "low";
+  steps?: string[];
+  code?: string;
+  code_language?: string;
+  error?: string;
+};
+
+export type SeoIssueGroup = {
+  code: string;
+  category: SeoCategory;
+  severity: SeoSeverity;
+  title: string;
+  description: string;
+  how: string | null;
+  fix: string | null;
+  count: number;
+  site_level: boolean;
+  ai: boolean;
+  fixable: number;
+  via_product_seo: number;
+  /** بعد از اتصال افزونه‌ی به‌روز، یوتیکس این تعداد را خودش رفع می‌کند */
+  could_fix?: number;
+  /** ایرادهای تصویر: تعداد خود تصویرها */
+  images?: number | null;
+  fix_statuses: Partial<Record<SeoFixStatus, number>>;
+  credit_per_fix: number;
+};
+
+export type SeoIssueFix = {
+  status: SeoFixStatus;
+  type: string | null;
+  proposal: any;
+  error: string | null;
+  fixed_at: string | null;
+  can_revert: boolean;
+  covered_by?: number | null;
+};
+
+export type SeoAgentStep = { type: string; title: string; count: number; ai: boolean; credit: number; done?: number; failed?: number; skipped?: number };
+
+export type SeoAgentLog = { at: string; status: "info" | "success" | "error" | "skip"; text: string; where?: string };
+
+export type SeoAgentRun = {
+  audit_id: number;
+  status: "running" | "verifying" | "done" | "no_credit" | "failed" | "reverting" | "reverted" | "stopped";
+  can_revert: boolean;
+  started_at: string | null;
+  finished_at: string | null;
+  score_before: number | null;
+  score_after?: number | null;
+  steps: SeoAgentStep[];
+  total: number;
+  done: number;
+  failed: number;
+  skipped?: number;
+  current: { type: string; title: string; where: string } | null;
+  log: SeoAgentLog[];
+  verify_audit_id: number | null;
+  error: string | null;
+};
+
+export type SeoAgentPlan = {
+  /** همین الان، در حد کریدیت باقی‌مانده */
+  steps: SeoAgentStep[];
+  total: number;
+  credit: number;
+  /** همه‌ی موارد قابل اجرا همین الان (بدون سقف کریدیت) */
+  total_possible: number;
+  credit_all: number;
+  limited: boolean;
+  remaining_credit: number;
+  /** بعد از اتصال افزونه‌ی به‌روز */
+  potential: number;
+  potential_steps: SeoAgentStep[];
+  manual: number;
+  /** ایرادهایی که یوتیکس در اسکن‌های قبلی رفع کرده؛ دوباره انجام و حساب نمی‌شوند */
+  already_fixed?: number;
+};
+
+export type SiteAuditIssue = {
+  id: number;
+  url: string | null;
+  final_url: string | null;
+  page_title: string | null;
+  status_code: number | null;
+  details: Record<string, any> | null;
+  fix_via: "wp_post" | "site" | "site_meta" | "product_seo" | null;
+  not_fixable_reason: string | null;
+  fix: SeoIssueFix | null;
+  advice: SeoAdvice | null;
+};
+
+export type SeoAuditResponse = {
+  audit: SiteAudit | null;
+  previous: { score: number | null; issues: number | null; finished_at: string | null } | null;
+  /** اسکن تازه‌ای که شکست خورد؛ audit همان آخرین نتیجه‌ی کامل است */
+  last_failed: { error: string | null; max_pages: number; finished_at: string | null } | null;
+  groups: SeoIssueGroup[];
+  categories: Record<SeoCategory, string>;
+  domain?: string;
+  /** اندازه‌های اسکن (۲۰/۵۰/کامل)؛ کامل فقط با اشتراک */
+  scan?: { sizes: { pages: number; allowed: boolean }[]; max_pages: number; min_pages?: number; user_max_pages?: number };
+  can_fix: boolean;
+  advice_credit: number;
+  connected: boolean;
+  platform?: "shopify" | "wordpress";
+  plugin: { version: string | null; min_version: string; outdated: boolean; latest_version?: string; needs_update?: boolean };
+  autofix: SeoAgentRun | null;
+  plan: SeoAgentPlan | null;
+};
+
+export const seoAuditService = {
+  show: (siteId: number | string): Promise<ApiResponse<{ data: SeoAuditResponse }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/seo-audit`)),
+
+  start: (siteId: number | string, pages?: number): Promise<ApiResponse<{ data: SiteAudit }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit`, pages ? { pages } : {})),
+
+  issues: (siteId: number | string, code: string, page = 1): Promise<ApiResponse<{ data: SiteAuditIssue[]; meta: { current_page: number; last_page: number; total: number } }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/seo-audit/issues`, { params: { code, page } })),
+
+  fix: (siteId: number | string, body: { code?: string; issue_ids?: number[]; fresh?: boolean }): Promise<ApiResponse<{ data: { queued: number; skipped: number } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/fix`, body)),
+
+  apply: (siteId: number | string, issueIds: number[], value?: string): Promise<ApiResponse<{ data: { queued: number } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/apply`, { issue_ids: issueIds, value })),
+
+  discard: (siteId: number | string, issueId: number): Promise<ApiResponse<{ data: { ok: boolean } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/issues/${issueId}/discard`)),
+
+  revert: (siteId: number | string, issueId: number): Promise<ApiResponse<{ data: { ok: boolean } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/issues/${issueId}/revert`)),
+
+  advice: (siteId: number | string, issueId: number): Promise<ApiResponse<{ data: { ok: boolean } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/issues/${issueId}/advice`)),
+
+  autofix: (siteId: number | string, codes?: string[]): Promise<ApiResponse<{ data: SeoAgentRun }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/autofix`, codes?.length ? { codes } : {})),
+
+  stop: (siteId: number | string): Promise<ApiResponse<{ data: SiteAudit }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/stop`)),
+
+  autofixStop: (siteId: number | string, auditId: number): Promise<ApiResponse<{ data: SeoAgentRun | null }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/autofix/stop`, { audit_id: auditId })),
+  // نسخه‌ی افزونه را همین حالا از خود سایت می‌پرسد (به‌روزرسانی از داخل وردپرس)
+  pluginRefresh: (siteId: number | string): Promise<ApiResponse<{ data: { version: string | null; outdated: boolean; needs_update: boolean } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/plugin/refresh`)),
+  autofixRevert: (siteId: number | string, auditId: number): Promise<ApiResponse<{ data: { ok: boolean } }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/seo-audit/autofix/revert`, { audit_id: auditId })),
 };
 
 // ─── کسب درآمد با معرفی (فعلاً فقط ثبت درخواست همکاری) ─────────────────────────
@@ -808,6 +1051,22 @@ export const authService = {
       tokenStorage.clear();
     }
   },
+};
+
+/** Account settings: optional name, and changing the email only after confirming a code sent to the new address */
+type ProfileUserResponse = { message: string; user: User };
+const keepStoredUser = <T extends ApiResponse<ProfileUserResponse>>(res: T): T => {
+  const token = tokenStorage.get();
+  if (res.success && res.data?.user && token) tokenStorage.set(token, res.data.user);
+  return res;
+};
+export const profileService = {
+  updateName: async (name: string) =>
+    keepStoredUser(await request<ProfileUserResponse>(api.patch("/api/v1/auth/profile", { name }))),
+  sendCode: (email: string): Promise<ApiResponse<{ message: string }>> =>
+    request(api.post(`/api/v1/auth/profile/email/send`, { email })),
+  verifyCode: async (email: string, code: string) =>
+    keepStoredUser(await request<ProfileUserResponse>(api.post(`/api/v1/auth/profile/email/verify`, { email, code }))),
 };
 
 
@@ -1081,6 +1340,8 @@ export interface PageProductSeoDetail {
 export interface PageProductSeoStartRequest {
   /** حداکثر ۱۰۰ محصول */
   product_ids: number[];
+  /** دستور اختیاری برای توضیحات؛ فقط با یک محصول */
+  custom_prompt?: string;
 }
 
 export interface PageProductSeoStartResponse {
@@ -1134,7 +1395,13 @@ export interface PageProductSeoPickerProduct {
   /** IRR (ریال) یا IRT (تومان) */
   currency?: string | null;
   image: string | null;
+  /** none = هنوز بهینه نشده | in_progress = نتیجه‌ی منتشرنشده دارد | optimized = منتشر شده یا بی‌نقص بود */
+  seo_status?: "none" | "in_progress" | "optimized";
+  optimized_at?: string | null;
 }
+
+export type PageProductSeoPickerFilter = "all" | "not_optimized" | "in_progress" | "optimized";
+export type PageProductSeoPickerSort = "newest" | "oldest" | "name" | "price_desc" | "price_asc";
 
 export interface PageProductSeoPickerResponse {
   data: PageProductSeoPickerProduct[];
@@ -1142,7 +1409,26 @@ export interface PageProductSeoPickerResponse {
     current_page: number;
     last_page: number;
     total: number;
+    /** تعداد محصولات هر فیلتر (با همان جستجو) */
+    counts?: Record<PageProductSeoPickerFilter, number>;
   };
+  /** تعداد محصولات اخیری که برای این سایت همگام می‌شود (null = پیش‌فرض ۱۰۰) */
+  sync?: { products_limit: number | null; max: number; synced_at: string | null };
+  /** سایت وردپرسی است و افزونه‌ی یوتیکس به آن وصل است یا نه (بدون افزونه هم کار می‌کند) */
+  plugin?: { wordpress: boolean; connected: boolean };
+}
+
+/** وضعیت «افزودن محصولات اخیر» (GET/POST .../page-product-seo/products/sync) */
+export interface ProductSyncStatus {
+  running: boolean;
+  /** sync = افزودن محصولات اخیر، refresh = تازه‌سازی نام/قیمت محصولات موجود */
+  mode?: "sync" | "refresh";
+  products_limit: number | null;
+  /** تعداد محصولات موجودِ ذخیره‌شده تا این لحظه */
+  count: number;
+  eta_minutes: number;
+  remaining_minutes: number;
+  synced_at: string | null;
 }
 
 /** سقف‌ها، هم‌راستا با اعتبارسنجی بک‌اند (برای شمارنده‌ی کاراکتر در فرم) */
@@ -1173,13 +1459,41 @@ export const pageProductSeoService = {
   /** محصولات همگام‌سازی‌شده‌ی سایت برای انتخاب (جستجو + صفحه‌بندی) */
   products: (
     siteId: number | string,
-    params: { search?: string; page?: number } = {},
+    params: { search?: string; page?: number; filter?: PageProductSeoPickerFilter; sort?: PageProductSeoPickerSort } = {},
   ): Promise<ApiResponse<PageProductSeoPickerResponse>> => {
     return request(
       api.get(`/api/v1/sites/${siteId}/page-product-seo/products`, { params }),
     );
   },
  
+  /** فقط پلن پولی: «N محصول اخیر سایتم را اضافه کن» (همگام‌سازی در پس‌زمینه، پاسخ 202) */
+  syncProducts: (
+    siteId: number | string,
+    count: number,
+  ): Promise<ApiResponse<{ message: string; products_limit: number; status?: ProductSyncStatus }>> => {
+    return request(api.post(`/api/v1/sites/${siteId}/page-product-seo/products/sync`, { count }));
+  },
+
+  /** فقط پلن پولی: همه‌ی محصولات یک دسته با لینک دسته (ووکامرس) */
+  importCategory: (
+    siteId: number | string,
+    url: string,
+  ): Promise<ApiResponse<{ message: string; count: number; category: string }>> => {
+    return request(api.post(`/api/v1/sites/${siteId}/page-product-seo/products/import-category`, { url }));
+  },
+
+  /** نام/قیمت/موجودی محصولات ذخیره‌شده را دوباره از سایت بخوان (پس‌زمینه، پاسخ ۲۰۲) */
+  refreshProducts: (
+    siteId: number | string,
+  ): Promise<ApiResponse<{ message: string; status?: ProductSyncStatus }>> => {
+    return request(api.post(`/api/v1/sites/${siteId}/page-product-seo/products/refresh`));
+  },
+
+  /** وضعیت افزودن محصولات (برای نوار پیشرفت) */
+  syncProductsStatus: (siteId: number | string): Promise<ApiResponse<{ data: ProductSyncStatus }>> => {
+    return request(api.get(`/api/v1/sites/${siteId}/page-product-seo/products/sync`));
+  },
+
   /** شروع بهینه‌سازی سئو برای محصولات انتخاب‌شده (پردازش در پس‌زمینه، پاسخ 202) */
   start: (
     siteId: number | string,
@@ -1225,6 +1539,16 @@ export const pageProductSeoService = {
       ),
     );
   },
+
+  /** تلاش دوباره برای موردی که پردازشش خطا خورده (پاسخ 202) */
+  retry: (
+    siteId: number | string,
+    optimizationId: number | string,
+  ): Promise<ApiResponse<{ message: string }>> => {
+    return request(
+      api.post(`/api/v1/sites/${siteId}/page-product-seo/${optimizationId}/retry`),
+    );
+  },
 };
  
 /**
@@ -1257,6 +1581,206 @@ export function buildSeoEditPayload(
  
   return payload as PageProductSeoUpdateRequest;
 }
+
+// ─── سئوی دسته‌بندی‌ها و برندها ────────────────────────────────────────────────
+
+/** فیلدهای قابل تولید، ویرایش و تأیید برای یک دسته‌بندی/برند */
+export type CategorySeoField =
+  | "intro"
+  | "description"
+  | "faq"
+  | "seo_title"
+  | "meta_description"
+  | "focus_keyword";
+
+export type CategorySeoStatus = "pending" | "analyzing" | "ready" | "approved" | "published" | "failed";
+export type CategorySeoWpSyncStatus = "not_synced" | "syncing" | "synced" | "failed";
+
+/** سقف‌ها باید با CategorySeoController بک‌اند یکی بماند */
+export const CATEGORY_SEO_LIMITS = {
+  intro: 600,
+  description: 60000,
+  seo_title: 120,
+  meta_description: 400,
+  focus_keyword: 190,
+  faq_items: 8,
+  faq_question: 300,
+  faq_answer: 1500,
+} as const;
+
+/** یک جست‌وجوی سرچ کنسول روی همین صفحه‌ی دسته */
+export interface CategorySeoQuery {
+  query: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number | null;
+}
+
+/** یک دسته‌بندی/برند سایت در فهرست انتخاب */
+export interface CategorySeoTerm {
+  id: number;
+  name: string;
+  url: string | null;
+  taxonomy: string;
+  items_count: number;
+  description_words: number;
+  has_seo_title: boolean;
+  has_meta_description: boolean;
+  clicks: number | null;
+  impressions: number | null;
+  position: number | null;
+  published: boolean;
+  in_progress: boolean;
+}
+
+export interface CategorySeoTaxonomy {
+  taxonomy: string;
+  label: string;
+  count: number;
+}
+
+export interface CategorySeoSyncStatus {
+  state: "never" | "running" | "done" | "failed";
+  last_synced_at?: string | null;
+  terms?: number;
+  error?: string;
+}
+
+export interface CategorySeoLimits {
+  is_free: boolean;
+  max_selectable: number;
+  free_limit: number | null;
+  used: number | null;
+  remaining: number | null;
+}
+
+export interface CategorySeoTermsResponse {
+  data: CategorySeoTerm[];
+  taxonomy: string;
+  taxonomies: CategorySeoTaxonomy[];
+  meta: { current_page: number; last_page: number; total: number };
+  limits: CategorySeoLimits;
+  sync: CategorySeoSyncStatus;
+  unavailable_reason: string | null;
+  has_search_console: boolean;
+}
+
+/** خروجی AI بعد از کنترل کیفیت */
+export interface CategorySeoResult {
+  intro?: string;
+  description?: string;
+  faq?: { question: string; answer: string }[];
+  seo_title?: string;
+  meta_description?: string;
+  focus_keyword?: string;
+  /** کوئری‌هایی که مدل بی‌ربط دانست */
+  ignored_queries?: string[];
+  /** کوئری‌هایی که در متن تولیدشده پوشش داده نشده‌اند (فقط هشدار) */
+  uncovered_queries?: string[];
+  needs_seller_input?: string[];
+  edited_fields?: CategorySeoField[];
+}
+
+export interface CategorySeoItem {
+  id: string;
+  status: CategorySeoStatus;
+  error: string | null;
+  missing_fields: CategorySeoField[];
+  wp_sync_status: CategorySeoWpSyncStatus;
+  publish_error: string | null;
+  published_at: string | null;
+  term: {
+    id: number | null;
+    name: string | null;
+    url: string | null;
+    taxonomy: string | null;
+    label: string | null;
+    items_count: number | null;
+  };
+}
+
+export interface CategorySeoDetail extends CategorySeoItem {
+  current: {
+    description: string | null;
+    seo_title: string | null;
+    meta_description: string | null;
+    focus_keyword: string | null;
+  };
+  proposed: CategorySeoResult | null;
+  queries: { query: string }[] | CategorySeoQuery[];
+}
+
+export interface CategorySeoUpdateRequest {
+  intro?: string;
+  description?: string;
+  faq?: { question: string; answer: string }[];
+  seo_title?: string;
+  meta_description?: string;
+  focus_keyword?: string;
+}
+
+export const categorySeoService = {
+  /** فهرست نتایج (آخرین نوبت یا نوبت خواسته‌شده) */
+  list: (
+    siteId: number | string,
+    batch?: number,
+  ): Promise<ApiResponse<{ batch: number; data: CategorySeoItem[] }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/category-seo`, { params: batch !== undefined ? { batch } : undefined })),
+
+  /** فهرست دسته‌بندی/برند سایت برای انتخاب */
+  terms: (
+    siteId: number | string,
+    params: { taxonomy?: string; search?: string; page?: number; filter?: string; sort?: string } = {},
+  ): Promise<ApiResponse<CategorySeoTermsResponse>> =>
+    request(api.get(`/api/v1/sites/${siteId}/category-seo/terms`, { params })),
+
+  /** به‌روزرسانی فهرست از خود سایت (پس‌زمینه) */
+  syncTerms: (siteId: number | string): Promise<ApiResponse<{ message: string; sync: CategorySeoSyncStatus }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/category-seo/terms/sync`)),
+
+  syncTermsStatus: (siteId: number | string): Promise<ApiResponse<{ sync: CategorySeoSyncStatus }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/category-seo/terms/sync`)),
+
+  /** جست‌وجوهای سرچ کنسول همین صفحه‌ی دسته (برای انتخاب کاربر) */
+  queries: (
+    siteId: number | string,
+    termId: number,
+  ): Promise<ApiResponse<{ data: CategorySeoQuery[]; term: { id: number; name: string; url: string | null } }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/category-seo/terms/${termId}/queries`)),
+
+  /** شروع نوشتن متن برای دسته‌های انتخاب‌شده */
+  start: (
+    siteId: number | string,
+    payload: { term_ids: number[]; queries?: string[]; custom_prompt?: string },
+  ): Promise<ApiResponse<{ message: string; batch: number; added: number; already_open: number }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/category-seo`, payload)),
+
+  show: (
+    siteId: number | string,
+    id: string,
+  ): Promise<ApiResponse<{ data: CategorySeoDetail }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/category-seo/${id}`)),
+
+  /** ویرایش دستی نتیجه پیش از تأیید */
+  update: (
+    siteId: number | string,
+    id: string,
+    payload: CategorySeoUpdateRequest,
+  ): Promise<ApiResponse<{ message: string; data: { proposed: CategorySeoResult } }>> =>
+    request(api.patch(`/api/v1/sites/${siteId}/category-seo/${id}`, payload)),
+
+  /** تأیید و ارسال فیلدهای انتخاب‌شده به سایت */
+  approve: (
+    siteId: number | string,
+    id: string,
+    fields: CategorySeoField[],
+  ): Promise<ApiResponse<{ message: string }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/category-seo/${id}/approve`, { fields })),
+
+  retry: (siteId: number | string, id: string): Promise<ApiResponse<{ message: string }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/category-seo/${id}/retry`)),
+};
  
 
 
@@ -1348,6 +1872,7 @@ generate: (
     image_count?: number;
     image_style?: string;
     image_user_prompt?: string;
+    cover_aspect_ratio?: "1:1" | "16:9";
     article_user_prompt?: string; // ← جدید
     min_sections?: number;         // ← جدید
     max_sections?: number;         // ← جدید
@@ -1609,7 +2134,28 @@ export const agentService = {
   runArticlesNow: (siteId: number | string): Promise<ApiResponse<{ message: string }>> => {
     return request(api.post(`/api/v1/sites/${siteId}/agent-settings/run-articles`));
   },
+
+  /** کلمات کلیدی هدف صاحب سایت (همان فهرست افزونه)؛ اتوماسیون اول برای این‌ها مقاله می‌نویسد */
+  manualKeywords: (siteId: number | string): Promise<ApiResponse<{ data: ManualKeywordList }>> => {
+    return request(api.get(`/api/v1/sites/${siteId}/manual-keywords`));
+  },
+
+  addManualKeywords: (
+    siteId: number | string,
+    keywords: string[]
+  ): Promise<ApiResponse<{ message: string; data: { added: number; duplicates: number; invalid: number } }>> => {
+    return request(api.post(`/api/v1/sites/${siteId}/manual-keywords`, { keywords }));
+  },
+
+  deleteManualKeyword: (siteId: number | string, id: number): Promise<ApiResponse<{ message: string }>> => {
+    return request(api.delete(`/api/v1/sites/${siteId}/manual-keywords/${id}`));
+  },
 };
+
+export interface ManualKeywordList {
+  keywords: { id: number; keyword: string; entity_name: string; used: boolean; used_at: string | null }[];
+  max: number;
+}
 
 
 // ============ Plan ============
@@ -1631,6 +2177,20 @@ export interface Plan {
   features: string[] | null;
   /** قیمت هر مدت قابل خرید (پلن رایگان فقط ماهانه) */
   periods?: PlanPeriod[];
+  /** کمپین تخفیف فعال (مثلاً بلک فرایدی)؛ بیرون از بازه‌ی کمپین null */
+  campaign?: PlanCampaign | null;
+}
+
+export interface PlanCampaign {
+  title: string;
+  ends_at: string;      // ISO
+  seconds_left: number; // از ساعت سرور
+  /** کمپین تمدید شده → بنر «تمدید شد · آخرین فرصت» */
+  extended?: boolean;
+  /** مدت‌هایی که بنر معرفی می‌کند (درصد تخفیف همان تخفیف پلن است) */
+  months: BillingPeriodMonths[];
+  /** کد عمومی تخفیف کمپین (روی قیمت جشنواره)؛ null وقتی منقضی یا غیرفعال است */
+  code?: { code: string; percent: number; months: BillingPeriodMonths[] } | null;
 }
 
 export type BillingPeriodMonths = 1 | 3 | 6;
@@ -1736,6 +2296,19 @@ export type ExitSurveyReason = 'price' | 'quality' | 'no_website' | 'other';
 export type ExitSurveyTrigger = 'back_button' | 'timeout';
 
 export type SubscribeResponse = SubscribeFreeResponse | SubscribePaidResponse;
+
+/** A successful purchase, for the billing section of the profile. */
+export interface UserPayment {
+  id: number;
+  plan: { id: number; name: string } | null;
+  period_months: number;
+  amount: number; // integer minor units (cents) of `currency`
+  currency?: string;
+  gateway: string;
+  ref_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
 export const subscriptionService = {
   /**
    * وضعیت و آمار مصرف اشتراک فعلی کاربر
@@ -1779,6 +2352,10 @@ export const subscriptionService = {
     );
   },
 
+  /** The user's successful purchases (billing section) */
+  payments: (): Promise<ApiResponse<{ payments: UserPayment[]; currency?: string }>> => {
+    return request(api.get(`/api/v1/payments`));
+  },
 
   /**
    * تاریخچه‌ی مصرف توکن کاربر (حداکثر ۵۰ آیتم آخر، مرتب بر اساس created_at نزولی)

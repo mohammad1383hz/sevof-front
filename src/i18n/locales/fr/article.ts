@@ -121,7 +121,11 @@ const article: typeof en = {
     "introExisting": "Voici la consigne utilisée pour cette image. Modifiez-la à votre guise :",
     "introNew": "Il n'y a pas encore de consigne. Rédigez-en une pour générer l'image :",
     "submit": "Régénérer",
-    "proOnlyShort": "Réservé à Pro"
+    "proOnlyShort": "Réservé à Pro",
+    "createWithPrompt": "Créer une image à la une à partir d'un prompt",
+    "noImageIntro": "Cet article a été créé sans image. Si vous le souhaitez, créez une image à la une avec votre propre prompt.",
+    "noneOption": "Pas d'image (je créerai l'image à la une plus tard avec un prompt)",
+    "noneOptionHint": "L'article est créé sans aucune image. Vous pourrez ensuite en générer une avec votre propre prompt dans la carte « Image à la une »."
   },
   "meta": {
     "title": "Réglages SEO",
@@ -273,6 +277,74 @@ const article: typeof en = {
     "checkingPlan": "Vérification de votre offre…",
     "preparing": "Préparation de votre article…",
     "autoRefresh": "Cette page se met à jour toute seule, inutile de la recharger."
+  },
+  "research": {
+    "type": {
+      "article": "Article",
+      "other": "Page de contenu",
+      "shop": "Boutique",
+      "marketplace": "Marketplace",
+      "homepage": "Page d'accueil",
+      "video": "Vidéo",
+      "forum": "Forum",
+      "reference": "Référence"
+    },
+    "serp": {
+      "commercial": "Surtout des boutiques",
+      "commercialInsight": "Pour cette recherche, Google affiche surtout des pages de vente ; votre article est rédigé comme un guide d'achat compact qui mène les lecteurs vers vos propres produits.",
+      "informational": "Surtout des articles",
+      "informationalInsight": "Pour cette recherche, Google affiche des articles pratiques ; chaque sujet traité par les concurrents de la première page figure dans votre article, plus ce qui leur manque.",
+      "mixed": "Mixte",
+      "mixedInsight": "La première page mélange boutiques et articles ; l'article répond à la question de l'internaute et le prépare aussi à l'achat."
+    },
+    "title": "Analyse de la première page Google",
+    "checked": "Avant la rédaction, les {count} premiers résultats Google pour {q} ont été analysés",
+    "readPages": {
+      "one": " et le texte de {count} concurrent a été lu",
+      "other": " et les textes de {count} concurrents ont été lus"
+    },
+    "reading": "Lecture des vrais résultats Google pour « {title} »…",
+    "realData": "Vraies données Google",
+    "competitors": "Concurrents analysés",
+    "sites": {
+      "one": "{count} site",
+      "other": "{count} sites"
+    },
+    "pageOne": "Première page Google",
+    "length": "Longueur de l'article",
+    "words": {
+      "one": "{count} mot",
+      "other": "{count} mots"
+    },
+    "competitorWords": "Concurrents ≈ {count} mots",
+    "matched": "Aligné sur les concurrents",
+    "position": "Position actuelle de votre site",
+    "rank": "Position {count}",
+    "notOnPageOne": "Pas encore en première page",
+    "result": "Ce que cela signifie pour votre article :",
+    "references": "📚 Sources fiables à citer dans l'article",
+    "headings": {
+      "one": " · {count} titre",
+      "other": " · {count} titres"
+    },
+    "yourSite": "Votre site",
+    "showLess": "Afficher moins",
+    "showAll": "Afficher les {count} résultats"
+  },
+  "inbound": {
+    "pendingTitle": "Ajout de liens depuis les anciens articles de votre site",
+    "doneTitle": {
+      "one": "{count} ancien article de votre site renvoie désormais ici",
+      "other": "{count} anciens articles de votre site renvoient désormais ici"
+    },
+    "pendingBody": "Quelques minutes après la publication, Sevof ajoute un lien vers cet article depuis les anciens articles les plus pertinents de votre site.",
+    "doneBody": "Google découvre les nouveaux articles grâce aux liens présents sur des pages qu'il connaît déjà ; ces liens accélèrent l'indexation.",
+    "anchor": "Texte du lien :"
+  },
+  "aspect": {
+    "label": "Format de l'image à la une",
+    "square": "Carré (1:1)",
+    "landscape": "Paysage (16:9)"
   }
 };
 

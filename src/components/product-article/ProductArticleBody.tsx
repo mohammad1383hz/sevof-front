@@ -306,11 +306,6 @@ const MetaCard: React.FC<{
         aside={
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#0D0F23]/60">
             {article.word_count ? <span>{t("article.words", { count: article.word_count })}</span> : null}
-            {article.seo_score != null ? (
-              <span className="rounded-full bg-[#EFEDFF] px-2.5 py-0.5 font-bold text-[#5B47FB]">
-                {t("product.body.seoScore", { score: article.seo_score })}
-              </span>
-            ) : null}
           </div>
         }
       >
@@ -423,7 +418,7 @@ const markdownComponents: Components = {
 };
 
 /* سکشنی که FAQ را به‌صورت Markdown (### سوال + پاسخ) نگه می‌دارد */
-const isFaqSection = (s: ProductArticleSection) => /سوال|پرسش|faq/i.test(s.heading ?? "");
+const isFaqSection = (s: ProductArticleSection) => /سوال|پرسش|faq|question|frage|pregunta|pergunta|domande|soru|أسئلة/i.test(s.heading ?? "");
 
 const SectionCard: React.FC<{
   siteId: Props["siteId"];
