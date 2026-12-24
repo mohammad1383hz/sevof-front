@@ -1,6 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CheckCircle2, ExternalLink, Link2, Loader2, RefreshCw, ShoppingBag, Unlink, XCircle } from "lucide-react";
-import { shopifyService, type ShopifyConnection } from "../../services/api";
+import { shopifyService, type ShopifyStatus } from "../../services/api";
+import { useShopifyInstall } from "../../hooks/useShopifyInstall";
+import { normalizeShop } from "../../utils/shopify";
 import { t } from "../../i18n";
 
 // ==========================================================
@@ -10,69 +13,60 @@ import { t } from "../../i18n";
 
 interface ShopifyConnectionCardProps {
   siteId: number | string;
-  /** Pre-filled store address (e.g. coming from the Shopify App Store install link). */
-  initialShop?: string;
-  onChange?: (connection: ShopifyConnection | null) => void;
+  /** Current connection, owned by the parent; undefined = not loaded, so the card loads it. */
+  status: ShopifyStatus | undefined;
+  onStatusChange: (status: ShopifyStatus) => void;
 }
 
 const inputClass =
   "w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 text-sm text-[#0D0F23] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB] disabled:opacity-60";
 
-/** "my-store", "my-store.myshopify.com" or an admin URL → "my-store.myshopify.com" (server validates again). */
-const normalizeShop = (value: string) => {
-  let shop = value.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
-  if (shop && !shop.includes(".")) shop = `${shop}.myshopify.com`;
-  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop) ? shop : null;
-};
+const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, status, onStatusChange }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { installingId, install } = useShopifyInstall();
+  const redirecting = installingId !== null;
+  const connection = status?.data ?? null;
 
-const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, initialShop, onChange }) => {
-  const [connection, setConnection] = useState<ShopifyConnection | null>(null);
-  const [configured, setConfigured] = useState(true);
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  const [shop, setShop] = useState(initialShop ?? "");
+  const [shop, setShop] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
   const [testing, setTesting] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
-
   const [banner, setBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const bannerTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showBanner = useCallback((type: "success" | "error", text: string) => {
-    setBanner({ type, text });
-    if (bannerTimeout.current) clearTimeout(bannerTimeout.current);
-    bannerTimeout.current = setTimeout(() => setBanner(null), 5000);
-  }, []);
-
-  useEffect(() => () => {
-    if (bannerTimeout.current) clearTimeout(bannerTimeout.current);
-  }, []);
+  useEffect(() => {
+    if (!banner) return;
+    const id = setTimeout(() => setBanner(null), 5000);
+    return () => clearTimeout(id);
+  }, [banner]);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setLoadError(null);
     const res = await shopifyService.show(siteId);
-    if (res.success && res.data) {
-      setConnection(res.data.data);
-      setConfigured(res.data.configured !== false);
-      setLoadError(null);
-    } else {
-      setLoadError(res.message || t("dashboard.shopify.loadFailed"));
-    }
-    setLoading(false);
-  }, [siteId]);
+    if (res.success && res.data) onStatusChange(res.data);
+    else setLoadError(res.message || t("dashboard.shopify.loadFailed"));
+  }, [siteId, onStatusChange]);
 
+  const loaded = status !== undefined;
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!loaded) load();
+  }, [loaded, load]);
 
   // Coming back from Shopify: /sites/{id}/dashboard?shopify=connected
+  // The parameter is removed so the message doesn't return on every reload.
+  const justConnected = searchParams.get("shopify") === "connected";
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("shopify") === "connected") showBanner("success", t("dashboard.shopify.connectedBanner"));
-  }, [showBanner]);
+    if (!justConnected) return;
+    setBanner({ type: "success", text: t("dashboard.shopify.connectedBanner") });
+    setSearchParams(
+      (params) => {
+        params.delete("shopify");
+        return params;
+      },
+      { replace: true },
+    );
+  }, [justConnected, setSearchParams]);
 
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,22 +76,27 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
       return;
     }
     setFormError(null);
-    setRedirecting(true);
-    const res = await shopifyService.install(siteId, normalized);
-    if (res.success && res.data?.authorize_url) {
-      window.location.assign(res.data.authorize_url);
-      return;
-    }
-    setRedirecting(false);
-    setFormError(res.message || t("dashboard.shopify.installFailed"));
+    setFormError(await install(siteId, normalized));
+  };
+
+  /** Shopify revoked access: approving the app again renews the same connection. */
+  const handleReconnect = async () => {
+    if (!connection) return;
+    const error = await install(siteId, connection.shop_domain);
+    if (error) setBanner({ type: "error", text: error });
   };
 
   const handleTest = async () => {
     setTesting(true);
     const res = await shopifyService.test(siteId);
     setTesting(false);
-    if (res.success && res.data?.data?.ok) showBanner("success", t("dashboard.shopify.testOk"));
-    else showBanner("error", res.data?.data?.message || res.message || t("dashboard.shopify.testBad"));
+    const result = res.data?.data;
+    if (res.success && result?.ok) setBanner({ type: "success", text: t("dashboard.shopify.testOk") });
+    else setBanner({ type: "error", text: result?.message || res.message || t("dashboard.shopify.testBad") });
+    // The answer from Shopify replaces the stored error; a failed request says nothing about the store.
+    if (status && connection && result) {
+      onStatusChange({ ...status, data: { ...connection, last_error: result.ok ? null : result.message } });
+    }
   };
 
   const handleDisconnect = async () => {
@@ -106,11 +105,10 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
     setDisconnecting(false);
     setConfirmDisconnect(false);
     if (res.success) {
-      setConnection(null);
-      onChange?.(null);
-      showBanner("success", t("dashboard.shopify.disconnected"));
+      onStatusChange({ configured: status?.configured ?? true, data: null });
+      setBanner({ type: "success", text: t("dashboard.shopify.disconnected") });
     } else {
-      showBanner("error", res.message || t("dashboard.shopify.disconnectFailed"));
+      setBanner({ type: "error", text: res.message || t("dashboard.shopify.disconnectFailed") });
     }
   };
 
@@ -119,7 +117,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
       <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-[#E4E5F0]/60">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5E8E3E] text-white">
-            <ShoppingBag className="h-4.5 w-4.5" />
+            <ShoppingBag className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-[#0D0F23]">{t("dashboard.shopify.title")}</h2>
@@ -147,15 +145,18 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
           </div>
         )}
 
-        {loading ? (
+        {!status && !loadError ? (
           <div className="flex items-center gap-2 text-sm text-[#9A9DB8] py-3">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
             {t("dashboard.connection.checking")}
           </div>
-        ) : loadError ? (
-          <div className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 p-3 text-sm">
+        ) : !status ? (
+          <div role="alert" className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 p-3 text-sm">
             <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{loadError}</span>
+            <span className="flex-1">{loadError}</span>
+            <button type="button" onClick={load} className="shrink-0 font-bold underline underline-offset-2">
+              {t("growth.gsc.retry")}
+            </button>
           </div>
         ) : connection ? (
           <div className="space-y-3">
@@ -174,7 +175,20 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
                 </dd>
               </div>
             </dl>
-            {connection.last_error && <p className="text-xs text-rose-600">{connection.last_error}</p>}
+            {connection.last_error && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                <p className="text-xs text-rose-600">{connection.last_error}</p>
+                <button
+                  type="button"
+                  onClick={handleReconnect}
+                  disabled={redirecting}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#5B47FB] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4935E0] disabled:opacity-60"
+                >
+                  {redirecting ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Link2 className="h-3.5 w-3.5" />}
+                  {redirecting ? t("dashboard.shopify.redirecting") : t("dashboard.shopify.connect")}
+                </button>
+              </div>
+            )}
             <p className="text-xs leading-relaxed text-[#5A5F80]">{t("dashboard.shopify.connectedHelp")}</p>
 
             {confirmDisconnect ? (
@@ -203,7 +217,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
               </div>
             )}
           </div>
-        ) : !configured ? (
+        ) : status.configured === false ? (
           <p className="text-sm text-[#5A5F80]">{t("dashboard.shopify.notConfigured")}</p>
         ) : (
           <form onSubmit={handleConnect} className="space-y-3" noValidate>
@@ -220,7 +234,10 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, i
                 autoComplete="off"
                 spellCheck={false}
                 value={shop}
-                onChange={(e) => setShop(e.target.value)}
+                onChange={(e) => {
+                  setShop(e.target.value);
+                  setFormError(null);
+                }}
                 placeholder="your-store.myshopify.com"
                 aria-invalid={!!formError}
                 aria-describedby={formError ? `shopify-shop-error-${siteId}` : `shopify-shop-hint-${siteId}`}

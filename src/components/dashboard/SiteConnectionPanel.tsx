@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, BookOpen, Loader2 } from "lucide-react";
-import { shopifyService, siteService, wordpressService } from "../../services/api";
+import { shopifyService, siteService, wordpressService, type ShopifyStatus } from "../../services/api";
 import WordPressConnectionCard from "./WordPressConnectionCard";
 import ShopifyConnectionCard from "./ShopifyConnectionCard";
 import { t } from "../../i18n";
@@ -58,6 +58,8 @@ const ApiDocsLinkCard: React.FC = () => (
 const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => {
   const [loading, setLoading] = useState(true);
   const [platform, setPlatform] = useState<Platform>("wordpress");
+  /** Already loaded here to pick the tab, so the Shopify card doesn't request it again. */
+  const [shopify, setShopify] = useState<ShopifyStatus | undefined>();
 
   useEffect(() => {
     let cancelled = false;
@@ -79,9 +81,11 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
         wpRes.status === "fulfilled"
           ? (wpRes.value.data as unknown as { data?: { status?: string } | null } | undefined)
           : undefined;
-      const shopifyConnected = shopifyRes.status === "fulfilled" && !!shopifyRes.value.data?.data;
+      const shopifyStatus =
+        shopifyRes.status === "fulfilled" && shopifyRes.value.success ? shopifyRes.value.data : undefined;
+      setShopify(shopifyStatus);
 
-      if (shopifyConnected) setPlatform("shopify");
+      if (shopifyStatus?.data) setPlatform("shopify");
       else if (wp?.data?.status && wp.data.status !== "disconnected") setPlatform("wordpress");
       else setPlatform(site?.is_wordpress === false ? "shopify" : "wordpress");
 
@@ -126,7 +130,11 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
         ))}
       </div>
 
-      {platform === "wordpress" ? <WordPressConnectionCard siteId={siteId} /> : <ShopifyConnectionCard siteId={siteId} />}
+      {platform === "wordpress" ? (
+        <WordPressConnectionCard siteId={siteId} />
+      ) : (
+        <ShopifyConnectionCard siteId={siteId} status={shopify} onStatusChange={setShopify} />
+      )}
 
       <ApiDocsLinkCard />
     </div>

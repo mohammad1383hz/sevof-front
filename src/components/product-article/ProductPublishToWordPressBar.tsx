@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import type { ProductArticle } from "../../services/api";
-import { wordpressService } from "../../services/api";
-import { Spinner, CheckIcon, WordPressIcon } from "../article-generate/UiBits";
-import type { PublishProvider } from "../article-generate/PublishToWordPressBar";
+import { Spinner, CheckIcon, PublishTargetIcon } from "../article-generate/UiBits";
+import {
+  getRemoteInfo,
+  providerCopy,
+  usePublishTarget,
+  type PublishProvider,
+} from "../article-generate/publishTarget";
 import { PlanStatusBadge } from "../Layout";
 import { t } from "../../i18n";
 
@@ -28,31 +32,6 @@ export interface ProductPublishToWordPressBarProps {
   embedded?: boolean;
 }
 
-/* ───────────────────────── متن‌ها بر اساس مقصد ───────────────────────── */
-
-const providerCopy = (provider: "wordpress" | "shopify") => {
-  const name = provider === "wordpress" ? "WordPress" : "Shopify";
-  return {
-    name,
-    connect: t("article.publish.connect", { platform: name }),
-    notConnected: t("article.publish.notConnected", { platform: name }),
-    publish: t("article.publish.publishTo", { platform: name }),
-    update: t("article.publish.updateOn", { platform: name }),
-    remove: t("article.publish.removeFrom", { platform: name }),
-    draft: t("article.publish.draftOn", { platform: name }),
-    view: `${t("article.publish.viewOn", { platform: name })} ↗`,
-  };
-};
-
-const ProviderIcon: React.FC<{ provider: PublishProvider }> = ({ provider }) =>
-  provider === "wordpress" ? (
-    <WordPressIcon />
-  ) : (
-    <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-      <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-    </svg>
-  );
-
 const TrashIcon = () => (
   <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
     <path
@@ -62,76 +41,6 @@ const TrashIcon = () => (
     />
   </svg>
 );
-
-/* ───────────────────────── متادیتای مقاله ───────────────────────── */
-
-type ArticleMeta = {
-  wp_post_id?: number | string | null;
-  wp_sync_status?: "not_synced" | "syncing" | "synced" | "failed" | null;
-  wp_permalink?: string | null;
-  shopify_article_id?: string | null;
-  shopify_url?: string | null;
-  publish_status?: "draft" | "published" | null;
-};
-
-function getMeta(article: ProductArticle): ArticleMeta {
-  return article as unknown as ArticleMeta;
-}
-
-function resolveProvider(article: ProductArticle, provider?: PublishProvider): PublishProvider {
-  if (provider) return provider;
-  return getMeta(article).shopify_article_id ? "shopify" : "wordpress";
-}
-
-/** شناسه و لینک مقاله در مقصد. wp_sync_status و publish_status برای هر دو مقصد مشترک‌اند. */
-function getRemoteInfo(article: ProductArticle, provider: PublishProvider) {
-  const m = getMeta(article);
-  const remoteId = provider === "shopify" ? m.shopify_article_id : m.wp_post_id;
-  const remoteUrl = provider === "shopify" ? m.shopify_url : m.wp_permalink;
-
-  const alreadySynced = Boolean(remoteId) && m.wp_sync_status === "synced";
-  const isDraft = alreadySynced && m.publish_status === "draft";
-
-  return { alreadySynced, isDraft, remoteUrl: remoteUrl ?? null };
-}
-
-/** وضعیت اتصال سایت به مقصد انتشار — مشترک بین نوار دسکتاپ و دکمه‌ی موبایل. */
-function usePublishTarget(
-  siteId: number | string,
-  article: ProductArticle,
-  providerProp?: PublishProvider,
-) {
-  const [state, setState] = useState<{
-    connected: boolean | null;
-    backendProvider: PublishProvider | null;
-  }>({ connected: null, backendProvider: null });
-
-  const check = useCallback(async () => {
-    if (!siteId) return;
-    try {
-      // بک‌اند مقصد سایت را مشخص می‌کند: سایتِ دارای shopifyConnection → "shopify"، وگرنه "wordpress".
-      const res = await wordpressService.show(siteId);
-      const backendProvider: PublishProvider = res?.data?.provider === "shopify" ? "shopify" : "wordpress";
-      const status = res?.data?.data?.status;
-
-      setState({
-        backendProvider,
-        // سایتِ Shopify اتصال وردپرس ندارد؛ وجودِ shopifyConnection یعنی «متصل».
-        connected: backendProvider === "shopify" ? true : status === "connected",
-      });
-    } catch {
-      setState((s) => ({ ...s, connected: false }));
-    }
-  }, [siteId]);
-
-  useEffect(() => {
-    check();
-  }, [check]);
-
-  const provider = state.backendProvider ?? resolveProvider(article, providerProp);
-
-  return { provider, connected: state.connected };
-}
 
 /* ───────────────────────── نوار دسکتاپ ───────────────────────── */
 
@@ -241,7 +150,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
               onClick={goConnect}
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-slate-700"
             >
-              <ProviderIcon provider={provider} />
+              <PublishTargetIcon provider={provider} />
               {copy.connect}
             </button>
           ) : !alreadySynced ? (
@@ -251,7 +160,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
               disabled={!canPublish}
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {busy === "publish" ? <Spinner className="h-3.5 w-3.5 text-white" /> : <ProviderIcon provider={provider} />}
+              {busy === "publish" ? <Spinner className="h-3.5 w-3.5 text-white" /> : <PublishTargetIcon provider={provider} />}
               {busy === "publish" ? t("article.publish.publishing") : copy.publish}
             </button>
           ) : (
@@ -269,7 +178,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
                 ) : justSucceeded ? (
                   <CheckIcon />
                 ) : (
-                  <ProviderIcon provider={provider} />
+                  <PublishTargetIcon provider={provider} />
                 )}
                 {busy === "update" ? t("article.publish.updating") : justSucceeded ? t("article.publish.updated") : copy.update}
               </button>
@@ -400,7 +309,7 @@ export const ProductWordPressHeaderControl: React.FC<
               onClick={goConnect}
               className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
             >
-              <ProviderIcon provider={provider} />
+              <PublishTargetIcon provider={provider} />
               {copy.connect}
             </button>
           )}
@@ -415,7 +324,7 @@ export const ProductWordPressHeaderControl: React.FC<
               disabled={!canPublish}
               className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {busy === "publish" ? <Spinner className="h-3.5 w-3.5" /> : <ProviderIcon provider={provider} />}
+              {busy === "publish" ? <Spinner className="h-3.5 w-3.5" /> : <PublishTargetIcon provider={provider} />}
               {busy === "publish" ? t("article.publish.publishing") : copy.publish}
             </button>
           )}
@@ -444,7 +353,7 @@ export const ProductWordPressHeaderControl: React.FC<
                 ) : justSucceeded ? (
                   <CheckIcon />
                 ) : (
-                  <ProviderIcon provider={provider} />
+                  <PublishTargetIcon provider={provider} />
                 )}
                 {busy === "update" ? t("article.publish.updating") : justSucceeded ? t("article.publish.updated") : copy.update}
               </button>
@@ -496,7 +405,7 @@ export const ProductWordPressHeaderControl: React.FC<
           floating ? "px-5 py-3 text-xs shadow-lg shadow-slate-900/30" : "px-2.5 py-1 text-[11px] shadow-sm"
         }`}
       >
-        {floating && (busy !== null ? <Spinner className="h-3.5 w-3.5 text-white" /> : <ProviderIcon provider={provider} />)}
+        {floating && (busy !== null ? <Spinner className="h-3.5 w-3.5 text-white" /> : <PublishTargetIcon provider={provider} />)}
         <span className="whitespace-nowrap">{label}</span>
         {alreadySynced && (
           <span

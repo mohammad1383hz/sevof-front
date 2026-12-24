@@ -2838,9 +2838,14 @@ export interface ShopifyConnection {
   connected_at: string | null;
 }
 
+/** data = null when not connected; configured = false when the server has no Shopify app keys. */
+export interface ShopifyStatus {
+  configured: boolean;
+  data: ShopifyConnection | null;
+}
+
 export const shopifyService = {
-  /** Current connection (data = null when not connected); configured=false when the server has no Shopify app keys. */
-  show: (siteId: number | string): Promise<ApiResponse<{ configured: boolean; data: ShopifyConnection | null }>> =>
+  show: (siteId: number | string): Promise<ApiResponse<ShopifyStatus>> =>
     request(api.get(`/api/v1/sites/${siteId}/shopify`)),
 
   /** Returns the Shopify consent URL; the browser is redirected there. */

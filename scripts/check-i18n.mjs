@@ -5,8 +5,9 @@
 import { build } from "esbuild";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LANGS = ["en", "de", "fr", "es", "pt", "it", "tr", "ar"];
 
 async function loadLocale(lang) {
