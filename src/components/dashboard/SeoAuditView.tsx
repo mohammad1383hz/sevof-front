@@ -51,7 +51,7 @@ export const SeoIssueList: React.FC<{ audit: SeoAudit; compact?: boolean }> = ({
     <ul className="space-y-2">
       {audit.issues.map((i) => (
         <li key={i.code} className="text-[11px] leading-5 text-[#3B3F5C]">
-          <span className={`ml-1 rounded-full px-2 py-0.5 font-bold ${SEVERITY_CLS[i.severity]}`}>{i.label}</span>
+          <span className={`me-1 rounded-full px-2 py-0.5 font-bold ${SEVERITY_CLS[i.severity]}`}>{i.label}</span>
           {i.detail}
         </li>
       ))}
@@ -68,9 +68,9 @@ export const NewLinksList: React.FC<{ links: RefreshNewLink[]; onShow?: (n: numb
       <ul className="space-y-2">
         {links.map((l) => (
           <li key={`${l.n}-${l.url}`} className="rounded-xl border border-[#E4E5F0]/70 p-2.5 text-[11px] leading-5">
-            <button type="button" onClick={() => onShow?.(l.n)} className="w-full text-right" disabled={!onShow}>
+            <button type="button" onClick={() => onShow?.(l.n)} className="w-full text-start" disabled={!onShow}>
               <span className="font-bold text-[#5B47FB]">«{l.anchor}»</span>
-              <span className="text-[#6C7193]"> ← {l.title}</span>
+              <span className="text-[#6C7193]"> <span className="inline-block rtl:-scale-x-100" aria-hidden="true">→</span> {l.title}</span>
             </button>
             <span className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-[#9A9DB8]">
               <span>

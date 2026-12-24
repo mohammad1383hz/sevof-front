@@ -99,7 +99,6 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
         role="dialog"
         aria-modal="true"
         aria-labelledby="refresh-preview-title"
-        dir="rtl"
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-white shadow-xl"
       >
@@ -154,7 +153,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
                     {detail.queries.slice(0, 10).map((q) => (
                       <li key={q.query} className="rounded-full bg-[#EFEDFF] px-2.5 py-1 text-[11px] text-[#4935E0]">
                         {q.query}
-                        <span className="mr-1 text-[#6C7193]">
+                        <span className="ms-1 text-[#6C7193]">
                           ({t("growth.gsc.impressionsCount", { count: q.impressions })}{q.position ? `, ${t("growth.gsc.position", { position: fa(Math.round(q.position)) })}` : ""})
                         </span>
                       </li>
@@ -181,7 +180,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenSection(open ? null : s.id)}
-                      className="flex w-full items-center justify-between gap-2 p-3 text-right hover:bg-[#F3F2FB]/50"
+                      className="flex w-full items-center justify-between gap-2 p-3 text-start hover:bg-[#F3F2FB]/50"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-bold text-[#0D0F23] sm:text-sm">{s.heading}</span>

@@ -810,7 +810,7 @@ export type SiteAuditIssue = {
   page_title: string | null;
   status_code: number | null;
   details: Record<string, any> | null;
-  fix_via: "wp_post" | "site" | "site_meta" | "product_seo" | null;
+  fix_via: "wp_post" | "site" | "site_meta" | "site_media" | "product_seo" | "shopify" | null;
   not_fixable_reason: string | null;
   fix: SeoIssueFix | null;
   advice: SeoAdvice | null;

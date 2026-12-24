@@ -85,7 +85,7 @@ const ContentPipeline: React.FC<{ onStepClick?: (key: PerformanceStatKey) => voi
       {/* نسخه‌ی دسکتاپ — جهت جریان همان جهت صفحه است (مرحله‌ی اول در «شروع»؛ در RTL سمت راست) */}
       <div className="hidden sm:block relative">
         <svg
-          className="absolute top-6 start-0 w-full h-6 pointer-events-none rtl:-scale-x-100"
+          className="absolute top-5 start-0 w-full h-6 pointer-events-none rtl:-scale-x-100"
           viewBox="0 0 100 4"
           preserveAspectRatio="none"
         >
@@ -98,12 +98,12 @@ const ContentPipeline: React.FC<{ onStepClick?: (key: PerformanceStatKey) => voi
               type="button"
               key={key}
               onClick={() => onStepClick?.(key)}
-              className="group flex flex-col items-center text-center gap-2.5 rounded-xl px-2 py-2 hover:bg-[#F7F7FC] transition-colors"
+              className="group flex flex-col items-center text-center gap-2.5 rounded-xl px-2 py-2"
             >
               <span className="h-12 w-12 rounded-full bg-white border-2 border-[#5B47FB] flex items-center justify-center text-[#5B47FB] shadow-sm group-hover:bg-[#5B47FB] group-hover:text-white transition-colors">
                 <Icon size={19} strokeWidth={2.5} />
               </span>
-              <span className="text-sm font-extrabold text-[#0D0F23]">{t(title)}</span>
+              <span className="text-sm font-extrabold text-[#0D0F23] transition-colors group-hover:text-[#5B47FB]">{t(title)}</span>
               <span className="text-xs text-[#6C7193] leading-6 max-w-[11rem]">{t(desc)}</span>
             </button>
           ))}

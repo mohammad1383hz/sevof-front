@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { articleService, wordpressService, subscriptionService } from "../services/api";
 import type { Article, ArticleSection } from "../types";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
 import { MobileArticleThread } from "../components/article-generate/MobileArticleThread";
 import { DesktopArticleThread } from "../components/article-generate/DesktopArticleThread";
@@ -665,6 +666,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
           بدون ساختنِ هیچ هدرِ تکراری‌ای در این صفحه. ── */}
       <div className="lg:hidden w-full max-w-full">
         <div className={`w-full max-w-full px-4 sm:px-6 ${embedded ? "pt-4 sm:pt-4" : ""}`}>
+          <BackToDashboardButton siteId={siteId} className="mb-3" />
           {isInProgress(article.status) && (
             <p className="mb-3 text-[11px] text-[#0D0F23]/70">
               {t("article.page.autoRefresh")}

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { FileText } from "lucide-react";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import StatListPage from "../components/stats/StatListPage";
 import type { StatColumn } from "../components/stats/StatListPage";
 import { articleService } from "../services/api";
@@ -39,7 +40,6 @@ const statusStyles: Record<
 
 const ArticlesWrittenPage: React.FC = () => {
   const { siteId } = useParams();
-  const navigate = useNavigate();
   const [rows, setRows] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -126,13 +126,7 @@ const ArticlesWrittenPage: React.FC = () => {
         loading={loading}
         emptyMessage={t("dashboard.written.empty")}
         headerActions={
-          <button
-            type="button"
-            onClick={() => navigate(`/sites/${siteId}/dashboard`)}
-            className="text-xs font-black text-[#5B47FB] border border-[#5B47FB]/30 bg-[#EFEDFF] rounded-lg px-3 py-2 hover:bg-[#DDD8FF] transition-colors"
-          >
-            {t("billing.payment.backToDashboard")}
-          </button>
+          <BackToDashboardButton siteId={siteId} />
         }
       />
     </Layout>

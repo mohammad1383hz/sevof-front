@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
 import { apiKeyService, siteService } from "../services/api";
 import type { ApiKey } from "../services/api";
@@ -19,6 +20,9 @@ const formatDate = (value: string | null): string => {
 const ApiKeysPage: React.FC = () => {
   const [activeView, setActiveView] = useState<SidebarView>("api-keys" as SidebarView);
   const navigate = useNavigate();
+  // Set when the page was opened from a site's dashboard
+  const [searchParams] = useSearchParams();
+  const siteId = searchParams.get("site") ?? undefined;
 
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -140,8 +144,9 @@ const ApiKeysPage: React.FC = () => {
   const noSites = !sitesLoading && sites.length === 0;
 
   return (
-    <Layout activeView={activeView} onChangeView={setActiveView}>
+    <Layout activeView={activeView} onChangeView={setActiveView} siteId={siteId}>
       <div className="p-3 sm:p-4 lg:p-5 max-w-4xl mx-auto space-y-4">
+        <BackToDashboardButton siteId={siteId} />
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <h1 className="text-lg sm:text-xl font-bold text-[#0D0F23]">{t("developer.keys.title")}</h1>
@@ -152,7 +157,7 @@ const ApiKeysPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/developer/api-docs")}
+            onClick={() => navigate(siteId ? `/developer/api-docs?site=${siteId}` : "/developer/api-docs")}
             className="group relative shrink-0 inline-flex items-center gap-2 rounded-lg bg-[#0D0F23] text-white text-sm font-medium px-4 py-2 overflow-hidden"
           >
             <span className="relative flex h-2 w-2">

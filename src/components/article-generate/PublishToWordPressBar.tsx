@@ -5,6 +5,7 @@ import type { Article } from "../../types";
 import { Spinner, CheckIcon, PublishTargetIcon } from "./UiBits";
 import { getRemoteInfo, providerCopy, usePublishTarget, type PublishProvider } from "./publishTarget";
 import { PlanStatusBadge } from "../Layout";
+import BackToDashboardButton from "../BackToDashboardButton";
 import { t } from "../../i18n";
 
 export type WpBusyAction = "publish" | "update" | "delete" | null;
@@ -74,13 +75,14 @@ export const PublishToWordPressBar: React.FC<PublishToWordPressBarProps> = ({
   // چون باعث می‌شد دو هدر روی هم بیفتد و فضای زیادی از بالای صفحه گرفته شود.
   // در موبایل باید WordPressHeaderControl را داخل هدر Layout قرار دهید.
   const headerClassName = embedded
-    ? "hidden lg:block fixed inset-x-0 top-0 z-40 border-b border-[#E4E5F0] bg-[#FAFAFE]/95 px-4 py-2.5 shadow-sm backdrop-blur lg:start-[var(--layout-content-right)] sm:px-6"
+    ? "hidden lg:block fixed inset-x-0 top-0 z-40 border-b border-[#E4E5F0] bg-[#FAFAFE]/95 px-4 py-2.5 shadow-sm backdrop-blur lg:start-[var(--layout-content-right)] sm:px-6 lg:pe-40 lg:ps-28"
     : "sticky top-0 z-20 mb-4 border-b border-slate-200 bg-white/85 px-4 py-3 backdrop-blur sm:px-6";
 
   return (
     <div className={headerClassName}>
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-3 relative">
         <div className="flex min-w-0 items-center gap-3 relative z-10">
+          <BackToDashboardButton siteId={siteId} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {alreadySynced && (
@@ -121,7 +123,7 @@ export const PublishToWordPressBar: React.FC<PublishToWordPressBarProps> = ({
         </div>
 
         {isFreePlan !== undefined && (
-          <div className="hidden lg:flex absolute inset-0 pointer-events-none items-center justify-center z-10">
+          <div className="hidden xl:flex absolute inset-0 pointer-events-none items-center justify-center z-10">
             <div className="pointer-events-auto">
               <PlanStatusBadge
                 isFreePlan={isFreePlan}

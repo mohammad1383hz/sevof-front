@@ -2,6 +2,7 @@
 import React, { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
 import { t } from "../i18n";
 
@@ -33,7 +34,11 @@ const EduWordpressPage: React.FC = () => {
       onChangeView={setActiveView}
       siteId={siteId}
     >
-      <div dir="rtl" className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mb-4">
+          <BackToDashboardButton siteId={siteId} />
+        </div>
+
         {/* عنوان */}
         <div className="mb-5 sm:mb-7">
           <h1 className="text-xl font-black text-[#0D0F23] sm:text-2xl">

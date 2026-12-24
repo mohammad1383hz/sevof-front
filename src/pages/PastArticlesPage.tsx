@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
 import PastArticleWorkspace from "../components/dashboard/PastArticleWorkspace";
 import RefreshProgress from "../components/dashboard/RefreshProgress";
@@ -165,17 +166,20 @@ const PastArticlesPage: React.FC = () => {
               {t("growth.past.subtitle")}
             </p>
           </div>
-          {connectionType === "wordpress" && data?.sync?.status !== "outdated" && (
-            <button
-              type="button"
-              disabled={syncing || busyKey === "sync"}
-              onClick={() => run("sync", () => pastArticlesService.sync(siteId!))}
-              className="shrink-0 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] hover:bg-[#DDD8FF] disabled:opacity-60 sm:text-xs"
-            >
-              {syncing ? t("growth.past.syncing") : t("growth.past.sync")}
-              {data?.sync?.synced_at && !syncing && <span className="block text-[10px] font-normal opacity-80">{t("growth.past.lastSync", { when: formatRelative(data.sync.synced_at) })}</span>}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <BackToDashboardButton siteId={siteId} />
+            {connectionType && data?.sync?.status !== "outdated" && (
+              <button
+                type="button"
+                disabled={syncing || busyKey === "sync"}
+                onClick={() => run("sync", () => pastArticlesService.sync(siteId!))}
+                className="shrink-0 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] hover:bg-[#DDD8FF] disabled:opacity-60 sm:text-xs"
+              >
+                {syncing ? t("growth.past.syncing") : t("growth.past.sync")}
+                {data?.sync?.synced_at && !syncing && <span className="block text-[10px] font-normal opacity-80">{t("growth.past.lastSync", { when: formatRelative(data.sync.synced_at) })}</span>}
+              </button>
+            )}
+          </div>
         </div>
 
         {actionError && (
@@ -216,10 +220,6 @@ const PastArticlesPage: React.FC = () => {
               {t("growth.past.goConnect")}
             </button>
           </Card>
-        )}
-
-        {!loading && data && connectionType === "shopify" && (
-          <Card>{t("growth.past.shopifySoon")}</Card>
         )}
 
         {!loading && data?.sync?.status === "outdated" && (
@@ -277,7 +277,7 @@ const PastArticlesPage: React.FC = () => {
           </div>
         )}
 
-        {!loading && connectionType === "wordpress" && data && data.sync?.status !== "outdated" && (
+        {!loading && connectionType && data && data.sync?.status !== "outdated" && (
           <>
             <div className="rounded-2xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/60 p-3 text-[11px] leading-6 text-[#3B3F5C] sm:text-xs">
               <p>• {t("growth.past.info1")}</p>
@@ -318,7 +318,7 @@ const PastArticlesPage: React.FC = () => {
                     }`}
                   >
                     {f.label}
-                    <span className="mr-1 text-[#9A9DB8]">({fa(data.counts[f.key])})</span>
+                    <span className="ms-1 text-[#9A9DB8]">({fa(data.counts[f.key])})</span>
                   </button>
                 ))}
               </div>
@@ -353,7 +353,7 @@ const PastArticlesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setOpenId(a.id)}
-                            className="line-clamp-2 text-right text-xs font-bold leading-6 text-[#0D0F23] hover:text-[#5B47FB] sm:text-sm"
+                            className="line-clamp-2 text-start text-xs font-bold leading-6 text-[#0D0F23] hover:text-[#5B47FB] sm:text-sm"
                           >
                             {a.title}
                           </button>
@@ -392,7 +392,7 @@ const PastArticlesPage: React.FC = () => {
                         {a.editable && <SeoIssueList audit={a} compact />}
                         {a.reason && (
                           <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
-                            <span className="ml-1 rounded-full bg-[#FFF4D6] px-2 py-0.5 font-bold text-[#8A6100]">{REASON_LABEL[a.reason]}</span>{" "}
+                            <span className="me-1 rounded-full bg-[#FFF4D6] px-2 py-0.5 font-bold text-[#8A6100]">{REASON_LABEL[a.reason]}</span>{" "}
                             {REASON_HINT[a.reason]}
                             {a.potential_clicks ? ` ${t("growth.gsc.potential", { clicks: a.potential_clicks })}` : ""}
                           </p>

@@ -141,14 +141,17 @@ const LogoutButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   </button>
 );
 
-/** دکمه‌ی حساب کاربری — کنار دکمه‌ی خروج؛ به صفحه‌ی /profile می‌رود. */
-const ProfileButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+/** Account button (/profile). On desktop it sits next to the sidebar toggle and slides with it;
+ *  on mobile it is next to the menu button and stays behind the open drawer. */
+const ProfileButton: React.FC<{ sidebarOpen: boolean; onClick: () => void }> = ({ sidebarOpen, onClick }) => (
   <button
     type="button"
     onClick={onClick}
     aria-label={t("layout.nav.account")}
     title={t("layout.nav.account")}
-    className="fixed top-3 left-14 z-50 flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E5F0] bg-[#FAFAFE]/90 text-[#9A9DB8] shadow-sm backdrop-blur-md transition-colors hover:border-[#5B47FB]/30 hover:bg-[#EFEDFF] hover:text-[#5B47FB] sm:left-[3.75rem] sm:h-10 sm:w-10"
+    className={`fixed top-3 start-14 z-[35] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E5F0] bg-[#FAFAFE]/90 text-[#9A9DB8] shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#5B47FB]/30 hover:bg-[#EFEDFF] hover:text-[#5B47FB] sm:start-[3.75rem] sm:h-10 sm:w-10 lg:top-3.5 lg:z-50 ${
+      sidebarOpen ? "lg:start-[23.75rem]" : "lg:start-[3.75rem]"
+    }`}
   >
     <svg className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -708,7 +711,7 @@ const Layout: React.FC<LayoutProps> = ({
       {/* دکمه‌ی خروج — ثابتِ گوشه‌ی چپِ بالا، مستقل از RTL بودن صفحه،
           هم در موبایل هم در دسکتاپ همیشه دیده می‌شود. */}
       <LogoutButton onClick={() => setLogoutConfirmOpen(true)} />
-      <ProfileButton onClick={() => navigate("/profile")} />
+      <ProfileButton sidebarOpen={desktopSidebarOpen} onClick={() => navigate("/profile")} />
       {logoutConfirmOpen && (
         <LogoutConfirmModal
           onConfirm={handleLogout}

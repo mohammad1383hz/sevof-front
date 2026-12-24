@@ -349,7 +349,7 @@ const SeoAuditPage: React.FC = () => {
       );
     }
 
-    if (issue.fix_via === "wp_post" || issue.fix_via === "site" || issue.fix_via === "site_meta") {
+    if (issue.fix_via) {
       return (
         <div className="space-y-1">
           {f?.error && <p className="text-[11px] text-[#B3453A]">{f.error}</p>}

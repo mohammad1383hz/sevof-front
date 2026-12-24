@@ -219,8 +219,8 @@ const AgentRunPanel: React.FC<{
               {fa(before)}
             </p>
           </div>
-          <span className="text-2xl text-[#9A9DB8]" aria-hidden="true">
-            ←
+          <span className="rtl:-scale-x-100 text-2xl text-[#9A9DB8]" aria-hidden="true">
+            →
           </span>
           <div>
             <p className="text-[11px] text-[#9A9DB8]">{t("doctor.run.after")}</p>

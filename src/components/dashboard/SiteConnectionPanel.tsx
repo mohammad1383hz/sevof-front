@@ -22,9 +22,9 @@ const COMING_SOON = ["Wix", "Webflow", "Notion"];
 
 const API_DOCS_PATH = "/developer/api-docs";
 
-const ApiDocsLinkCard: React.FC = () => (
+const ApiDocsLinkCard: React.FC<{ siteId: number | string }> = ({ siteId }) => (
   <Link
-    to={API_DOCS_PATH}
+    to={`${API_DOCS_PATH}?site=${siteId}`}
     className="group relative flex items-center gap-3 sm:gap-4 rounded-[20px] border border-[#E4E5F0] bg-white px-4 sm:px-5 py-4 shadow-sv transition-all hover:border-[#5B47FB]/40 hover:shadow-sv-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B47FB]/40"
   >
     <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D0F23] text-white transition-colors group-hover:bg-[#5B47FB]">
@@ -136,7 +136,7 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
         <ShopifyConnectionCard siteId={siteId} status={shopify} onStatusChange={setShopify} />
       )}
 
-      <ApiDocsLinkCard />
+      <ApiDocsLinkCard siteId={siteId} />
     </div>
   );
 };

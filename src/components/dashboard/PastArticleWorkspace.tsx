@@ -226,7 +226,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
   const title = content?.title ?? article.title;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#F6F6FB]" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="yx-workspace-title">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#F6F6FB]" role="dialog" aria-modal="true" aria-labelledby="yx-workspace-title">
       <style>{READER_STYLE()}</style>
 
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E4E5F0] bg-white px-3 py-2.5 sm:px-5">
@@ -479,7 +479,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                     <ol className="space-y-2">
                       {edits.map((e) => (
                         <li key={e.n} className="rounded-xl border border-[#E4E5F0]/70 p-2.5">
-                          <button type="button" onClick={() => scrollToEdit(e.n)} className="w-full text-right">
+                          <button type="button" onClick={() => scrollToEdit(e.n)} className="w-full text-start">
                             <span className="flex items-center gap-1.5 text-[11px]">
                               <span className={`rounded-full px-2 py-0.5 font-bold ${e.action === "replace" ? "bg-[#EFEDFF] text-[#4935E0]" : "bg-[#FFF4D6] text-[#8A6100]"}`}>
                                 {fa(e.n)} · {e.action === "replace" ? t("growth.workspace.rewrite") : t("growth.workspace.new")}

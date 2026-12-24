@@ -1,8 +1,9 @@
 import { env } from "../env";
 import React, { useState } from "react";
 import Layout from "../components/Layout";
+import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { t } from "../i18n";
 
 /**
@@ -402,17 +403,21 @@ const ERRORS: [string, string][] = [
 const ApiDocsPage: React.FC = () => {
   const [activeView, setActiveView] = useState<SidebarView>("api-docs" as SidebarView);
   const navigate = useNavigate();
+  // Set when the page was opened from a site's dashboard
+  const [searchParams] = useSearchParams();
+  const siteId = searchParams.get("site") ?? undefined;
 
   return (
-    <Layout activeView={activeView} onChangeView={setActiveView}>
+    <Layout activeView={activeView} onChangeView={setActiveView} siteId={siteId}>
       <div className="p-3 sm:p-4 lg:p-5 max-w-3xl mx-auto space-y-6">
+        <BackToDashboardButton siteId={siteId} />
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <h1 className="text-lg sm:text-xl font-bold text-[#0D0F23]">{t("developer.docs.title")}</h1>
             <p className="text-xs text-[#9A9DB8] mt-0.5">{t("developer.docs.subtitle")}</p>
           </div>
           <button
-            onClick={() => navigate("/developer/api-keys")}
+            onClick={() => navigate(siteId ? `/developer/api-keys?site=${siteId}` : "/developer/api-keys")}
             className="shrink-0 bg-[#5B47FB] text-white text-sm font-medium rounded-lg px-4 py-2"
           >
             {t("developer.docs.createKey")}

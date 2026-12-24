@@ -3,10 +3,12 @@
  * which loads this script. It runs on the backend's origin, so the API paths below are relative and App Bridge signs the requests.
  * Screens: overview, SEO Doctor, collections, products, past articles, automation. The current screen is in the
  * URL hash (#/doctor/title_missing). Data comes from /api/v1/shopify/app/*; text is always set as text, never as HTML.
+ * It uses the Sevof panel's look (app.css), not Shopify's own components.
  */
 (() => {
     const API = '/api/v1/shopify/app';
     const POLL_MS = 5000;
+    const BASE = new URL('.', document.currentScript.src).href; // the front-end's /shopify-app/ folder
     const root = document.getElementById('app');
     let timer = null;
     let requestNo = 0; // only the newest answer may draw the page
@@ -24,6 +26,90 @@
         node.append(...children.flat().filter((child) => child != null && child !== false));
         return node;
     }
+
+    // ---------- Sevof components (styles: app.css) ----------
+
+    const kebab = (name) => name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+    /** Looks are data attributes (data-tone="critical"), so app.css has one place for every variant. */
+    const LOOKS = new Set(['tone', 'color', 'gap', 'direction', 'variant', 'size', 'padding', 'alignItems', 'fontSize']);
+
+    function make(tag, className, { accessibilityLabel, ...props } = {}, ...children) {
+        const attributes = { class: className, 'aria-label': accessibilityLabel };
+        for (const [name, value] of Object.entries(props)) attributes[LOOKS.has(name) ? 'data-' + kebab(name) : name] = value;
+        return el(tag, attributes, ...children);
+    }
+
+    /** Lets the wrapper of a field be read and written like the control inside it. */
+    function forward(node, control, ...names) {
+        names.forEach((name) => Object.defineProperty(node, name, { get: () => control[name], set: (value) => { control[name] = value; } }));
+        return node;
+    }
+
+    let fieldNo = 0;
+
+    function field(tag, { label, labelAccessibilityVisibility, details, value, options, ...props }) {
+        const id = `field-${++fieldNo}`;
+        const hideLabel = labelAccessibilityVisibility === 'exclusive';
+        const control = make(tag, 'control', { id, 'aria-label': hideLabel ? label : null, 'aria-describedby': details ? id + '-help' : null, ...props }, ...(options ?? []));
+        if (!options) control.value = value ?? '';
+        const counter = props.maxLength && tag !== 'select' ? el('span', { class: 'counter', 'aria-hidden': 'true' }) : null;
+        const count = () => { if (counter) counter.textContent = `${control.value.length}/${props.maxLength}`; };
+        control.addEventListener('input', count);
+        count();
+        const node = el('div', { class: 'field' },
+            hideLabel ? null : el('label', { for: id }, label), control,
+            details || counter ? el('div', { class: 'field-foot' }, el('span', { id: id + '-help' }, details ?? ''), counter) : null);
+        return forward(node, control, 'value', 'disabled');
+    }
+
+    function choice(className, { label, accessibilityLabel, details, ...props }) {
+        const control = el('input', { type: 'checkbox', role: className === 'switch' ? 'switch' : null, 'aria-label': accessibilityLabel, ...props });
+        const node = el('label', { class: className }, control, label ? el('span', {}, label, details ? el('small', {}, details) : null) : null);
+        return forward(node, control, 'checked', 'disabled');
+    }
+
+    const ui = {
+        paragraph: (props, ...children) => make('p', 'text', props, ...children),
+        text: ({ type, ...props }, ...children) => make(type === 'strong' ? 'strong' : 'span', 'text', props, ...children),
+        heading: (props, ...children) => make('p', 'figure', props, ...children),
+        badge: (props, ...children) => make('span', 'badge', props, ...children),
+        stack: (props, ...children) => make('div', 'stack', props, ...children),
+        box: ({ maxInlineSize, ...props }, ...children) => make('div', 'box', { ...props, style: maxInlineSize ? `max-inline-size:${maxInlineSize}` : null }, ...children),
+        grid: ({ gridTemplateColumns, ...props }, ...children) => make('div', 'grid', { ...props, style: `grid-template-columns:${gridTemplateColumns}` }, ...children),
+        section: ({ heading, ...props }, ...children) => make('section', 'card', props, heading ? el('h2', {}, heading) : null, ...children),
+        unorderedList: (props, ...children) => make('ul', 'list', props, ...children),
+        orderedList: (props, ...children) => make('ol', 'list', props, ...children),
+        listItem: (props, ...children) => make('li', null, props, ...children),
+        link: (props, ...children) => make('a', 'link', { ...props, rel: 'noopener noreferrer' }, ...children),
+        thumbnail: (props) => make('img', 'thumbnail', props),
+        spinner: (props) => make('div', 'spinner', { ...props, role: 'status' }),
+        meter: (label, share) => el('div', { class: 'meter', role: 'img', 'aria-label': label }, el('span', { style: `inline-size:${Math.min(100, Math.max(0, share * 100))}%` })),
+
+        button({ href, target, ...props }, ...children) {
+            if (href) return make('a', 'button', { ...props, href, target, rel: target ? 'noopener noreferrer' : null }, ...children);
+            const node = make('button', 'button', { type: 'button', ...props }, ...children);
+            Object.defineProperty(node, 'loading', {
+                get: () => node.getAttribute('aria-busy') === 'true',
+                set: (value) => node.setAttribute('aria-busy', String(value)),
+            });
+            return node;
+        },
+
+        banner({ tone, heading, dismissible, ...props }, ...children) {
+            const node = make('div', 'banner', { tone, role: tone === 'critical' ? 'alert' : 'status', ...props },
+                el('div', { class: 'stack', 'data-gap': 'small-300' }, el('strong', {}, heading), ...children),
+                dismissible ? el('button', { type: 'button', class: 'dismiss', 'aria-label': 'Close message', onclick: () => node.remove() }, '×') : null);
+            return node;
+        },
+
+        textField: (props) => field('input', { type: 'text', ...props }),
+        numberField: (props) => field('input', { type: 'number', ...props }),
+        searchField: (props) => field('input', { type: 'search', ...props }),
+        textArea: (props) => field('textarea', props),
+        select: ({ value, ...props }, options) => field('select', { ...props, options: options.map(([key, name]) => el('option', { value: key, selected: key === value }, name)) }),
+        checkbox: (props) => choice('checkbox', props),
+        switch: (props) => choice('switch', props),
+    };
 
     async function api(method, path, body) {
         const response = await fetch(API + path, {
@@ -54,23 +140,23 @@
     /** Links from store data may only open web pages. */
     const webUrl = (url) => (/^https?:\/\//i.test(url ?? '') ? url : null);
 
-    const text = (value, props = {}) => el('s-paragraph', props, String(value));
+    const text = (value, props = {}) => ui.paragraph(props, String(value));
     const muted = (value) => text(value, { color: 'subdued' });
-    const strong = (value) => el('s-text', { type: 'strong' }, String(value));
-    const badge = ([label, tone]) => el('s-badge', { tone }, label);
-    const stack = (...children) => el('s-stack', { gap: 'base' }, ...children);
-    const tight = (...children) => el('s-stack', { gap: 'small-300' }, ...children);
-    const inline = (...children) => el('s-stack', { direction: 'inline', gap: 'small', alignItems: 'center' }, ...children);
-    const filters = (...children) => el('s-grid', { gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 260px))', gap: 'small', alignItems: 'end' }, ...children);
-    const section = (heading, ...children) => el('s-section', { heading }, stack(...children));
-    const banner = (tone, heading, message, ...more) => el('s-banner', { tone, heading }, message ? text(message) : null, ...more);
-    const external = (url, label) => (webUrl(url) ? el('s-link', { href: url, target: '_blank' }, label) : el('s-text', {}, label));
+    const strong = (value) => ui.text({ type: 'strong' }, String(value));
+    const badge = ([label, tone]) => ui.badge({ tone }, label);
+    const stack = (...children) => ui.stack({ gap: 'base' }, ...children);
+    const tight = (...children) => ui.stack({ gap: 'small-300' }, ...children);
+    const inline = (...children) => ui.stack({ direction: 'inline', gap: 'small', alignItems: 'center' }, ...children);
+    const filters = (...children) => ui.grid({ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 260px))', gap: 'small', alignItems: 'end' }, ...children);
+    const section = (heading, ...children) => ui.section({ heading }, stack(...children));
+    const banner = (tone, heading, message, ...more) => ui.banner({ tone, heading }, message ? text(message) : null, ...more);
+    const external = (url, label) => (webUrl(url) ? ui.link({ href: url, target: '_blank' }, label) : ui.text({}, label));
     const go = (route) => { location.hash = '#/' + route; };
-    const goButton = (label, route, props = {}) => el('s-button', { ...props, onclick: () => go(route) }, label);
+    const goButton = (label, route, props = {}) => ui.button({ ...props, onclick: () => go(route) }, label);
 
     /** A button that runs a request, shows its result and draws the screen again. */
     function action(label, run, props = {}) {
-        const button = el('s-button', props, label);
+        const button = ui.button(props, label);
         button.addEventListener('click', async () => {
             if (button.loading) return;
             button.loading = true;
@@ -90,41 +176,40 @@
     /** Toasts disappear; a failed request also stays readable at the top of the screen. */
     function showProblem(message) {
         root.querySelector('[data-problem]')?.remove();
-        const node = el('s-banner', { tone: 'critical', heading: 'That didn’t work', 'data-problem': true, dismissible: true }, text(message));
+        const node = ui.banner({ tone: 'critical', heading: 'That didn’t work', 'data-problem': true, dismissible: true }, text(message));
         root.prepend(node);
         node.scrollIntoView({ block: 'nearest' });
     }
 
     function select(label, value, options, onchange) {
-        const node = el('s-select', { label, value }, ...options.map(([key, name]) => el('s-option', { value: key, selected: key === value }, name)));
+        const node = ui.select({ label, value }, options);
         node.addEventListener('change', () => onchange(node.value));
         return node;
     }
 
     function search(label, value, onchange) {
-        const node = el('s-search-field', { label, labelAccessibilityVisibility: 'exclusive', placeholder: label, value });
+        const node = ui.searchField({ label, labelAccessibilityVisibility: 'exclusive', placeholder: label, value });
         node.addEventListener('change', () => onchange(node.value ?? ''));
         return node;
     }
 
+    /** On narrow screens app.css shows each row as a block, with the heading in front of its value. */
     function table(headings, rows) {
-        const slots = ['primary', 'inline', 'labeled', 'labeled', 'labeled'];
-        return el('s-table', {},
-            el('s-table-header-row', {}, ...headings.map((heading, i) =>
-                el('s-table-header', { listSlot: i && i === headings.length - 1 ? 'secondary' : slots[i] }, heading))),
-            el('s-table-body', {}, ...rows.map((cells) =>
-                el('s-table-row', {}, ...cells.map((cell) => el('s-table-cell', {}, cell ?? ''))))));
+        return el('div', { class: 'table' }, el('table', {},
+            el('thead', {}, el('tr', {}, ...headings.map((heading) => el('th', { scope: 'col' }, heading)))),
+            el('tbody', {}, ...rows.map((cells) =>
+                el('tr', {}, ...cells.map((cell, i) => el('td', { 'data-label': i && cell ? headings[i] : null }, cell ?? '')))))));
     }
 
-    /** Table cells don't wrap by themselves; long text would push the buttons out of view. */
-    const wrap = (...children) => el('s-box', { maxInlineSize: '360px' }, tight(...children));
+    /** Keeps long text from pushing the buttons out of view. */
+    const wrap = (...children) => ui.box({ maxInlineSize: '360px' }, tight(...children));
 
     function pager(page, pages, onpage) {
         if (pages <= 1) return null;
         return inline(
-            el('s-button', { disabled: page <= 1, onclick: () => onpage(page - 1) }, 'Previous'),
-            el('s-text', {}, `Page ${page} of ${pages}`),
-            el('s-button', { disabled: page >= pages, onclick: () => onpage(page + 1) }, 'Next'));
+            ui.button({ disabled: page <= 1, onclick: () => onpage(page - 1) }, 'Previous'),
+            ui.text({}, `Page ${page} of ${pages}`),
+            ui.button({ disabled: page >= pages, onclick: () => onpage(page + 1) }, 'Next'));
     }
 
     /** Store or AI HTML is only shown in a frame that can't run scripts, load forms or reach this page. */
@@ -136,9 +221,9 @@
     }
 
     function compare(before, after) {
-        return el('s-grid', { gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'base' },
-            tight(el('s-text', { color: 'subdued' }, 'Now'), before),
-            tight(el('s-text', { color: 'subdued' }, 'Suggested'), after));
+        return ui.grid({ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'base' },
+            tight(ui.text({ color: 'subdued' }, 'Now'), before),
+            tight(ui.text({ color: 'subdued' }, 'Suggested'), after));
     }
 
     const valueOrEmpty = (value) => (value ? text(value) : muted('Empty'));
@@ -164,13 +249,14 @@
         }
 
         return section('Remaining credit',
-            el('s-heading', { fontSize: 'large-300' },
+            ui.heading({ fontSize: 'large-300' },
                 credit.limit > 0 ? `${number(credit.remaining)} of ${number(credit.limit)}` : number(credit.remaining)),
+            credit.limit > 0 ? ui.meter(`${number(credit.remaining)} of ${number(credit.limit)} credits left`, credit.remaining / credit.limit) : null,
             muted(`${credit.plan} plan` + (credit.ends_at ? `, ends ${date(credit.ends_at)}` : '')));
     }
 
     function autoPublishSection(data) {
-        const toggle = el('s-switch', { label: 'Publish finished articles automatically', checked: data.auto_publish });
+        const toggle = ui.switch({ label: 'Publish finished articles automatically', checked: data.auto_publish });
         toggle.addEventListener('change', async () => {
             const enabled = toggle.checked;
             toggle.disabled = true;
@@ -203,14 +289,14 @@
             return section('Recent articles', text('No articles yet. Create one in Sevof and it will show up here.'));
         }
 
-        return el('s-section', { heading: 'Recent articles', padding: 'none' }, table(['Article', 'Status', 'Date', 'Action'],
+        return ui.section({ heading: 'Recent articles', padding: 'none' }, table(['Article', 'Status', 'Date', 'Action'],
             data.articles.map((article) => [
                 wrap(strong(article.title),
-                    article.type === 'product' ? el('s-text', { color: 'subdued' }, 'Product article') : null,
+                    article.type === 'product' ? ui.text({ color: 'subdued' }, 'Product article') : null,
                     article.error ? text(article.error, { tone: 'critical' }) : null),
                 badge(ARTICLE_STATES[article.state] ?? [article.state, 'neutral']),
                 date(article.published_at ?? article.created_at),
-                article.url ? el('s-link', { href: article.url, target: '_blank', accessibilityLabel: `View ${article.title}` }, 'View')
+                article.url ? ui.link({ href: article.url, target: '_blank', accessibilityLabel: `View ${article.title}` }, 'View')
                     : article.can_publish ? action(article.state === 'publish_failed' ? 'Try again' : 'Publish', async () => {
                         await api('POST', `/articles/${article.type}/${encodeURIComponent(article.id)}/publish`);
                         return 'Publishing started';
@@ -224,7 +310,7 @@
         if (!data.connected) {
             return { bare: true, nodes: [section('Connect your store',
                 text('Sign in to Sevof and choose the website this store belongs to. Then come back to this page.'),
-                el('s-button', { variant: 'primary', href: data.connect_url, target: '_blank' }, 'Connect to Sevof'))] };
+                ui.button({ variant: 'primary', href: data.connect_url, target: '_blank' }, 'Connect to Sevof'))] };
         }
 
         return {
@@ -233,7 +319,7 @@
                 creditSection(data.credit),
                 autoPublishSection(data),
                 articlesSection(data),
-                el('s-section', {}, el('s-link', { href: data.sevof_url, target: '_blank' }, `Open ${data.site} in Sevof`)),
+                ui.section({}, ui.link({ href: data.sevof_url, target: '_blank' }, `Open ${data.site} in Sevof`)),
             ],
             poll: data.articles.some((article) => ['queued', 'writing', 'publishing'].includes(article.state)),
         };
@@ -291,7 +377,7 @@
         if (plan && !busy && plan.total > 0) {
             nodes.push(
                 text(`Sevof can fix ${plural(plan.total, 'problem')} for you. The changes go live in your store right away, and you can undo them.`),
-                el('s-unordered-list', {}, ...plan.steps.map((step) => el('s-list-item', {}, `${step.title}: ${number(step.count)} (${credits(step.credit)})`))),
+                ui.unorderedList({}, ...plan.steps.map((step) => ui.listItem({}, `${step.title}: ${number(step.count)} (${credits(step.credit)})`))),
                 plan.limited ? muted(`Your remaining credit covers ${number(plan.total)} of ${number(plan.total_possible)} fixes. The most important ones come first.`) : null,
                 inline(action(`Fix ${plural(plan.total, 'problem')} now, ${credits(plan.credit)}`, async () => {
                     await api('POST', '/seo-audit/autofix');
@@ -318,7 +404,7 @@
 
         if (audit.status !== 'done') {
             return { poll: true, nodes: [section('Checking your store',
-                el('s-heading', { fontSize: 'large-300' }, `${number(audit.pages_crawled)} pages checked`),
+                ui.heading({ fontSize: 'large-300' }, `${number(audit.pages_crawled)} pages checked`),
                 muted(audit.status === 'analyzing' ? 'Putting the results together.' : `Up to ${number(audit.max_pages)} pages. You can leave this page; the check continues.`),
                 ...(audit.recent ?? []).slice(0, 5).map((page) => muted(path(page.url))),
                 inline(action('Stop and show results', async () => { await api('POST', '/seo-audit/stop'); })))] };
@@ -333,14 +419,14 @@
             nodes: [
                 problem,
                 section('SEO score',
-                    el('s-heading', { fontSize: 'large-300' }, `${audit.score} out of 100`),
+                    ui.heading({ fontSize: 'large-300' }, `${audit.score} out of 100`),
                     muted(`${plural(audit.pages_crawled, 'page')} checked on ${date(audit.finished_at)}`
                         + (data.previous?.score != null ? `. The check before that scored ${data.previous.score}.` : '.')),
                     scanControls(data, 'Check again')),
                 agentSection(data),
                 data.groups.length === 0 ? section('Problems', text('No problems found.'))
-                    : el('s-section', { heading: 'Problems', padding: 'none' },
-                        el('s-box', { padding: 'base' }, filters(select('Show', doctorState.category,
+                    : ui.section({ heading: 'Problems', padding: 'none' },
+                        ui.box({ padding: 'base' }, filters(select('Show', doctorState.category,
                             [['', 'All problems'], ...Object.entries(data.categories)], (value) => { doctorState.category = value; load(); }))),
                         table(['Problem', 'Importance', 'Found', 'Fixable here', 'Action'], groups.map((group) => [
                             wrap(strong(group.title)),
@@ -364,7 +450,7 @@
         }
         if (advice.status !== 'ready') return muted('Writing the guide.');
         return stack(text(advice.summary),
-            el('s-ordered-list', {}, ...advice.steps.map((step) => el('s-list-item', {}, step))),
+            ui.orderedList({}, ...advice.steps.map((step) => ui.listItem({}, step))),
             advice.code ? el('pre', { style: 'white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f6f7;padding:12px;border-radius:8px;margin:0' }, advice.code) : null);
     }
 
@@ -388,12 +474,12 @@
             let content;
             if (proposal.value != null) {
                 const isTitle = fix.type === 'meta_title';
-                field = el(isTitle ? 's-text-field' : 's-text-area', {
+                field = (isTitle ? ui.textField : ui.textArea)({
                     label: isTitle ? 'New SEO title' : 'New meta description', value: proposal.value, maxLength: isTitle ? proposal.max_length ?? 60 : 170, rows: isTitle ? null : 3,
                 });
                 content = compare(valueOrEmpty(proposal.before), field);
             } else if (proposal.alts) {
-                content = el('s-unordered-list', {}, ...proposal.alts.map((image) => el('s-list-item', {}, `${path(image.src).split('/').pop()}: “${image.alt}”`)));
+                content = ui.unorderedList({}, ...proposal.alts.map((image) => ui.listItem({}, `${path(image.src).split('/').pop()}: “${image.alt}”`)));
             } else {
                 content = text(proposal.summary ?? `${plural(proposal.count ?? proposal.dimensions?.length ?? 1, 'change')} in the page text.`);
             }
@@ -434,7 +520,7 @@
             nodes: [
                 back,
                 section(group.title,
-                    inline(badge(SEVERITIES[group.severity]), el('s-text', {}, `Found ${plural(group.count, 'time')}`)),
+                    inline(badge(SEVERITIES[group.severity]), ui.text({}, `Found ${plural(group.count, 'time')}`)),
                     text(group.description), group.how ? muted(group.how) : null,
                     open.length > 1 || ready.length > 1 ? inline(
                         open.length > 1 ? action(`Suggest fixes for these ${open.length}, ${credits(group.credit_per_fix * open.length)}`, async () => {
@@ -445,7 +531,7 @@
                             await api('POST', '/seo-audit/apply', { issue_ids: ready });
                             return 'Updating your store';
                         }, { variant: 'primary' }) : null) : null),
-                ...issues.data.map((issue) => el('s-section', {}, stack(
+                ...issues.data.map((issue) => ui.section({}, stack(
                     inline(issue.url ? external(issue.url, path(issue.url)) : strong('Whole store'), issue.fix ? badge(FIX_STATES[issue.fix.status] ?? [issue.fix.status, 'neutral']) : null),
                     issue.page_title ? muted(issue.page_title) : null,
                     fixBlock(issue, group),
@@ -513,7 +599,7 @@
             state.prompt = '';
             return 'Writing started';
         }, { variant: 'primary' });
-        const prompt = el('s-text-field', { label: 'Instructions for Sevof (optional)', value: state.prompt, maxLength: 1000, details: 'For example: mention our 30-day returns.' });
+        const prompt = ui.textField({ label: 'Instructions for Sevof (optional)', value: state.prompt, maxLength: 1000, details: 'For example: mention our 30-day returns.' });
         prompt.addEventListener('input', () => { state.prompt = prompt.value; });
         const promptBox = el('div', {}, prompt);
         const updateChosen = () => {
@@ -526,21 +612,21 @@
 
         const rows = catalog.data.map((row) => {
             const busy = kind.status(row)?.[0] === 'In progress';
-            const box = el('s-checkbox', { accessibilityLabel: `Choose ${row.name}`, checked: state.chosen.has(row.id), disabled: busy });
+            const box = ui.checkbox({ accessibilityLabel: `Choose ${row.name}`, checked: state.chosen.has(row.id), disabled: busy });
             box.addEventListener('change', () => { state.chosen[box.checked ? 'add' : 'delete'](row.id); updateChosen(); });
             const status = kind.status(row);
-            return [el('s-stack', { direction: 'inline', gap: 'small', alignItems: 'center' }, box, el('s-box', { maxInlineSize: '320px' }, external(row.url, row.name))),
+            return [box, ui.box({ maxInlineSize: '320px' }, external(row.url, row.name)),
                 status ? badge(status) : '', ...kind.cells(row)];
         });
 
-        const link = el('s-text-field', { label: 'Collection link', value: state.link, placeholder: '/collections/summer' });
+        const link = ui.textField({ label: 'Collection link', value: state.link, placeholder: '/collections/summer' });
         link.addEventListener('input', () => { state.link = link.value; });
 
         return {
             poll: syncing || results.data.some((row) => ['pending', 'analyzing'].includes(row.status) || isSending(row)),
             nodes: [
                 catalog.unavailable_reason ? banner('warning', 'Not available', catalog.unavailable_reason) : null,
-                results.data.length ? el('s-section', { heading: 'Suggestions', padding: 'none' }, table([kind.headings[0], 'Status', 'Action'], results.data.map((row) => {
+                results.data.length ? ui.section({ heading: 'Suggestions', padding: 'none' }, table([kind.headings[0], 'Status', 'Action'], results.data.map((row) => {
                     const item = kind.item(row);
                     const problem = row.error ?? row.publish_error;
                     return [
@@ -554,15 +640,15 @@
                     text(`Choose ${kind.many} and Sevof writes better text for them. Nothing changes in your store until you review and publish it. Writing uses credit.`),
                     limits.is_free ? muted(`Your free plan covers ${plural(limits.remaining, `more ${kind.one}`, `more ${kind.many}`)}.`) : null,
                     promptBox, inline(write)),
-                el('s-section', { heading: `Your ${kind.many}`, padding: 'none' },
-                    el('s-box', { padding: 'base' }, stack(
+                ui.section({ heading: `Your ${kind.many}`, padding: 'none' },
+                    ui.box({ padding: 'base' }, stack(
                         search(`Search ${kind.many}`, state.search, (value) => change({ search: value })),
                         filters(select('Show', state.filter, kind.filters, (value) => change({ filter: value })),
                             select('Sort by', state.sort, kind.sorts, (value) => change({ sort: value })),
                             action(syncing ? 'Reading from Shopify' : 'Update from Shopify', async () => { await api('POST', `/${name}/catalog/sync`); return 'Reading from Shopify'; }, { disabled: syncing })))),
-                    rows.length ? table(kind.headings, rows)
-                        : el('s-box', { padding: 'base' }, text(syncing ? `Reading your ${kind.many} from Shopify.` : `No ${kind.many} found. Update from Shopify to load them.`)),
-                    el('s-box', { padding: 'base' }, pager(catalog.meta.current_page, catalog.meta.last_page, (page) => change({ page })))),
+                    rows.length ? table(['Choose', ...kind.headings], rows)
+                        : ui.box({ padding: 'base' }, text(syncing ? `Reading your ${kind.many} from Shopify.` : `No ${kind.many} found. Update from Shopify to load them.`)),
+                    ui.box({ padding: 'base' }, pager(catalog.meta.current_page, catalog.meta.last_page, (page) => change({ page })))),
                 name === 'products' && !limits.is_free ? section('Add a whole collection',
                     muted('Adds every active product of a collection to this list.'), link,
                     inline(action('Add products', async () => {
@@ -580,27 +666,27 @@
         const limits = { ...LIMITS, ...(LIMITS[name] ?? {}) };
 
         if (field === 'faq') {
-            const pairs = value.map((item) => [el('s-text-field', { label: 'Question', value: item.question }), el('s-text-area', { label: 'Answer', value: item.answer, rows: 3 })]);
+            const pairs = value.map((item) => [ui.textField({ label: 'Question', value: item.question }), ui.textArea({ label: 'Answer', value: item.answer, rows: 3 })]);
             return { node: stack(...pairs.map((pair) => tight(...pair))), read: () => pairs.map(([question, answer]) => ({ question: question.value, answer: answer.value })) };
         }
         if (field === 'image_alts') {
             const images = Object.fromEntries((detail.current.images ?? []).map((image) => [image.id, image.src ?? image.url]));
-            const inputs = value.map((image) => [image.id, el('s-text-field', { label: 'Alt text', value: image.alt, maxLength: 125 })]);
+            const inputs = value.map((image) => [image.id, ui.textField({ label: 'Alt text', value: image.alt, maxLength: 125 })]);
             return {
-                node: stack(...inputs.map(([id, input]) => el('s-grid', { gridTemplateColumns: 'auto 1fr', gap: 'base', alignItems: 'center' },
-                    webUrl(images[id]) ? el('s-thumbnail', { src: images[id], alt: '', size: 'small' }) : el('s-text', {}, `Image ${id}`), input))),
+                node: stack(...inputs.map(([id, input]) => ui.grid({ gridTemplateColumns: 'auto 1fr', gap: 'base', alignItems: 'center' },
+                    webUrl(images[id]) ? ui.thumbnail({ src: images[id], alt: '', size: 'small' }) : ui.text({}, `Image ${id}`), input))),
                 read: () => inputs.map(([id, input]) => ({ id, alt: input.value })),
             };
         }
         if (field === 'tags') {
-            const input = el('s-text-field', { label: 'New tags, separated by commas', value: value.join(', ') });
+            const input = ui.textField({ label: 'New tags, separated by commas', value: value.join(', ') });
             return { node: input, read: () => input.value.split(',').map((tag) => tag.trim()).filter(Boolean) };
         }
         if (field === 'description') {
-            const input = el('s-text-area', { label: 'Text as HTML', value, rows: 12 });
+            const input = ui.textArea({ label: 'Text as HTML', value, rows: 12 });
             const box = el('div', { hidden: true }, input);
             const frame = el('div', {}, preview(value, 'Suggested description'));
-            const button = el('s-button', { variant: 'tertiary', onclick: () => {
+            const button = ui.button({ variant: 'tertiary', onclick: () => {
                 box.hidden = !box.hidden;
                 frame.hidden = !box.hidden;
                 if (box.hidden) frame.replaceChildren(preview(input.value, 'Suggested description'));
@@ -609,9 +695,9 @@
             return { node: tight(frame, box, inline(button)), read: () => input.value };
         }
         if (field === 'category_link') return { node: external(value.url, value.name ?? value.url), read: null };
-        if (field === 'attributes') return { node: el('s-unordered-list', {}, ...value.map((item) => el('s-list-item', {}, `${item.name}: ${item.value}`))), read: null };
+        if (field === 'attributes') return { node: ui.unorderedList({}, ...value.map((item) => ui.listItem({}, `${item.name}: ${item.value}`))), read: null };
 
-        const input = el(field === 'seo_title' ? 's-text-field' : 's-text-area', { label, labelAccessibilityVisibility: 'exclusive', value, maxLength: limits[field] ?? 1000, rows: field === 'seo_title' ? null : 3 });
+        const input = (field === 'seo_title' ? ui.textField : ui.textArea)({ label, labelAccessibilityVisibility: 'exclusive', value, maxLength: limits[field] ?? 1000, rows: field === 'seo_title' ? null : 3 });
         return { node: input, read: () => input.value };
     }
 
@@ -636,7 +722,7 @@
         const editors = fields.map((field) => {
             const editor = fieldEditor(name, field, proposed[field], data);
             const before = JSON.stringify(proposed[field]);
-            const box = el('s-checkbox', { label: 'Publish this', checked: true });
+            const box = ui.checkbox({ label: 'Publish this', checked: true });
             const now = currentValue(field, data);
             return { field, box, changed: () => editor.read && JSON.stringify(editor.read()) !== before, read: editor.read,
                 node: section(FIELD_LABELS[field], editable ? box : null, now ? compare(now, editor.node) : editor.node) };
@@ -658,7 +744,7 @@
                     proposed.unproven_numbers?.length ? banner('warning', 'Check these numbers', `Sevof couldn’t confirm them for this product: ${proposed.unproven_numbers.join(', ')}.`) : null,
                     editable && fields.includes('description') ? muted('Publishing the description replaces the text that’s in your store now.') : null),
                 ...editors.map((editor) => editor.node),
-                editable && fields.length ? el('s-section', {}, inline(
+                editable && fields.length ? ui.section({}, inline(
                     action('Publish to store', async () => {
                         const chosen = editors.filter((editor) => editor.box.checked).map((editor) => editor.field);
                         if (!chosen.length) throw new Error('Choose at least one part to publish.');
@@ -694,8 +780,8 @@
                 section('Bring older articles up to date',
                     text('Sevof finds blog articles in your store that are outdated or missing something, and rewrites only the parts that need it. You review each update you start here before it goes live.'),
                     data.search_console_connected ? null : muted('Connect Google Search Console in Sevof to also see which articles are losing visitors.')),
-                el('s-section', { heading: 'Your articles', padding: 'none' },
-                    el('s-box', { padding: 'base' }, stack(
+                ui.section({ heading: 'Your articles', padding: 'none' },
+                    ui.box({ padding: 'base' }, stack(
                         search('Search articles', pastState.search, (value) => change({ search: value })),
                         filters(select('Show', pastState.filter, [label('All', 'all'), label('Needs an update', 'needs_update'), label('Can win more visitors', 'opportunity'), label('Updated by Sevof', 'updated'), label('Can’t be edited', 'not_editable')],
                             (value) => change({ filter: value })),
@@ -710,22 +796,22 @@
                         item.gsc ? number(item.gsc.clicks) : '',
                         ['queued', 'generating', 'ready', 'applying', 'applied'].includes(item.refresh?.status) ? goButton(item.refresh.status === 'ready' ? 'Review' : 'Open', `past/update/${item.refresh.id}`, { accessibilityLabel: `Review ${item.title}` })
                             : item.editable ? goButton('Update', `past/article/${item.id}`, { accessibilityLabel: `Update ${item.title}` }) : null,
-                    ])) : el('s-box', { padding: 'base' }, text(syncing ? 'Reading your articles from Shopify.' : 'No articles found.')),
-                    el('s-box', { padding: 'base' }, pager(data.page, data.pages, (page) => change({ page })))),
+                    ])) : ui.box({ padding: 'base' }, text(syncing ? 'Reading your articles from Shopify.' : 'No articles found.')),
+                    ui.box({ padding: 'base' }, pager(data.page, data.pages, (page) => change({ page })))),
             ],
         };
     }
 
     async function pastArticle([id]) {
         const { data } = await api('GET', `/past-articles/${id}`);
-        const field = el('s-text-area', { label: 'Instructions for Sevof (optional)', value: pastState.instructions[id] ?? '', maxLength: 1000, rows: 3 });
+        const field = ui.textArea({ label: 'Instructions for Sevof (optional)', value: pastState.instructions[id] ?? '', maxLength: 1000, rows: 3 });
         field.addEventListener('input', () => { pastState.instructions[id] = field.value; });
         const estimate = estimates[id];
 
         return { nodes: [
             inline(goButton('Back to past articles', 'past')),
             section(data.title, external(data.url, 'View in store'),
-                data.issues.length ? el('s-unordered-list', {}, ...data.issues.map((issue) => el('s-list-item', {}, `${issue.label}: ${issue.detail}`))) : text('Sevof found no clear problems, but it can still refresh the text.')),
+                data.issues.length ? ui.unorderedList({}, ...data.issues.map((issue) => ui.listItem({}, `${issue.label}: ${issue.detail}`))) : text('Sevof found no clear problems, but it can still refresh the text.')),
             data.editable ? section('Update this article', field,
                 muted('Nothing changes in your store until you review the update.' + (estimate ? ` It uses about ${number(estimate.min)} to ${number(estimate.max)} credits.` : ' It uses credit.')),
                 inline(action('Write the update', async () => {
@@ -741,7 +827,7 @@
         const { data } = await api('GET', `/article-updates/${id}`);
         const back = inline(goButton('Back to past articles', 'past'));
         const meta = ['meta_title', 'meta_description'].filter((key) => data.meta.after?.[key]);
-        const keep = el('s-checkbox', { label: 'Keep my current SEO title and meta description' });
+        const keep = ui.checkbox({ label: 'Keep my current SEO title and meta description' });
         const act = (name, label, message, props) => action(label, async () => {
             await api('POST', `/article-updates/${id}/${name}`, name === 'apply' ? { keep_meta: keep.checked } : undefined);
             return message;
@@ -761,7 +847,7 @@
                     data.status === 'applied' ? inline(act('revert', 'Undo this update', 'Undoing the update')) : null),
                 ...meta.map((key) => section(FIELD_LABELS[key === 'meta_title' ? 'seo_title' : key], compare(valueOrEmpty(data.meta.before?.[key]), text(data.meta.after[key])))),
                 ...data.edits.map((edit) => section(edit.section || 'Article text', edit.why ? muted(edit.why) : null,
-                    edit.before ? compare(preview(edit.before, 'Current text'), preview(edit.after, 'New text')) : tight(el('s-text', { color: 'subdued' }, 'Added'), preview(edit.after, 'New text')))),
+                    edit.before ? compare(preview(edit.before, 'Current text'), preview(edit.after, 'New text')) : tight(ui.text({ color: 'subdued' }, 'Added'), preview(edit.after, 'New text')))),
             ],
         };
     }
@@ -770,9 +856,9 @@
 
     async function automation() {
         const [{ data: settings }, { data: topics }, { data: words }] = await Promise.all([api('GET', '/automation'), api('GET', '/topics'), api('GET', '/keywords')]);
-        const toggle = (key, label, details) => { const node = el('s-switch', { label, details, checked: Boolean(settings[key]) }); return { key, node, read: () => node.checked }; };
-        const count = (key, label, min, max, details) => { const node = el('s-number-field', { label, details, min, max, value: settings[key] ?? '' }); return { key, node, read: () => (node.value === '' ? null : Number(node.value)) }; };
-        const area = (key, label, maxLength, details) => { const node = el('s-text-area', { label, details, maxLength, rows: 3, value: settings[key] ?? '' }); return { key, node, read: () => node.value || null }; };
+        const toggle = (key, label, details) => { const node = ui.switch({ label, details, checked: Boolean(settings[key]) }); return { key, node, read: () => node.checked }; };
+        const count = (key, label, min, max, details) => { const node = ui.numberField({ label, details, min, max, value: settings[key] ?? '' }); return { key, node, read: () => (node.value === '' ? null : Number(node.value)) }; };
+        const area = (key, label, maxLength, details) => { const node = ui.textArea({ label, details, maxLength, rows: 3, value: settings[key] ?? '' }); return { key, node, read: () => node.value || null }; };
 
         const writing = [
             toggle('agent_enabled', 'Write new articles automatically'),
@@ -800,14 +886,14 @@
             await api('PATCH', `/topics/${topic.id}`, { autopilot_excluded: !approve });
             return approve ? 'Topic approved' : 'Topic skipped';
         }, { accessibilityLabel: `${approve ? 'Approve' : 'Skip'} ${topic.title}`, variant: approve ? 'secondary' : 'tertiary' });
-        const newWords = el('s-text-area', { label: 'Add keywords, one per line', rows: 3 });
+        const newWords = ui.textArea({ label: 'Add keywords, one per line', rows: 3 });
 
         return { nodes: [
             section('New articles', ...writing.map((field) => field.node),
                 muted(settings.default_publish_status === 'publish' ? 'Finished articles go live. You can change this under Auto-publish in the overview.' : 'Finished articles are saved as drafts. You can change this under Auto-publish in the overview.'),
                 saveButton(writing)),
             settings.require_idea_approval || waiting.length ? section('Topics waiting for you',
-                ...(waiting.length ? waiting.slice(0, 30).map((topic) => el('s-grid', { gridTemplateColumns: '1fr auto', gap: 'base', alignItems: 'center' },
+                ...(waiting.length ? waiting.slice(0, 30).map((topic) => ui.grid({ gridTemplateColumns: '1fr auto', gap: 'base', alignItems: 'center' },
                     tight(strong(topic.title), topic.meta_description ? muted(topic.meta_description) : null), inline(decide(topic, true), decide(topic, false))))
                     : [text('No topics are waiting.')])) : null,
             section('Older articles', ...updating.map((field) => field.node),
@@ -840,8 +926,10 @@
     const currentRoute = () => location.hash.replace(/^#\/?/, '');
 
     function navigation(active) {
-        return el('nav', { 'aria-label': 'Sevof' }, inline(...SCREENS.map(([name, label]) =>
-            goButton(label, name, { variant: name === active ? 'primary' : 'tertiary', accessibilityLabel: name === active ? `${label}, current page` : null }))));
+        return el('header', { class: 'topbar' },
+            el('h1', {}, el('img', { src: BASE + '../logo.svg', alt: '' }), 'Sevof'),
+            el('nav', { 'aria-label': 'Sevof' }, ...SCREENS.map(([name, label]) =>
+                el('a', { href: '#/' + name, 'aria-current': name === active ? 'page' : null }, label))));
     }
 
     /** A background refresh must not wipe what the merchant is typing or has just changed. */
@@ -863,7 +951,7 @@
 
         if (route !== shownRoute) {
             shownRoute = route;
-            root.replaceChildren(stack(navigation(key), el('s-section', {}, el('s-spinner', { accessibilityLabel: 'Loading', size: 'large' }))));
+            root.replaceChildren(stack(navigation(key), ui.section({}, ui.spinner({ accessibilityLabel: 'Loading', size: 'large' }))));
             window.scrollTo(0, 0);
         }
 
@@ -878,12 +966,22 @@
             if (error.code === 'not_connected' && key) return go('');
             if (background) return schedule();
             root.replaceChildren(stack(navigation(key), banner('critical', 'This page couldn’t load', error.message,
-                el('s-button', { slot: 'secondary-actions', onclick: () => load() }, 'Try again'))));
+                ui.button({ onclick: () => load() }, 'Try again'))));
         }
     }
 
     // Coming back from connecting the store or from Sevof: show the current state.
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !edited) load(true); });
     window.addEventListener('hashchange', () => load());
-    load();
+
+    // The page arrives with Shopify's components around #app; the app brings its own look instead.
+    const styles = el('link', { rel: 'stylesheet', href: BASE + 'app.css' });
+    const start = () => {
+        root.closest('s-page')?.replaceWith(root);
+        root.replaceChildren(ui.spinner({ accessibilityLabel: 'Loading' }));
+        load();
+    };
+    styles.addEventListener('load', start);
+    styles.addEventListener('error', start);
+    document.head.append(styles);
 })();
