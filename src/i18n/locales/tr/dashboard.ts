@@ -389,7 +389,7 @@ const dashboard: typeof en = {
     "subtitle": "Blog makalelerini ve ürün SEO düzeltmelerini doğrudan Shopify mağazanızda yayınlayın",
     "connected": "Bağlı",
     "loadFailed": "Shopify bağlantısı yüklenemedi.",
-    "connectedBanner": "Shopify mağazanız bağlandı. Ürünlerinizi şimdi içe aktarıyoruz.",
+    "connectedBanner": "Shopify mağazanız bağlandı. Bitirmek için aşağıdaki blogu ve yazarı kontrol edin.",
     "invalidShop": "Mağaza adresinizi girin, ör. magazaniz.myshopify.com.",
     "installFailed": "Shopify bağlantısı başlatılamadı. Lütfen tekrar deneyin.",
     "testOk": "Her şey yolunda — mağazanıza erişilebiliyor.",
@@ -400,22 +400,68 @@ const dashboard: typeof en = {
     "storefront": "Vitrin",
     "connectedHelp": "Makaleler mağazanızın blogunda yayınlanır, onaylanan ürün düzeltmeleri Shopify ürünlerinizi günceller. Ürünleriniz her gece otomatik olarak senkronize edilir.",
     "confirmTitle": "Shopify bağlantısı kesilsin mi?",
-    "confirmBody": "Sevof uygulaması mağazanızdan kaldırılacak. Yayınlanmış makaleler blogunuzda kalır.",
+    "confirmBody": "Uygulama mağazanızdan kaldırılacak. Yayınlanmış makaleler blogunuzda kalır.",
     "disconnecting": "Bağlantı kesiliyor…",
     "disconnect": "Bağlantıyı kes",
     "cancel": "İptal",
     "test": "Bağlantıyı test et",
-    "notConfigured": "Shopify'da yayınlama bu sunucuda henüz kullanılamıyor. Lütfen destekle iletişime geçin.",
-    "intro": "Mağaza adresinizi girin ve Shopify'da Sevof uygulamasını onaylayın. İşlem bitince buraya geri döneceksiniz.",
-    "shopLabel": "Mağaza adresi",
-    "shopHint": "myshopify.com adresiniz — Shopify yöneticisinde Ayarlar → Alan adları bölümünde bulabilirsiniz.",
     "redirecting": "Shopify açılıyor…",
     "connect": "Shopify'ı bağla",
-    "permissions": "Sevof yalnızca blogunuza, ürünlerinize ve dosyalarınıza erişim ister. Uygulamayı istediğiniz zaman Shopify'dan kaldırabilirsiniz.",
-    "pickTitle": "Shopify mağazanızı bağlayın",
-    "pickBody": "Bu mağazanın ait olduğu Sevof sitesini seçin. Ardından uygulamayı Shopify'da onaylayacaksınız.",
-    "noSites": "Sevof'ta henüz bir siteniz yok. Önce mağazanızın alan adını ekleyin, sonra buraya dönün.",
-    "addSite": "Site ekle"
+    "own": {
+      "intro": "Sevof, Shopify hesabınızda oluşturduğunuz küçük bir özel uygulama üzerinden yayınlar. Kontrol yalnızca sizdedir ve uygulamayı istediğiniz zaman kaldırabilirsiniz.",
+      "accessLabel": "Sevof neyi yönetsin?",
+      "access": {
+        "full": "Blog ve ürünler",
+        "blog": "Yalnızca blog"
+      },
+      "accessHint": {
+        "full": "Makaleler ile ürün ve koleksiyon SEO'su.",
+        "blog": "Yalnızca makaleler. Makale içindeki görseller Sevof sunucularından yüklenir."
+      },
+      "step1Title": "Uygulamayı oluşturun",
+      "step1Body": "Shopify Dev Dashboard'u açın (Shopify yöneticisinde: Ayarlar → Uygulamalar → Build apps in Dev Dashboard), “Sevof” gibi bir ad girin ve Create app'e tıklayın.",
+      "step2Title": "Bu ayarları yapıştırın",
+      "step2Body": "“Embed app in Shopify admin” işaretini kaldırın, üç değeri ilgili alanlara yapıştırın ve Release'e tıklayın.",
+      "appUrl": "Uygulama URL'si",
+      "scopes": "Scopes",
+      "redirectUrl": "Yönlendirme URL'si",
+      "step3Title": "Sevof'a bağlayın",
+      "step3Body": "Shopify'da uygulamanın Settings sekmesini açın, Client ID ve Secret değerlerini kopyalayın.",
+      "shopLabel": "Shopify yönetici adresi",
+      "shopHint": "Shopify yöneticisi açıkken tarayıcınızdan kopyalayın. magazaniz.myshopify.com da olur.",
+      "secretHint": "shpss_ ile başlar. Şifrelenmiş olarak saklarız.",
+      "clientIdInvalid": "Client ID'yi uygulamanın Settings sekmesinden kopyalayın.",
+      "secretInvalid": "Secret shpss_ ile başlar. Uygulamanın Settings sekmesinden kopyalayın.",
+      "showSecret": "Secret'ı göster",
+      "hideSecret": "Secret'ı gizle",
+      "after": "Shopify uygulamayı yüklemenizi isteyecek. Ardından blogunuzu seçmek için buraya döneceksiniz.",
+      "edit": "Uygulama bilgilerini değiştir"
+    },
+    "failure": {
+      "signature": "Client Secret bu uygulamaya ait değil. Uygulamanın Settings sekmesinden yeniden kopyalayın.",
+      "expired": "Onayın süresi doldu veya mağazanızla eşleşmedi. Lütfen yeniden bağlayın.",
+      "scope": "Uygulamada write_content scope'u eksik. Aşağıdaki scope'ları uygulamaya ekleyin, yeni bir sürüm yayınlayın ve yeniden bağlayın.",
+      "token": "Shopify uygulama bilgilerini kabul etmedi. Client ID ve Secret'ı kontrol edip tekrar deneyin.",
+      "failed": "Mağaza bağlanamadı. Lütfen tekrar deneyin."
+    },
+    "blogOnly": {
+      "title": "Ürün ve koleksiyon SEO'su kapalı: uygulamanızın yalnızca blog erişimi var",
+      "body": "Açmak için bu scope'ları Shopify'daki uygulamanıza ekleyin, yeni bir sürüm yayınlayın ve uygulamayı yeniden onaylayın.",
+      "action": "Ürün erişimini onayla"
+    },
+    "settings": {
+      "title": "Yayın ayarları",
+      "blog": "Blog",
+      "chooseBlog": "Bir blog seçin",
+      "author": "Yazar adı",
+      "hint": "Yeni makalelerde kullanılır. Shopify'da yazarı veya etiketleri değiştirirseniz değişiklikleriniz korunur.",
+      "autoPublish": "Biten makaleleri otomatik yayınla",
+      "autoPublishHint": "Otomatik pilotunkiler dahil biten her makale blogunuzda yayına girer. Kapalıyken otomatik pilot taslak kaydeder, diğerlerini siz yayınlarsınız.",
+      "save": "Kaydet",
+      "saved": "Shopify ayarları kaydedildi.",
+      "blogsFailed": "Bloglarınız yüklenemedi.",
+      "saveFailed": "Ayarlar kaydedilemedi. Lütfen tekrar deneyin."
+    }
   }
 };
 

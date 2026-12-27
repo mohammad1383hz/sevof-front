@@ -2824,7 +2824,7 @@ export const wordpressService = {
   },
 };
 // ==========================================================
-// shopifyService — Shopify store connection (OAuth app)
+// shopifyService — Shopify store connection through the merchant's own app
 // sites/{site}/shopify/*
 // ==========================================================
 
@@ -2836,11 +2836,31 @@ export interface ShopifyConnection {
   status: string;
   last_error: string | null;
   connected_at: string | null;
+  /** false = connected through the former one-click Sevof app; the merchant has to enter their own app */
+  own_app: boolean;
+  blog_id: string | null;
+  author_name: string | null;
+  /** Byline used while author_name is empty */
+  default_author: string;
+  /** false = the app only has blog access: no product or collection SEO */
+  products_access: boolean;
+  /** Finished articles go live by themselves */
+  auto_publish: boolean;
 }
 
-/** data = null when not connected; configured = false when the server has no Shopify app keys. */
+/** "blog" = read_content,write_content only; "full" also covers products and files. */
+export type ShopifyAccess = "full" | "blog";
+
+export interface ShopifyBlog {
+  id: string;
+  title: string;
+  handle: string;
+}
+
+/** data = null when not connected */
 export interface ShopifyStatus {
-  configured: boolean;
+  /** Values the merchant copies into their own app */
+  own_app: { app_url: string; redirect_url: string; scopes: Record<ShopifyAccess, string> };
   data: ShopifyConnection | null;
 }
 
@@ -2848,9 +2868,23 @@ export const shopifyService = {
   show: (siteId: number | string): Promise<ApiResponse<ShopifyStatus>> =>
     request(api.get(`/api/v1/sites/${siteId}/shopify`)),
 
-  /** Returns the Shopify consent URL; the browser is redirected there. */
-  install: (siteId: number | string, shop: string): Promise<ApiResponse<{ authorize_url: string }>> =>
-    request(api.post(`/api/v1/sites/${siteId}/shopify/install`, { shop })),
+  /** Returns the Shopify consent URL; the browser is redirected there. The secret is only sent, never returned. */
+  install: (
+    siteId: number | string,
+    body: { shop: string; client_id: string; client_secret: string; access: ShopifyAccess },
+  ): Promise<ApiResponse<{ authorize_url: string }>> => request(api.post(`/api/v1/sites/${siteId}/shopify/install`, body)),
+
+  /** Approves the connected app again, without typing its credentials. */
+  reconnect: (siteId: number | string, access?: ShopifyAccess): Promise<ApiResponse<{ authorize_url: string }>> =>
+    request(api.post(`/api/v1/sites/${siteId}/shopify/reconnect`, access ? { access } : {})),
+
+  blogs: (siteId: number | string): Promise<ApiResponse<{ data: ShopifyBlog[] }>> =>
+    request(api.get(`/api/v1/sites/${siteId}/shopify/blogs`)),
+
+  updateSettings: (
+    siteId: number | string,
+    body: { blog_id?: string; author_name?: string | null; auto_publish?: boolean },
+  ): Promise<ApiResponse<{ message: string; data: ShopifyConnection }>> => request(api.put(`/api/v1/sites/${siteId}/shopify/settings`, body)),
 
   test: (siteId: number | string): Promise<ApiResponse<{ message: string; data: { ok: boolean; message: string | null; shop_name?: string | null } }>> =>
     request(api.post(`/api/v1/sites/${siteId}/shopify/test`)),

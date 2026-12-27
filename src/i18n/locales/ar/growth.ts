@@ -263,7 +263,7 @@ const growth: typeof en = {
     "lastSync": "آخر مرة {when}",
     "loading": "جارٍ تحميل المقالات",
     "connectTitle": "اربط موقعك بـ Sevof أولًا.",
-    "connectBody": "لقراءة مقالاتك السابقة وتحديثها، اربط موقعك عبر إضافة Sevof (WordPress) أو تطبيق Sevof (Shopify).",
+    "connectBody": "لقراءة مقالاتك السابقة وتحديثها، اربط موقعك عبر إضافة Sevof (WordPress) أو بربط متجرك على Shopify.",
     "goConnect": "الانتقال إلى ربط الموقع",
     "outdatedTitle": "إضافة Sevof على موقعك قديمة.",
     "outdatedBody": "يتطلب تحديث المقالات السابقة الإصدار {min} أو أحدث (الإصدار الحالي: {current}). نزّل الملف الجديد وثبّته في WordPress من الإضافات ← أضف جديد ← رفع إضافة؛ تبقى إعدادات الاتصال كما هي.",

@@ -389,7 +389,7 @@ const dashboard: typeof en = {
     "subtitle": "Blogartikel und Produkt-SEO-Korrekturen direkt in Ihrem Shopify-Shop veröffentlichen",
     "connected": "Verbunden",
     "loadFailed": "Die Shopify-Verbindung konnte nicht geladen werden.",
-    "connectedBanner": "Ihr Shopify-Shop ist verbunden. Wir importieren jetzt Ihre Produkte.",
+    "connectedBanner": "Ihr Shopify-Shop ist verbunden. Prüfen Sie unten noch Blog und Autor.",
     "invalidShop": "Geben Sie Ihre Shop-Adresse ein, z. B. ihr-shop.myshopify.com.",
     "installFailed": "Die Shopify-Verbindung konnte nicht gestartet werden. Bitte erneut versuchen.",
     "testOk": "Alles in Ordnung – Ihr Shop ist erreichbar.",
@@ -400,22 +400,68 @@ const dashboard: typeof en = {
     "storefront": "Storefront",
     "connectedHelp": "Artikel werden im Blog Ihres Shops veröffentlicht, und freigegebene Produktkorrekturen aktualisieren Ihre Shopify-Produkte. Ihre Produkte werden jede Nacht automatisch synchronisiert.",
     "confirmTitle": "Shopify trennen?",
-    "confirmBody": "Die Sevof-App wird aus Ihrem Shop entfernt. Bereits veröffentlichte Artikel bleiben in Ihrem Blog.",
+    "confirmBody": "Die App wird aus Ihrem Shop entfernt. Bereits veröffentlichte Artikel bleiben in Ihrem Blog.",
     "disconnecting": "Wird getrennt…",
     "disconnect": "Trennen",
     "cancel": "Abbrechen",
     "test": "Verbindung testen",
-    "notConfigured": "Das Veröffentlichen auf Shopify ist auf diesem Server noch nicht verfügbar. Bitte wenden Sie sich an den Support.",
-    "intro": "Geben Sie Ihre Shop-Adresse ein und genehmigen Sie die Sevof-App in Shopify. Danach kommen Sie direkt hierher zurück.",
-    "shopLabel": "Shop-Adresse",
-    "shopHint": "Ihre myshopify.com-Adresse – Sie finden sie im Shopify-Admin unter Einstellungen → Domains.",
     "redirecting": "Shopify wird geöffnet…",
     "connect": "Shopify verbinden",
-    "permissions": "Sevof fragt nur Zugriff auf Ihren Blog, Ihre Produkte und Dateien an. Sie können die App jederzeit aus Shopify entfernen.",
-    "pickTitle": "Shopify-Shop verbinden",
-    "pickBody": "Wählen Sie die Sevof-Website, zu der dieser Shop gehört. Danach genehmigen Sie die App in Shopify.",
-    "noSites": "Sie haben noch keine Website in Sevof. Fügen Sie zuerst die Domain Ihres Shops hinzu und kommen Sie dann zurück.",
-    "addSite": "Website hinzufügen"
+    "own": {
+      "intro": "Sevof veröffentlicht über eine kleine private App, die Sie in Ihrem Shopify-Konto erstellen. Nur Sie haben die Kontrolle und können sie jederzeit entfernen.",
+      "accessLabel": "Was soll Sevof verwalten?",
+      "access": {
+        "full": "Blog und Produkte",
+        "blog": "Nur Blog"
+      },
+      "accessHint": {
+        "full": "Artikel sowie SEO für Produkte und Kategorien.",
+        "blog": "Nur Artikel. Bilder in Artikeln werden von den Sevof-Servern geladen."
+      },
+      "step1Title": "App erstellen",
+      "step1Body": "Öffnen Sie das Dev Dashboard von Shopify (im Shopify-Admin: Einstellungen → Apps → Build apps in Dev Dashboard), geben Sie einen Namen wie „Sevof“ ein und klicken Sie auf Create app.",
+      "step2Title": "Diese Einstellungen einfügen",
+      "step2Body": "Deaktivieren Sie „Embed app in Shopify admin“, fügen Sie die drei Werte in die passenden Felder ein und klicken Sie auf Release.",
+      "appUrl": "App-URL",
+      "scopes": "Scopes",
+      "redirectUrl": "Weiterleitungs-URL",
+      "step3Title": "Mit Sevof verbinden",
+      "step3Body": "Öffnen Sie in Shopify den Tab Settings der App und kopieren Sie Client ID und Secret.",
+      "shopLabel": "Adresse des Shopify-Admins",
+      "shopHint": "Kopieren Sie sie aus dem Browser, während der Shopify-Admin geöffnet ist. ihr-shop.myshopify.com geht auch.",
+      "secretHint": "Beginnt mit shpss_. Wir speichern es verschlüsselt.",
+      "clientIdInvalid": "Kopieren Sie die Client ID aus dem Tab Settings der App.",
+      "secretInvalid": "Das Secret beginnt mit shpss_. Kopieren Sie es aus dem Tab Settings der App.",
+      "showSecret": "Secret anzeigen",
+      "hideSecret": "Secret verbergen",
+      "after": "Shopify bittet Sie, die App zu installieren. Danach kommen Sie hierher zurück und wählen Ihren Blog.",
+      "edit": "App-Daten ändern"
+    },
+    "failure": {
+      "signature": "Das Client Secret gehört nicht zu dieser App. Kopieren Sie es erneut aus dem Tab Settings der App.",
+      "expired": "Die Genehmigung ist abgelaufen oder passt nicht zu Ihrem Shop. Bitte verbinden Sie erneut.",
+      "scope": "Der App fehlt der Scope write_content. Fügen Sie der App die Scopes unten hinzu, veröffentlichen Sie eine neue Version und verbinden Sie erneut.",
+      "token": "Shopify hat die App-Daten nicht akzeptiert. Prüfen Sie Client ID und Secret und versuchen Sie es erneut.",
+      "failed": "Der Shop konnte nicht verbunden werden. Bitte versuchen Sie es erneut."
+    },
+    "blogOnly": {
+      "title": "SEO für Produkte und Kategorien ist aus: Ihre App hat nur Blog-Zugriff",
+      "body": "Fügen Sie Ihrer App in Shopify diese Scopes hinzu, veröffentlichen Sie eine neue Version und genehmigen Sie sie erneut.",
+      "action": "Produktzugriff genehmigen"
+    },
+    "settings": {
+      "title": "Veröffentlichungseinstellungen",
+      "blog": "Blog",
+      "chooseBlog": "Blog auswählen",
+      "author": "Name des Autors",
+      "hint": "Gilt für neue Artikel. Wenn Sie Autor oder Tags in Shopify ändern, bleiben Ihre Änderungen erhalten.",
+      "autoPublish": "Fertige Artikel automatisch veröffentlichen",
+      "autoPublishHint": "Jeder fertige Artikel geht in Ihrem Blog live, auch die des Autopiloten. Ist die Option aus, speichert der Autopilot Entwürfe und Sie veröffentlichen den Rest selbst.",
+      "save": "Speichern",
+      "saved": "Shopify-Einstellungen gespeichert.",
+      "blogsFailed": "Ihre Blogs konnten nicht geladen werden.",
+      "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    }
   }
 };
 

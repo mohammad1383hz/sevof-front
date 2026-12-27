@@ -37,14 +37,11 @@ the visitor's country, then English. Switching language re-mounts the app.
 - Sign-in: email + emailed 6-digit code, or Google. No phone/SMS anywhere.
 - Billing: Stripe Checkout in USD. API prices are **integer cents** (`fromCents`, `money()` in `SubscriptionPage.tsx`).
   Stripe returns to `/payment/result?session_id=…`; `PaymentResultPage` calls `subscriptionService.confirmStripe()` and polls briefly.
-- Publishing targets: WordPress (plugin, `WordPressConnectionCard`) and Shopify (OAuth app, `ShopifyConnectionCard`),
+- Publishing targets: WordPress (plugin, `WordPressConnectionCard`) and Shopify (`ShopifyConnectionCard`),
   switched in `SiteConnectionPanel`. Wix/Webflow/Notion are shown as "soon".
-  Installs started inside Shopify land on `/shopify/connect?shop=…` (`ShopifyConnectPage`), which survives sign-in via sessionStorage.
-  Store address parsing and the pending-shop storage are in `utils/shopify.ts`; the publish bars share `article-generate/publishTarget.ts`.
-- The app inside Shopify admin is `public/shopify-app/app.js` (plain JS, no build step, English only; from the backend branch `shopify-new-test`).
-  It uses the Sevof panel's look from `public/shopify-app/app.css` (loaded by the script), not Shopify's Polaris components.
-  Its HTML page stays in Laravel (`resources/views/shopify/app.blade.php`), which checks Shopify's signature and sets `frame-ancestors`.
-  That page loads the script from this site (`FRONT_URL`), so deploy this repo before a backend that needs a newer script.
+  Shopify connects only through the merchant's own private app (`ShopifyOwnAppForm`: guide, copy fields, Client ID + Secret);
+  `ShopifySettingsForm` sets the blog, author and auto-publish. The secret is never stored in the browser.
+  Store address parsing and the form draft are in `utils/shopify.ts`; the publish bars share `article-generate/publishTarget.ts`.
 - Published Shopify articles carry `shopify_article_id` / `shopify_url` (WordPress: `wp_post_id` / `wp_permalink`).
 - Product prices use the product's ISO currency (`utils/priceUnit.ts` → `formatMoney`).
 - Chat model ids: `sevof-mini`, `sevof-2-pro` (old `youtix-*` and `gpt-*` ids are mapped in `chatModels.tsx`).

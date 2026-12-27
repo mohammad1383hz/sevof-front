@@ -242,7 +242,7 @@ const growth = {
     "lastSync": "Last time {when}",
     "loading": "Loading articles",
     "connectTitle": "Connect your site to Sevof first.",
-    "connectBody": "To read and update your older articles, connect your site with the Sevof plugin (WordPress) or the Sevof app (Shopify).",
+    "connectBody": "To read and update your older articles, connect your site: with the Sevof plugin on WordPress, or by connecting your Shopify store.",
     "goConnect": "Go to site connection",
     "outdatedTitle": "The Sevof plugin on your site is outdated.",
     "outdatedBody": "Updating past articles needs version {min} or later (current version: {current}). Download the new file and install it in WordPress under Plugins → Add New → Upload; your connection settings are kept.",

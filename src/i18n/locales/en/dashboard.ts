@@ -383,7 +383,7 @@ const dashboard = {
     "subtitle": "Publish blog articles and product SEO fixes straight to your Shopify store",
     "connected": "Connected",
     "loadFailed": "Couldn't load the Shopify connection.",
-    "connectedBanner": "Your Shopify store is connected. We're importing your products now.",
+    "connectedBanner": "Your Shopify store is connected. Check the blog and author below to finish.",
     "invalidShop": "Enter your store address, e.g. your-store.myshopify.com.",
     "installFailed": "Couldn't start the Shopify connection. Please try again.",
     "testOk": "All good — your store is reachable.",
@@ -394,22 +394,68 @@ const dashboard = {
     "storefront": "Storefront",
     "connectedHelp": "Articles are published to your store's blog, and approved product fixes update your Shopify products. Your products sync automatically every night.",
     "confirmTitle": "Disconnect Shopify?",
-    "confirmBody": "The Sevof app will be removed from your store. Articles already published stay on your blog.",
+    "confirmBody": "The app will be removed from your store. Articles already published stay on your blog.",
     "disconnecting": "Disconnecting…",
     "disconnect": "Disconnect",
     "cancel": "Cancel",
     "test": "Test connection",
-    "notConfigured": "Shopify publishing isn't available on this server yet. Please contact support.",
-    "intro": "Enter your store address and approve the Sevof app in Shopify. You'll come right back here when it's done.",
-    "shopLabel": "Store address",
-    "shopHint": "Your myshopify.com address — you'll find it in Shopify admin under Settings → Domains.",
     "redirecting": "Opening Shopify…",
     "connect": "Connect Shopify",
-    "permissions": "Sevof only asks for access to your blog, products and files. You can remove the app from Shopify at any time.",
-    "pickTitle": "Connect your Shopify store",
-    "pickBody": "Choose the Sevof site this store belongs to. You'll approve the app in Shopify next.",
-    "noSites": "You don't have a site in Sevof yet. Add your store's domain first, then come back.",
-    "addSite": "Add a site"
+    "own": {
+      "intro": "Sevof publishes through a small private app that you create in your Shopify account. Only you control it, and you can remove it at any time.",
+      "accessLabel": "What should Sevof manage?",
+      "access": {
+        "full": "Blog and products",
+        "blog": "Blog only"
+      },
+      "accessHint": {
+        "full": "Articles, plus SEO for products and collections.",
+        "blog": "Articles only. Images inside articles load from Sevof's servers."
+      },
+      "step1Title": "Create the app",
+      "step1Body": "Open Shopify's Dev Dashboard (in Shopify admin: Settings → Apps → Build apps in Dev Dashboard), enter a name such as “Sevof” and click Create app.",
+      "step2Title": "Paste these settings",
+      "step2Body": "Uncheck “Embed app in Shopify admin”, paste the three values into the matching fields, then click Release.",
+      "appUrl": "App URL",
+      "scopes": "Scopes",
+      "redirectUrl": "Redirect URL",
+      "step3Title": "Connect it to Sevof",
+      "step3Body": "Open the app's Settings tab in Shopify and copy the Client ID and Secret.",
+      "shopLabel": "Shopify admin address",
+      "shopHint": "Copy it from your browser while Shopify admin is open. your-store.myshopify.com works too.",
+      "secretHint": "Starts with shpss_. We store it encrypted.",
+      "clientIdInvalid": "Copy the Client ID from the app's Settings tab.",
+      "secretInvalid": "The Secret starts with shpss_. Copy it from the app's Settings tab.",
+      "showSecret": "Show secret",
+      "hideSecret": "Hide secret",
+      "after": "Shopify will ask you to install the app. After that you'll come back here to choose your blog.",
+      "edit": "Change app details"
+    },
+    "failure": {
+      "signature": "The Client Secret doesn't belong to this app. Copy it again from the app's Settings tab.",
+      "expired": "The approval expired or didn't match your store. Please connect again.",
+      "scope": "The app is missing the write_content scope. Add the scopes below to the app, release a new version and connect again.",
+      "token": "Shopify didn't accept the app details. Check the Client ID and Secret and try again.",
+      "failed": "We couldn't connect the store. Please try again."
+    },
+    "blogOnly": {
+      "title": "Product and collection SEO is off: your app only has blog access",
+      "body": "To turn it on, add these scopes to your app in Shopify, release a new version, then approve it again.",
+      "action": "Approve product access"
+    },
+    "settings": {
+      "title": "Publishing settings",
+      "blog": "Blog",
+      "chooseBlog": "Choose a blog",
+      "author": "Author name",
+      "hint": "Used for new articles. If you change the author or tags in Shopify, we keep your changes.",
+      "autoPublish": "Publish finished articles automatically",
+      "autoPublishHint": "Every finished article goes live on your blog, including Autopilot's. When off, Autopilot saves drafts and you publish the rest yourself.",
+      "save": "Save",
+      "saved": "Shopify settings saved.",
+      "blogsFailed": "Couldn't load your blogs.",
+      "saveFailed": "Couldn't save the settings. Please try again."
+    }
   }
 };
 

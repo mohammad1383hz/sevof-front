@@ -263,7 +263,7 @@ const growth: typeof en = {
     "lastSync": "Dernière fois {when}",
     "loading": "Chargement des articles",
     "connectTitle": "Connectez d'abord votre site à Sevof.",
-    "connectBody": "Pour lire et mettre à jour vos anciens articles, connectez votre site avec le plugin Sevof (WordPress) ou l'application Sevof (Shopify).",
+    "connectBody": "Pour lire et mettre à jour vos anciens articles, connectez votre site avec le plugin Sevof (WordPress) ou connectez votre boutique Shopify.",
     "goConnect": "Aller à la connexion du site",
     "outdatedTitle": "Le plugin Sevof de votre site est obsolète.",
     "outdatedBody": "La mise à jour des anciens articles nécessite la version {min} ou ultérieure (version actuelle : {current}). Téléchargez le nouveau fichier et installez-le dans WordPress via Extensions → Ajouter → Téléverser ; vos réglages de connexion sont conservés.",

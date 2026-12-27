@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, BookOpen, Loader2 } from "lucide-react";
 import { shopifyService, siteService, wordpressService, type ShopifyStatus } from "../../services/api";
 import WordPressConnectionCard from "./WordPressConnectionCard";
@@ -50,6 +50,7 @@ const ApiDocsLinkCard: React.FC<{ siteId: number | string }> = ({ siteId }) => (
 
 /**
  * Which connection card is shown first:
+ *  0) Shopify when the browser just came back from Shopify, also after a failed attempt
  *  1) a connected Shopify store (the backend publishes there first)
  *  2) an active/pending WordPress connection
  *  3) otherwise WordPress for WordPress sites, Shopify for everything else
@@ -60,6 +61,9 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
   const [platform, setPlatform] = useState<Platform>("wordpress");
   /** Already loaded here to pick the tab, so the Shopify card doesn't request it again. */
   const [shopify, setShopify] = useState<ShopifyStatus | undefined>();
+  const [searchParams] = useSearchParams();
+  // Read once: the card removes the parameter after showing its message.
+  const backFromShopify = useRef(searchParams.has("shopify"));
 
   useEffect(() => {
     let cancelled = false;
@@ -85,7 +89,7 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
         shopifyRes.status === "fulfilled" && shopifyRes.value.success ? shopifyRes.value.data : undefined;
       setShopify(shopifyStatus);
 
-      if (shopifyStatus?.data) setPlatform("shopify");
+      if (shopifyStatus?.data || backFromShopify.current) setPlatform("shopify");
       else if (wp?.data?.status && wp.data.status !== "disconnected") setPlatform("wordpress");
       else setPlatform(site?.is_wordpress === false ? "shopify" : "wordpress");
 

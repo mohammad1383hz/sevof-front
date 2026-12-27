@@ -1,15 +1,20 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CheckCircle2, ExternalLink, Link2, Loader2, RefreshCw, ShoppingBag, Unlink, XCircle } from "lucide-react";
+import { CheckCircle2, ExternalLink, KeyRound, Link2, Loader2, RefreshCw, ShoppingBag, Unlink, XCircle } from "lucide-react";
 import { shopifyService, type ShopifyStatus } from "../../services/api";
+import ShopifyOwnAppForm, { ShopifyCopyRow } from "./ShopifyOwnAppForm";
+import ShopifySettingsForm from "./ShopifySettingsForm";
 import { useShopifyInstall } from "../../hooks/useShopifyInstall";
-import { normalizeShop } from "../../utils/shopify";
+import { rememberOwnApp } from "../../utils/shopify";
 import { t } from "../../i18n";
 
 // ==========================================================
-// Shopify connection: the merchant enters the store address and approves the
-// Sevof app on Shopify (OAuth). No tokens are typed or shown in our UI.
+// Shopify connection through the merchant's own private app (Client ID + Secret, ShopifyOwnAppForm).
+// It ends with an approval on Shopify, which sends the browser back here.
 // ==========================================================
+
+/** ?reason= of a failed attempt (ShopifyConnectException on the server) */
+const FAILURE_REASONS = ["signature", "expired", "scope", "token"];
 
 interface ShopifyConnectionCardProps {
   siteId: number | string;
@@ -18,25 +23,23 @@ interface ShopifyConnectionCardProps {
   onStatusChange: (status: ShopifyStatus) => void;
 }
 
-const inputClass =
-  "w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 text-sm text-[#0D0F23] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB] disabled:opacity-60";
-
 const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, status, onStatusChange }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { installingId, install } = useShopifyInstall();
+  const { installingId, reconnect } = useShopifyInstall();
   const redirecting = installingId !== null;
   const connection = status?.data ?? null;
 
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [shop, setShop] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [banner, setBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  /** Replacing the Client ID / Secret of a connected store */
+  const [editingApp, setEditingApp] = useState(false);
 
+  // Errors stay until the next action; the merchant may need them while fixing the app in another tab.
   useEffect(() => {
-    if (!banner) return;
+    if (banner?.type !== "success") return;
     const id = setTimeout(() => setBanner(null), 5000);
     return () => clearTimeout(id);
   }, [banner]);
@@ -53,36 +56,39 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
     if (!loaded) load();
   }, [loaded, load]);
 
-  // Coming back from Shopify: /sites/{id}/dashboard?shopify=connected
-  // The parameter is removed so the message doesn't return on every reload.
-  const justConnected = searchParams.get("shopify") === "connected";
+  // Coming back from Shopify: /sites/{id}/dashboard?shopify=connected, or ?shopify=error&reason=…
+  // The parameters are removed so the message doesn't return on every reload.
+  const outcome = searchParams.get("shopify");
+  const reason = searchParams.get("reason");
   useEffect(() => {
-    if (!justConnected) return;
-    setBanner({ type: "success", text: t("dashboard.shopify.connectedBanner") });
+    if (!outcome) return;
+    if (outcome === "connected") {
+      rememberOwnApp(siteId, null);
+      setBanner({ type: "success", text: t("dashboard.shopify.connectedBanner") });
+    } else {
+      const known = reason && FAILURE_REASONS.includes(reason) ? reason : "failed";
+      setBanner({ type: "error", text: t(`dashboard.shopify.failure.${known}`) });
+      // Already connected: these are fixed in the app details, so show them.
+      setEditingApp(known === "signature" || known === "token" || known === "scope");
+    }
     setSearchParams(
       (params) => {
         params.delete("shopify");
+        params.delete("reason");
         return params;
       },
       { replace: true },
     );
-  }, [justConnected, setSearchParams]);
+  }, [outcome, reason, siteId, setSearchParams]);
 
-  const handleConnect = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const normalized = normalizeShop(shop);
-    if (!normalized) {
-      setFormError(t("dashboard.shopify.invalidShop"));
+  /** Approving the app again renews the same connection; "full" also picks up added product permissions. */
+  const handleReconnect = async (access?: "full") => {
+    // Connected through the former one-click app: there is nothing to renew, the merchant's own app replaces it.
+    if (!connection?.own_app) {
+      setEditingApp(true);
       return;
     }
-    setFormError(null);
-    setFormError(await install(siteId, normalized));
-  };
-
-  /** Shopify revoked access: approving the app again renews the same connection. */
-  const handleReconnect = async () => {
-    if (!connection) return;
-    const error = await install(siteId, connection.shop_domain);
+    const error = await reconnect(siteId, access);
     if (error) setBanner({ type: "error", text: error });
   };
 
@@ -105,7 +111,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
     setDisconnecting(false);
     setConfirmDisconnect(false);
     if (res.success) {
-      onStatusChange({ configured: status?.configured ?? true, data: null });
+      if (status) onStatusChange({ ...status, data: null });
       setBanner({ type: "success", text: t("dashboard.shopify.disconnected") });
     } else {
       setBanner({ type: "error", text: res.message || t("dashboard.shopify.disconnectFailed") });
@@ -113,7 +119,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
   };
 
   return (
-    <section className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sm overflow-hidden">
+    <section className="rounded-[20px] border border-[#E4E5F0] bg-white shadow-sv overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-[#E4E5F0]/60">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5E8E3E] text-white">
@@ -125,8 +131,8 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
           </div>
         </div>
         {connection && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#5B47FB]/30 bg-[#EFEDFF] px-2.5 py-1 text-xs font-medium text-[#5B47FB]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#5B47FB]" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E0FAF2] px-2.5 py-1 text-xs font-bold text-[#0A7D5F]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10C99A]" />
             {t("dashboard.shopify.connected")}
           </span>
         )}
@@ -135,7 +141,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
       <div className="px-5 sm:px-6 py-4">
         {banner && (
           <div
-            role="status"
+            role={banner.type === "success" ? "status" : "alert"}
             className={`mb-3 flex items-start gap-2 rounded-xl p-3 text-sm border ${
               banner.type === "success" ? "bg-[#EFEDFF] border-[#5B47FB]/30 text-[#4935E0]" : "bg-rose-50 border-rose-200 text-rose-600"
             }`}
@@ -158,6 +164,14 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
               {t("growth.gsc.retry")}
             </button>
           </div>
+        ) : connection && editingApp ? (
+          <ShopifyOwnAppForm
+            siteId={siteId}
+            values={status.own_app}
+            connectedShop={connection.shop_domain}
+            connectedAccess={connection.products_access ? "full" : "blog"}
+            onCancel={() => setEditingApp(false)}
+          />
         ) : connection ? (
           <div className="space-y-3">
             <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
@@ -180,7 +194,7 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
                 <p className="text-xs text-rose-600">{connection.last_error}</p>
                 <button
                   type="button"
-                  onClick={handleReconnect}
+                  onClick={() => handleReconnect()}
                   disabled={redirecting}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#5B47FB] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4935E0] disabled:opacity-60"
                 >
@@ -189,7 +203,36 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
                 </button>
               </div>
             )}
-            <p className="text-xs leading-relaxed text-[#5A5F80]">{t("dashboard.shopify.connectedHelp")}</p>
+            {connection.products_access ? (
+              <p className="text-xs leading-relaxed text-[#5A5F80]">{t("dashboard.shopify.connectedHelp")}</p>
+            ) : (
+              <details className="rounded-[14px] border border-[#E4E5F0] px-4 py-3">
+                <summary className="cursor-pointer text-xs font-bold text-[#0D0F23]">{t("dashboard.shopify.blogOnly.title")}</summary>
+                <p className="mt-2 text-xs leading-relaxed text-[#5A5F80]">{t("dashboard.shopify.blogOnly.body")}</p>
+                <div className="mt-2">
+                  <ShopifyCopyRow label={t("dashboard.shopify.own.scopes")} value={status.own_app.scopes.full} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleReconnect("full")}
+                  disabled={redirecting}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-bold text-white hover:bg-[#4733E6] disabled:opacity-60"
+                >
+                  {redirecting ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Link2 className="h-3.5 w-3.5" />}
+                  {redirecting ? t("dashboard.shopify.redirecting") : t("dashboard.shopify.blogOnly.action")}
+                </button>
+              </details>
+            )}
+
+            <ShopifySettingsForm
+              key={connection.id}
+              siteId={siteId}
+              connection={connection}
+              onSaved={(saved) => {
+                onStatusChange({ ...status, data: saved });
+                setBanner({ type: "success", text: t("dashboard.shopify.settings.saved") });
+              }}
+            />
 
             {confirmDisconnect ? (
               <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
@@ -210,6 +253,10 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
                   {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <RefreshCw className="h-3.5 w-3.5" />}
                   {t("dashboard.shopify.test")}
                 </button>
+                <button type="button" onClick={() => setEditingApp(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-xs font-bold text-[#3B3F5C] hover:bg-[#F6F6FB]">
+                  <KeyRound className="h-3.5 w-3.5" />
+                  {t("dashboard.shopify.own.edit")}
+                </button>
                 <button type="button" onClick={() => setConfirmDisconnect(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50">
                   <Unlink className="h-3.5 w-3.5" />
                   {t("dashboard.shopify.disconnect")}
@@ -217,49 +264,8 @@ const ShopifyConnectionCard: React.FC<ShopifyConnectionCardProps> = ({ siteId, s
               </div>
             )}
           </div>
-        ) : status.configured === false ? (
-          <p className="text-sm text-[#5A5F80]">{t("dashboard.shopify.notConfigured")}</p>
         ) : (
-          <form onSubmit={handleConnect} className="space-y-3" noValidate>
-            <p className="text-xs leading-relaxed text-[#0D0F23]">{t("dashboard.shopify.intro")}</p>
-            <div>
-              <label htmlFor={`shopify-shop-${siteId}`} className="mb-1.5 block text-xs font-medium text-[#0D0F23]">
-                {t("dashboard.shopify.shopLabel")}
-              </label>
-              <input
-                id={`shopify-shop-${siteId}`}
-                dir="ltr"
-                type="text"
-                inputMode="url"
-                autoComplete="off"
-                spellCheck={false}
-                value={shop}
-                onChange={(e) => {
-                  setShop(e.target.value);
-                  setFormError(null);
-                }}
-                placeholder="your-store.myshopify.com"
-                aria-invalid={!!formError}
-                aria-describedby={formError ? `shopify-shop-error-${siteId}` : `shopify-shop-hint-${siteId}`}
-                className={`${inputClass} text-left`}
-                disabled={redirecting}
-              />
-              {formError ? (
-                <p id={`shopify-shop-error-${siteId}`} className="mt-1 text-xs text-rose-600">{formError}</p>
-              ) : (
-                <p id={`shopify-shop-hint-${siteId}`} className="mt-1 text-xs text-[#9A9DB8]">{t("dashboard.shopify.shopHint")}</p>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={redirecting || !shop.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#5B47FB] px-4 py-2 text-sm font-bold text-white hover:bg-[#4935E0] disabled:opacity-60"
-            >
-              {redirecting ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Link2 className="h-4 w-4" />}
-              {redirecting ? t("dashboard.shopify.redirecting") : t("dashboard.shopify.connect")}
-            </button>
-            <p className="text-[11px] leading-relaxed text-[#9A9DB8]">{t("dashboard.shopify.permissions")}</p>
-          </form>
+          <ShopifyOwnAppForm siteId={siteId} values={status.own_app} />
         )}
       </div>
     </section>

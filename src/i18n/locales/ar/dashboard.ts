@@ -389,7 +389,7 @@ const dashboard: typeof en = {
     "subtitle": "انشر مقالات المدونة وإصلاحات SEO للمنتجات مباشرة في متجرك على Shopify",
     "connected": "متصل",
     "loadFailed": "تعذّر تحميل اتصال Shopify.",
-    "connectedBanner": "تم ربط متجرك على Shopify. نستورد منتجاتك الآن.",
+    "connectedBanner": "تم ربط متجرك على Shopify. راجع المدونة واسم الكاتب أدناه لإكمال الإعداد.",
     "invalidShop": "أدخل عنوان متجرك، مثل your-store.myshopify.com.",
     "installFailed": "تعذّر بدء الاتصال بـ Shopify. يُرجى المحاولة مرة أخرى.",
     "testOk": "كل شيء على ما يرام — متجرك متاح.",
@@ -400,22 +400,68 @@ const dashboard: typeof en = {
     "storefront": "واجهة المتجر",
     "connectedHelp": "تُنشر المقالات في مدونة متجرك، وتُحدّث إصلاحات المنتجات المعتمدة منتجاتك على Shopify. تتم مزامنة منتجاتك تلقائيًا كل ليلة.",
     "confirmTitle": "فصل Shopify؟",
-    "confirmBody": "ستُزال تطبيق Sevof من متجرك. تبقى المقالات المنشورة سابقًا في مدونتك.",
+    "confirmBody": "سيُزال التطبيق من متجرك. تبقى المقالات المنشورة سابقًا في مدونتك.",
     "disconnecting": "جارٍ الفصل…",
     "disconnect": "فصل",
     "cancel": "إلغاء",
     "test": "اختبار الاتصال",
-    "notConfigured": "النشر على Shopify غير متاح على هذا الخادم بعد. يُرجى التواصل مع الدعم.",
-    "intro": "أدخل عنوان متجرك ووافق على تطبيق Sevof في Shopify. ستعود إلى هنا مباشرة بعد ذلك.",
-    "shopLabel": "عنوان المتجر",
-    "shopHint": "عنوانك على myshopify.com — تجده في لوحة إدارة Shopify ضمن الإعدادات ← النطاقات.",
     "redirecting": "جارٍ فتح Shopify…",
     "connect": "ربط Shopify",
-    "permissions": "يطلب Sevof الوصول إلى مدونتك ومنتجاتك وملفاتك فقط. يمكنك إزالة التطبيق من Shopify في أي وقت.",
-    "pickTitle": "اربط متجرك على Shopify",
-    "pickBody": "اختر موقع Sevof الذي ينتمي إليه هذا المتجر. بعد ذلك ستوافق على التطبيق في Shopify.",
-    "noSites": "ليس لديك أي موقع في Sevof بعد. أضف نطاق متجرك أولًا ثم عد إلى هنا.",
-    "addSite": "إضافة موقع"
+    "own": {
+      "intro": "ينشر Sevof عبر تطبيق خاص صغير تنشئه في حسابك على Shopify. أنت وحدك تتحكم فيه ويمكنك إزالته في أي وقت.",
+      "accessLabel": "ما الذي يديره Sevof؟",
+      "access": {
+        "full": "المدونة والمنتجات",
+        "blog": "المدونة فقط"
+      },
+      "accessHint": {
+        "full": "المقالات، إضافةً إلى SEO المنتجات والمجموعات.",
+        "blog": "المقالات فقط. تُحمَّل الصور داخل المقالات من خوادم Sevof."
+      },
+      "step1Title": "أنشئ التطبيق",
+      "step1Body": "افتح Dev Dashboard في Shopify (من لوحة إدارة Shopify: الإعدادات ← التطبيقات ← Build apps in Dev Dashboard)، وأدخل اسمًا مثل «Sevof» ثم انقر على Create app.",
+      "step2Title": "الصق هذه الإعدادات",
+      "step2Body": "ألغِ تحديد «Embed app in Shopify admin»، والصق القيم الثلاث في الحقول المطابقة، ثم انقر على Release.",
+      "appUrl": "رابط التطبيق (App URL)",
+      "scopes": "الصلاحيات (Scopes)",
+      "redirectUrl": "رابط إعادة التوجيه (Redirect URL)",
+      "step3Title": "اربطه بـ Sevof",
+      "step3Body": "افتح تبويب Settings الخاص بالتطبيق في Shopify وانسخ Client ID وSecret.",
+      "shopLabel": "عنوان لوحة إدارة Shopify",
+      "shopHint": "انسخه من المتصفح أثناء فتح لوحة إدارة Shopify. يمكنك أيضًا إدخال your-store.myshopify.com.",
+      "secretHint": "يبدأ بـ shpss_. نحفظه مشفّرًا.",
+      "clientIdInvalid": "انسخ Client ID من تبويب Settings الخاص بالتطبيق.",
+      "secretInvalid": "يبدأ Secret بـ shpss_. انسخه من تبويب Settings الخاص بالتطبيق.",
+      "showSecret": "إظهار Secret",
+      "hideSecret": "إخفاء Secret",
+      "after": "سيطلب منك Shopify تثبيت التطبيق. بعد ذلك ستعود إلى هنا لاختيار مدونتك.",
+      "edit": "تغيير بيانات التطبيق"
+    },
+    "failure": {
+      "signature": "لا يخص Client Secret هذا التطبيق. انسخه مجددًا من تبويب Settings الخاص بالتطبيق.",
+      "expired": "انتهت صلاحية الموافقة أو أنها لا تطابق متجرك. يُرجى الربط مرة أخرى.",
+      "scope": "تنقص التطبيق صلاحية write_content. أضف الصلاحيات أدناه إلى التطبيق، وأصدر نسخة جديدة، ثم اربطه مجددًا.",
+      "token": "لم يقبل Shopify بيانات التطبيق. تحقق من Client ID وSecret ثم حاول مرة أخرى.",
+      "failed": "تعذّر ربط المتجر. يُرجى المحاولة مرة أخرى."
+    },
+    "blogOnly": {
+      "title": "SEO المنتجات والمجموعات متوقف: تطبيقك يملك صلاحية المدونة فقط",
+      "body": "لتفعيله، أضف هذه الصلاحيات إلى تطبيقك في Shopify، وأصدر نسخة جديدة، ثم وافق عليه مجددًا.",
+      "action": "الموافقة على الوصول إلى المنتجات"
+    },
+    "settings": {
+      "title": "إعدادات النشر",
+      "blog": "المدونة",
+      "chooseBlog": "اختر مدونة",
+      "author": "اسم الكاتب",
+      "hint": "يُستخدم في المقالات الجديدة. إذا غيّرت الكاتب أو الوسوم في Shopify فسنُبقي تغييراتك.",
+      "autoPublish": "نشر المقالات المكتملة تلقائيًا",
+      "autoPublishHint": "تُنشر كل مقالة مكتملة في مدونتك، بما فيها مقالات الطيار الآلي. عند إيقافه يحفظ الطيار الآلي مسودات وتنشر الباقي بنفسك.",
+      "save": "حفظ",
+      "saved": "تم حفظ إعدادات Shopify.",
+      "blogsFailed": "تعذّر تحميل مدوناتك.",
+      "saveFailed": "تعذّر حفظ الإعدادات. يُرجى المحاولة مرة أخرى."
+    }
   }
 };
 

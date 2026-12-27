@@ -10,8 +10,6 @@ import PastArticlesPage from "./pages/PastArticlesPage";
 import SeoAuditPage from "./pages/SeoAuditPage";
 import ReferralPage from "./pages/ReferralPage";
 import ProfilePage from "./pages/ProfilePage";
-import ShopifyConnectPage from "./pages/ShopifyConnectPage";
-import { pendingShopifyPath, rememberPendingShop } from "./utils/shopify";
 import { authService } from "./services/api";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
@@ -31,12 +29,6 @@ import CategorySeoPage from "./pages/CategorySeoPage"; // Category and brand SEO
 import EduWordpressPage from "./pages/EduWordpressPage"; // ⬅️ جدید: ویدیوی آموزش اتصال وردپرس
 
 /** لینک‌های قدیمی مقاله را به صفحه‌ی واحد Chat Session منتقل می‌کند. */
-/** Remember the store from the Shopify link, then sign in; the login route sends the user back here. */
-const ShopifyLoginRedirect: React.FC = () => {
-  rememberPendingShop(new URLSearchParams(window.location.search).get("shop"));
-  return <Navigate to="/login" replace />;
-};
-
 const LegacyArticleRoute: React.FC = () => {
   const { siteId, ideaId, articleId } = useParams();
   if (!siteId) return <Navigate to="/dashboard" replace />;
@@ -68,7 +60,7 @@ const App: React.FC = () => {
         <Route
           path="/login"
           element={
-            isAuth ? <Navigate to={pendingShopifyPath() ?? "/dashboard"} replace /> : <LoginPage onLogin={handleLogin} />
+            isAuth ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />
           }
         />
         <Route
@@ -154,9 +146,6 @@ const App: React.FC = () => {
         {/* کسب درآمد با معرفی: فرم درخواست همکاری */}
         <Route path="/referral" element={isAuth ? <ReferralPage /> : <Navigate to="/login" replace />} />
         <Route path="/profile" element={isAuth ? <ProfilePage /> : <Navigate to="/login" replace />} />
-
-        {/* Install started from Shopify: pick which site the store belongs to (resumes after sign-in) */}
-        <Route path="/shopify/connect" element={isAuth ? <ShopifyConnectPage /> : <ShopifyLoginRedirect />} />
 
         {/* آپدیت مقاله‌های گذشته: پست‌های قدیمی خود سایت */}
         <Route

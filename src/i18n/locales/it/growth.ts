@@ -263,7 +263,7 @@ const growth: typeof en = {
     "lastSync": "Ultima volta {when}",
     "loading": "Caricamento articoli",
     "connectTitle": "Prima collega il tuo sito a Sevof.",
-    "connectBody": "Per leggere e aggiornare i tuoi articoli passati, collega il sito con il plugin Sevof (WordPress) o l'app Sevof (Shopify).",
+    "connectBody": "Per leggere e aggiornare i tuoi articoli passati, collega il sito con il plugin Sevof (WordPress) oppure collega il tuo negozio Shopify.",
     "goConnect": "Vai alla connessione del sito",
     "outdatedTitle": "Il plugin Sevof sul tuo sito non è aggiornato.",
     "outdatedBody": "Per aggiornare gli articoli passati serve la versione {min} o successiva (versione attuale: {current}). Scarica il nuovo file e installalo in WordPress da Plugin → Aggiungi nuovo → Carica plugin; le impostazioni di connessione restano invariate.",

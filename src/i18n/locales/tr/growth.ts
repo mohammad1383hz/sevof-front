@@ -263,7 +263,7 @@ const growth: typeof en = {
     "lastSync": "Son: {when}",
     "loading": "Makaleler yükleniyor",
     "connectTitle": "Önce sitenizi Sevof'a bağlayın.",
-    "connectBody": "Eski makalelerinizi okumak ve güncellemek için sitenizi Sevof eklentisiyle (WordPress) veya Sevof uygulamasıyla (Shopify) bağlayın.",
+    "connectBody": "Eski makalelerinizi okumak ve güncellemek için sitenizi Sevof eklentisiyle (WordPress) veya Shopify mağazanızı bağlayarak Sevof'a bağlayın.",
     "goConnect": "Site bağlantısına git",
     "outdatedTitle": "Sitenizdeki Sevof eklentisi eski.",
     "outdatedBody": "Eski makaleleri güncellemek için {min} veya daha yeni bir sürüm gerekir (mevcut sürüm: {current}). Yeni dosyayı indirip WordPress'te Eklentiler → Yeni ekle → Eklenti yükle bölümünden kurun; bağlantı ayarlarınız korunur.",

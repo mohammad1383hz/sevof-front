@@ -1,4 +1,6 @@
-const PENDING_KEY = "shopify.pendingShop";
+import type { ShopifyAccess } from "../services/api";
+
+const DRAFT_KEY = "shopify.ownApp.";
 
 /**
  * "my-store", "my-store.myshopify.com", a store URL or an admin URL (admin.shopify.com/store/my-store)
@@ -12,20 +14,28 @@ export const normalizeShop = (value: string | null | undefined): string | null =
   return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop) ? shop : null;
 };
 
-/** Remembered while the merchant signs in, so the install continues afterwards. */
-export const rememberPendingShop = (shop: string | null) => {
+export interface OwnAppDraft {
+  shop: string;
+  clientId: string;
+  access: ShopifyAccess;
+}
+
+/** What was typed before leaving for Shopify, so a failed attempt doesn't start from zero. Never the secret. */
+export const rememberOwnApp = (siteId: number | string, draft: OwnAppDraft | null) => {
   try {
-    if (shop) sessionStorage.setItem(PENDING_KEY, shop);
-    else sessionStorage.removeItem(PENDING_KEY);
+    if (draft) sessionStorage.setItem(DRAFT_KEY + siteId, JSON.stringify(draft));
+    else sessionStorage.removeItem(DRAFT_KEY + siteId);
   } catch {
-    // storage unavailable (private mode): the merchant can start again from Shopify
+    // storage unavailable: the form is simply empty again
   }
 };
 
-export const pendingShopifyPath = (): string | null => {
+export const recallOwnApp = (siteId: number | string): OwnAppDraft | null => {
   try {
-    const shop = sessionStorage.getItem(PENDING_KEY);
-    return shop ? `/shopify/connect?shop=${encodeURIComponent(shop)}` : null;
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY + siteId) ?? "null");
+    return draft && typeof draft.shop === "string" && typeof draft.clientId === "string"
+      ? { shop: draft.shop, clientId: draft.clientId, access: draft.access === "blog" ? "blog" : "full" }
+      : null;
   } catch {
     return null;
   }
