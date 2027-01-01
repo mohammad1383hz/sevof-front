@@ -58,14 +58,14 @@ export const ArticleMetaCard: React.FC<ArticleMetaCardProps> = ({ article }) => 
     const value = (article as any)[type] ?? "";
 
     return (
-      <div key={type} className="rounded-xl border border-slate-200 p-3.5">
+      <div key={type} className="rounded-xl border border-line p-3.5">
         <div className="mb-1.5">
-          <span className="text-[11px] font-bold text-slate-500">{label}</span>
+          <span className="text-xs font-medium text-stone-500">{label}</span>
         </div>
-        <p className="select-text whitespace-pre-line text-xs leading-6 text-slate-700">
-          {value || <span className="text-slate-300">— {t("article.meta.empty")} —</span>}
+        <p className="select-text whitespace-pre-line text-sm leading-6 text-stone-700">
+          {value || <span className="text-muted">— {t("article.meta.empty")} —</span>}
         </p>
-        {hint && !value && <p className="mt-1 text-[10px] text-slate-400">{hint}</p>}
+        {hint && !value && <p className="mt-1 text-sm text-muted">{hint}</p>}
       </div>
     );
   };
@@ -73,15 +73,15 @@ export const ArticleMetaCard: React.FC<ArticleMetaCardProps> = ({ article }) => 
   const filledCount = ALL_FIELDS.filter((f) => Boolean((article as any)[f.type])).length;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white">
+    <div className="rounded-2xl border border-line bg-surface">
       <button
         type="button"
         onClick={() => setCardOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-2 p-5 text-start"
       >
         <span className="flex items-center gap-2">
-          <h3 className="text-sm font-black text-slate-900">{t("article.meta.title")}</h3>
-          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
+          <h3 className="text-sm font-semibold text-ink">{t("article.meta.title")}</h3>
+          <span className="rounded-full bg-stone-100 px-1.5 py-0.5 text-xs font-medium text-muted">
             {filledCount}/{ALL_FIELDS.length}
           </span>
         </span>
@@ -89,7 +89,7 @@ export const ArticleMetaCard: React.FC<ArticleMetaCardProps> = ({ article }) => 
       </button>
 
       {cardOpen && (
-        <div className="space-y-3 border-t border-slate-100 p-5">{ALL_FIELDS.map(renderField)}</div>
+        <div className="space-y-3 border-t border-line p-5">{ALL_FIELDS.map(renderField)}</div>
       )}
     </div>
   );

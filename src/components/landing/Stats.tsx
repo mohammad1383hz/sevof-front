@@ -28,14 +28,14 @@ const sites = [
 
 export default function Stats() {
   return (
-    <section className="border-t border-gray-100 bg-gray-50/70 py-20">
+    <section className="border-t border-line bg-stone-50/70 py-20">
       <div className="container-app">
         <div className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow justify-center">
             // SEO-optimized blog generation
           </span>
           <h2 className="section-title">Seobot has created over 200,000 articles!</h2>
-          <p className="mt-4 text-lg text-gray-500">
+          <p className="mt-4 text-lg text-stone-500">
             With 1.2 billion impressions and 30 million clicks to date.
           </p>
         </div>
@@ -50,11 +50,11 @@ export default function Stats() {
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="card flex flex-col items-center gap-3 p-8 text-center"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-pine-50 text-accent-hover">
                 <s.icon className="h-6 w-6" />
               </span>
-              <div className="text-2xl font-extrabold text-ink-900">{s.value}</div>
-              <div className="text-sm text-gray-500">{s.label}</div>
+              <div className="text-2xl font-semibold text-ink">{s.value}</div>
+              <div className="text-sm text-stone-500">{s.label}</div>
             </motion.div>
           ))}
         </div>
@@ -68,7 +68,7 @@ export default function Stats() {
                 loading="lazy"
                 className="h-8 w-8 rounded-md object-cover"
               />
-              <span className="text-sm font-semibold text-gray-500">
+              <span className="text-sm font-semibold text-stone-500">
                 {site.name}
               </span>
             </div>

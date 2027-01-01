@@ -17,14 +17,14 @@ export const REASON_LABEL: Record<RefreshReason, string> = translated("growth.re
 export const REASON_HINT: Record<RefreshReason, string> = translated("growth.reasonHint", REASONS);
 
 const STATUS_CLS: Record<RefreshStatus, string> = {
-  queued: "bg-[#F3F2FB] text-[#3B3F5C]",
-  generating: "bg-[#F3F2FB] text-[#3B3F5C]",
-  ready: "bg-[#FFF4D6] text-[#8A6100]",
-  applying: "bg-[#F3F2FB] text-[#3B3F5C]",
-  applied: "bg-[#EFEDFF] text-[#4935E0]",
-  reverted: "bg-[#F3F2FB] text-[#6C7193]",
-  discarded: "bg-[#F3F2FB] text-[#9A9DB8]",
-  failed: "bg-[#F7EEEA] text-[#B3453A]",
+  queued: "bg-sunken text-ink-soft",
+  generating: "bg-sunken text-ink-soft",
+  ready: "bg-signal-soft text-signal-text",
+  applying: "bg-sunken text-ink-soft",
+  applied: "bg-moss-50 text-moss-700",
+  reverted: "bg-sunken text-muted",
+  discarded: "bg-sunken text-muted",
+  failed: "bg-brick-50 text-brick-600",
 };
 
 export const STATUS_LABEL: Record<RefreshStatus, { text: string; cls: string }> = Object.fromEntries(

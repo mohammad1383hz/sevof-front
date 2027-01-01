@@ -307,7 +307,7 @@ const article = {
     "rank": "Rank {count}",
     "notOnPageOne": "Not on page one yet",
     "result": "What this means for your article: ",
-    "references": "📚 Trusted sources to cite in the article",
+    "references": "Trusted sources to cite in the article",
     "headings": plural({"one":" · {count} heading","other":" · {count} headings"}),
     "yourSite": "Your site",
     "showLess": "Show less",

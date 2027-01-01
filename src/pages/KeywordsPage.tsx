@@ -96,17 +96,17 @@ const toKeywordRows = (
 
 // const TrendIcon: React.FC<{ trend: KeywordRow["trend"] }> = ({ trend }) => {
 //   if (trend === "up")
-//     return <TrendingUp size={14} className="text-[#5B47FB] inline" />;
+// return <TrendingUp size={14} className="text-accent inline" />;
 //   if (trend === "down")
-//     return <TrendingDown size={14} className="text-rose-500 inline" />;
-//   return <Minus size={14} className="text-[#9A9DB8] inline" />;
+// return <TrendingDown size={14} className="text-brick-600 inline" />;
+// return <Minus size={14} className="text-muted inline" />;
 // };
 
 const difficultyStyles: Record<KeywordRow["difficulty"], string> = {
-  Low: "bg-[#EFEDFF] text-[#5B47FB]",
-  Medium: "bg-[#EDE3CF] text-[#B08D57]",
-  High: "bg-rose-50 text-rose-500",
-  Unknown: "bg-slate-100 text-slate-500",
+  Low: "bg-moss-50 text-moss-700",
+  Medium: "bg-amber-100 text-amber-600",
+  High: "bg-brick-50 text-brick-600",
+  Unknown: "bg-stone-100 text-stone-500",
 };
 
 const KeywordsPage: React.FC = () => {
@@ -181,13 +181,13 @@ const KeywordsPage: React.FC = () => {
       render: (value, row) => (
         <span className="inline-flex items-center gap-2">
           {(row as KeywordRow).is_primary && (
-            <span className="text-[10px] font-black rounded-full px-2 py-0.5 bg-[#5B47FB]/10 text-[#5B47FB]">
+            <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-signal-soft text-signal-text">
               {t("dashboard.keywords.primary")}
             </span>
           )}
           <span
             className={
-              (row as KeywordRow).is_primary ? "font-black" : "font-medium"
+              (row as KeywordRow).is_primary ? "font-semibold" : "font-medium"
             }
           >
             {value as string}
@@ -202,7 +202,7 @@ const KeywordsPage: React.FC = () => {
       align: "center",
       render: (value) => (
         <span
-          className={`text-[11px] font-black rounded-full px-2.5 py-1 ${difficultyStyles[value as KeywordRow["difficulty"]]}`}
+          className={`text-xs font-semibold rounded-full px-2.5 py-1 ${difficultyStyles[value as KeywordRow["difficulty"]]}`}
         >
           {t(`dashboard.difficulty.${value as string}`)}
         </span>
@@ -240,7 +240,7 @@ const KeywordsPage: React.FC = () => {
       hideDesktopPlanBadge={false}
     >
       {error && (
-        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-rose-600">
+        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-brick-600">
           {error}
         </div>
       )}

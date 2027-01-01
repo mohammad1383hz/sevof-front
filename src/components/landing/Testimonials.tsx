@@ -45,9 +45,9 @@ export default function Testimonials() {
     <section className="py-20">
       <div className="container-app">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="section-eyebrow justify-center">// Wall of love 😍</span>
+          <span className="section-eyebrow justify-center">// Wall of love </span>
           <h2 className="section-title">Thousands of users</h2>
-          <p className="mt-4 text-lg text-gray-500">
+          <p className="mt-4 text-lg text-stone-500">
             have used Seobot to drive traffic to their blogs.
           </p>
         </div>
@@ -62,12 +62,12 @@ export default function Testimonials() {
               transition={{ duration: 0.4, delay: (i % 3) * 0.1 }}
               className="card flex flex-col gap-4 p-6"
             >
-              <div className="flex gap-1 text-brand-500">
+              <div className="flex gap-1 text-accent">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <Star key={idx} className="h-4 w-4 fill-current" />
                 ))}
               </div>
-              <p className="text-sm leading-7 text-gray-600">"{t.text}"</p>
+              <p className="text-sm leading-7 text-stone-600">"{t.text}"</p>
               <div className="mt-auto flex items-center gap-3">
                 <img
                   src={t.avatar}
@@ -76,8 +76,8 @@ export default function Testimonials() {
                   className="h-10 w-10 rounded-full object-cover"
                 />
                 <div>
-                  <div className="text-sm font-bold text-ink-900">{t.name}</div>
-                  <div className="text-xs text-gray-400">{t.handle}</div>
+                  <div className="text-sm font-medium text-ink">{t.name}</div>
+                  <div className="text-xs text-muted">{t.handle}</div>
                 </div>
               </div>
             </motion.div>

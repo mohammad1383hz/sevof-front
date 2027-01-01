@@ -33,7 +33,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section className="border-t border-gray-100 bg-gray-50/70 py-20">
+    <section className="border-t border-line bg-stone-50/70 py-20">
       <div className="container-app">
         <div className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow justify-center">Built-in Features</span>
@@ -51,14 +51,14 @@ export default function Features() {
               className="card relative flex flex-col items-start gap-4 p-6 transition-shadow hover:shadow-card"
             >
               {f.isNew && (
-                <span className="absolute right-4 top-4 rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="absolute right-4 top-4 rounded-full bg-action px-2 py-0.5 text-xs font-medium text-white">
                   New
                 </span>
               )}
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-900 text-white">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-white">
                 <f.icon className="h-5 w-5" />
               </span>
-              <h3 className="text-sm font-bold leading-6 text-ink-900">
+              <h3 className="text-sm font-medium leading-6 text-ink">
                 {f.title}
               </h3>
             </motion.div>
@@ -70,7 +70,7 @@ export default function Features() {
             Try It Now
             <ArrowUpLeft className="h-5 w-5" />
           </a>
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-muted">
             Plans start at $49/month
           </span>
         </div>

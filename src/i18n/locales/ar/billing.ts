@@ -14,7 +14,6 @@ const billing: typeof en = {
     "alwaysFree": "مجانية دائمًا",
     "perMonth": "شهريًا",
     "credits": "رصيد",
-    "popular": "الأكثر اختيارًا",
     "newBadge": "جديد",
     "choose": "اختيار الباقة",
     "paidArticles": "مقالات بنموذج Sevof 2 Pro",
@@ -214,7 +213,7 @@ const billing: typeof en = {
     "months": "{months} أشهر",
     "upTo": "خصم حتى {percent}",
     "noCommitment": "بلا التزام",
-    "popular": "الأكثر شيوعًا",
+    "popular": "أفضل سعر",
     "payOnce": "ادفع {amount} مرة واحدة مقابل {months} أشهر",
     "saving": "توفّر {amount}",
     "yearly": "سنوي"
@@ -255,11 +254,9 @@ const billing: typeof en = {
   },
   "campaign": {
     "aria": "عرض {title}",
-    "offerAria": "عرض خطة {months} أشهر",
     "extended": "تم التمديد",
     "lastChance": "الفرصة الأخيرة، حتى نهاية {date}",
     "until": "حتى نهاية {date} فقط",
-    "payOnce": "ادفع مرة واحدة وارتح {months} أشهر",
     "headline": "خطة {months} أشهر",
     "perMonth": "شهريًا",
     "days": "يوم",

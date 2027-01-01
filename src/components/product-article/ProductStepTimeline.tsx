@@ -42,7 +42,7 @@ export const ProductStepTimeline: React.FC<{ article: ProductArticle }> = ({ art
   const totalSections = article.sections?.length ?? 0;
 
   return (
-    <div className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-5">
+    <div className="rounded-2xl border border-line bg-surface shadow-card p-5">
       <div className="flex items-start justify-between gap-1">
         {STEPS.map((step, i) => {
           const isDone = completed || i < active;
@@ -53,41 +53,41 @@ export const ProductStepTimeline: React.FC<{ article: ProductArticle }> = ({ art
             <React.Fragment key={step.key}>
               <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
                 <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-black transition-colors ${
-                    isStoppedHere
-                      ? failed
-                        ? "border-rose-500 bg-rose-50 text-rose-600"
-                        : "border-amber-500 bg-amber-50 text-amber-600"
-                      : isDone
-                        ? "border-[#5B47FB] bg-[#5B47FB] text-white"
-                        : isActive
-                          ? "border-[#5B47FB] bg-[#EFEDFF] text-[#5B47FB]"
-                          : "border-[#E4E5F0] bg-white text-[#0D0F23]/60"
-                  }`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors ${
+ isStoppedHere
+ ? failed
+ ? "border-brick-500 bg-brick-50 text-brick-600"
+ : "border-signal/30 bg-signal-soft text-signal-text"
+ : isDone
+ ? "border-signal bg-signal text-on-signal"
+ : isActive
+ ? "border-signal bg-accent-soft text-accent"
+ : "border-line bg-surface text-muted"
+ }`}
                 >
                   {isStoppedHere ? "!" : isDone ? <CheckIcon /> : isActive ? <Spinner /> : i + 1}
                 </div>
                 <div className="text-center">
                   <div
-                    className={`text-xs font-bold ${
-                      isStoppedHere
-                        ? failed
-                          ? "text-rose-600"
-                          : "text-amber-600"
-                        : isDone || isActive
-                          ? "text-[#0D0F23]"
-                          : "text-[#0D0F23]/60"
-                    }`}
+                    className={`text-sm font-medium ${
+ isStoppedHere
+ ? failed
+ ? "text-brick-600"
+ : "text-signal-text"
+ : isDone || isActive
+ ? "text-ink"
+ : "text-muted"
+ }`}
                   >
                     {step.label}
                   </div>
-                  <div className="mt-0.5 hidden text-[10px] text-[#0D0F23]/60 sm:block">{step.hint}</div>
+                  <div className="mt-0.5 hidden text-sm text-muted sm:block">{step.hint}</div>
                 </div>
               </div>
               {i < STEPS.length - 1 && (
                 <div
                   className={`mt-4 h-0.5 flex-1 rounded-full ${
-                    completed || i < active ? "bg-[#5B47FB]" : "bg-[#E4E5F0]"
+                    completed || i < active ? "bg-signal" : "bg-line"
                   }`}
                 />
               )}
@@ -97,7 +97,7 @@ export const ProductStepTimeline: React.FC<{ article: ProductArticle }> = ({ art
       </div>
 
       {totalSections > 0 && (
-        <p className="mt-4 text-center text-[11px] text-[#0D0F23]/60">
+        <p className="mt-4 text-center text-sm text-muted">
           {t("product.steps.written", { done: doneSections, total: totalSections })}
         </p>
       )}

@@ -45,8 +45,8 @@ const FrozenArticleSummary: React.FC<{ article: Article }> = ({ article }) => {
   const faq = article.faq ?? [];
   return (
     <div className="space-y-3">
-      <h4 className="text-base font-black text-[#0D0F23] leading-7">{article.title}</h4>
-      {article.excerpt && <p className="text-xs text-[#0D0F23] leading-6">{article.excerpt}</p>}
+      <h4 className="text-base font-semibold text-ink leading-7">{article.title}</h4>
+      {article.excerpt && <p className="text-sm text-ink leading-6">{article.excerpt}</p>}
       {article.content ? (
         <MarkdownView text={article.content} />
       ) : (
@@ -57,14 +57,14 @@ const FrozenArticleSummary: React.FC<{ article: Article }> = ({ article }) => {
         </div>
       )}
       {faq.length > 0 && (
-        <div className="space-y-1.5 border-t border-[#E4E5F0] pt-3">
-          <p className="text-[11px] font-black text-[#0D0F23]">❓ {t("article.sectionType.faq")}</p>
+        <div className="space-y-1.5 border-t border-line pt-3">
+          <p className="text-sm font-semibold text-ink">{t("article.sectionType.faq")}</p>
           {faq.map((f, i) => (
-            <div key={i} className="text-xs text-[#0D0F23] leading-6">
-              <span className="font-bold text-[#0D0F23]">
+            <div key={i} className="text-sm text-ink leading-6">
+              <span className="font-medium text-ink">
                 {i + 1}. {f.question}
               </span>
-              <p className="mt-0.5 text-[#0D0F23]">{f.answer}</p>
+              <p className="mt-0.5 text-ink">{f.answer}</p>
             </div>
           ))}
         </div>
@@ -74,17 +74,17 @@ const FrozenArticleSummary: React.FC<{ article: Article }> = ({ article }) => {
 };
 
 const CollapsedVersion: React.FC<{ label: string; article: Article }> = ({ label, article }) => (
-  <details className="group rounded-2xl border border-[#E4E5F0] bg-white shadow-sv">
-    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-xs font-bold text-[#0D0F23]">
+  <details className="group rounded-2xl border border-line bg-surface shadow-card">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-ink">
       <span>{label}</span>
-      <span className="flex items-center gap-1 text-[#0D0F23]/60">
+      <span className="flex items-center gap-1 text-muted">
         {t("dashboard.view")}
         <svg className="h-3.5 w-3.5 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z" clipRule="evenodd" />
         </svg>
       </span>
     </summary>
-    <div className="select-text border-t border-[#E4E5F0] p-4">
+    <div className="select-text border-t border-line p-4">
       <FrozenArticleSummary article={article} />
     </div>
   </details>
@@ -93,12 +93,12 @@ const CollapsedVersion: React.FC<{ label: string; article: Article }> = ({ label
 const MessageBubble: React.FC<{ message: ArticleChatMessage }> = ({ message }) => (
   <div className={`flex ${message.role === "user" ? "justify-start" : "justify-end"}`}>
     <div
-      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-6 ${
-        message.role === "user" ? "bg-[#F3F2FB] text-[#0D0F23]" : "bg-[#EFEDFF] text-[#0D0F23]"
-      }`}
+      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${
+ message.role === "user" ? "bg-sunken text-ink" : "bg-accent-soft text-ink"
+ }`}
     >
       {message.target_label && (
-        <div className={`mb-1 text-[10px] font-bold ${message.role === "user" ? "text-[#0D0F23]/70" : "text-[#5B47FB]"}`}>
+        <div className={`mb-1 text-sm font-medium ${message.role === "user" ? "text-ink-soft" : "text-accent"}`}>
           {TARGET_TYPE_LABELS[message.target_type ?? ""] ?? message.target_type} · {message.target_label}
         </div>
       )}
@@ -109,11 +109,11 @@ const MessageBubble: React.FC<{ message: ArticleChatMessage }> = ({ message }) =
 
 const TypingBubble: React.FC = () => (
   <div className="flex justify-end">
-    <div className="rounded-2xl bg-[#EFEDFF] px-3.5 py-2.5 text-[#5B47FB]">
+    <div className="rounded-2xl bg-accent-soft px-3.5 py-2.5 text-accent">
       <div className="flex items-center gap-1">
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50 [animation-delay:-0.3s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50 [animation-delay:-0.15s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50 [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50 [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50" />
       </div>
     </div>
   </div>
@@ -147,8 +147,8 @@ const LiveArticleBlock: React.FC<{
       onArticleChange={onArticleChange}
       isFreePlan={isFreePlan}
     />
-    <div className="rounded-2xl border border-[#E4E5F0] bg-gradient-to-r rtl:bg-gradient-to-l from-[#FAFAFE] to-[#EFEDFF]/50 p-5">
-      <h1 className="text-lg font-black text-[#0D0F23] leading-8">{article.title}</h1>
+    <div className="bg-surface rounded-2xl border border-line p-5">
+      <h1 className="text-lg font-semibold text-ink leading-8">{article.title}</h1>
     </div>
     <ArticleMetaCard
       siteId={siteId}
@@ -353,11 +353,11 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
   return (
     <div className="mx-auto max-w-2xl px-3 pb-56 pt-2">
       {!loadingHistory && priorMessages.length > 0 && (
-        <details className="mb-4 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv">
-          <summary className="cursor-pointer list-none px-4 py-3 text-xs font-bold text-[#0D0F23]">
+        <details className="mb-4 rounded-2xl border border-line bg-surface shadow-card">
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-ink">
             {t("article.chat.previous", { count: priorMessages.length })}
           </summary>
-          <div className="space-y-2 border-t border-[#E4E5F0] p-3">
+          <div className="space-y-2 border-t border-line p-3">
             {priorMessages.map((m) => (
               <MessageBubble key={m.id} message={m} />
             ))}
@@ -365,7 +365,7 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
         </details>
       )}
       {loadingHistory && (
-        <div className="mb-4 flex items-center justify-center gap-2 py-4 text-xs text-[#0D0F23]/70">
+        <div className="mb-4 flex items-center justify-center gap-2 py-4 text-sm text-ink-soft">
           <Spinner className="h-4 w-4" /> {t("article.chat.loadingPrevious")}
         </div>
       )}
@@ -411,12 +411,12 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
       </div>
 
       {/* ورودی چت ثابت (Sticky) پایین صفحه — فقط موبایل */}
-   <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur">
+   <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
         <div className="mx-auto max-w-2xl space-y-1.5">
           {error && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] px-3 py-2">
-              <p className="text-[10px] font-bold text-[#B3453A]">{error}</p>
-              <button onClick={() => setError(null)} className="text-xs text-[#C97C6E]">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-brick-200 bg-brick-50 px-3 py-2">
+              <p className="text-sm font-medium text-brick-600">{error}</p>
+              <button onClick={() => setError(null)} className="text-sm text-brick-600">
                 ✕
               </button>
             </div>
@@ -428,7 +428,7 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
               کل این باکس هم بصری کم‌رنگ می‌شود و هم pointer-events آن
               غیرفعال می‌شود — تا کاربر نتواند هیچ تعاملی با چت داشته باشد. */}
           <div
-            className={`rounded-2xl border border-[#E4E5F0] bg-white shadow-sm transition-colors focus-within:border-[#5B47FB] ${
+            className={`rounded-2xl border border-line bg-surface shadow-sm transition-colors focus-within:border-accent ${
               generating ? "opacity-60 pointer-events-none" : ""
             }`}
           >
@@ -437,7 +437,7 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
                 را نشان می‌دهد. */}
             <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2 pb-0.5">
               {generating ? (
-                <span className="flex items-center gap-1.5 text-[9px] font-black text-[#5B47FB]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-accent">
   <Spinner className="h-3 w-3" />
   {t("article.chat.waitForArticle")}
 </span>
@@ -445,25 +445,25 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   {targetLabel ? (
                     <>
-                      <span className="truncate rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[9px] font-bold text-[#5B47FB]">
+                      <span className="truncate rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                         {targetLabel}
                       </span>
                       <button
                         type="button"
                         onClick={() => onSelectTarget(null)}
-                        className="text-[9px] font-bold text-[#0D0F23]/70 hover:text-[#B3453A]"
+                        className="text-sm font-medium text-ink-soft hover:text-brick-600"
                       >
                         {t("article.chat.clearTarget")}
                       </button>
                     </>
                   ) : (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[9px] font-black text-[#B3453A]">{t("article.chat.useSelect")}</span>
-                      <span className="text-[9px] font-bold text-[#0D0F23]/40">{t("article.chat.or")}</span>
+                      <span className="text-xs font-semibold text-brick-600">{t("article.chat.useSelect")}</span>
+                      <span className="text-xs font-medium text-muted">{t("article.chat.or")}</span>
                       <button
                         type="button"
                         onClick={handleSelectWholeArticle}
-                        className="text-[9px] font-black text-[#5B47FB] underline underline-offset-2"
+                        className="text-sm font-semibold text-accent underline underline-offset-2"
                       >
                         {t("article.chat.selectAll")}
                       </button>
@@ -479,11 +479,11 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
                 type="button"
                 onClick={handleSend}
                 disabled={!selectedTarget || !message.trim() || sending || generating}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#5B47FB] text-white transition-colors hover:bg-[#4935E0] disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-signal text-on-signal transition-colors hover:bg-signal-hover disabled:opacity-40"
                 aria-label={t("article.chat.sendAria")}
               >
                 {sending ? (
-                  <Spinner className="h-4 w-4 text-white" />
+                  <Spinner className="h-4 w-4 text-current" />
                 ) : (
                   <svg
                     className="h-5 w-5"
@@ -519,7 +519,7 @@ export const MobileArticleThread: React.FC<MobileArticleThreadProps> = ({
                     : t("article.chat.selectFirst")
                 }
                 style={{ maxHeight: MAX_TEXTAREA_HEIGHT, overflowY: "auto" }}
-                className="flex-1 resize-none border-0 bg-transparent px-1 py-1 text-xs leading-5 focus:outline-none disabled:text-[#9A9DB8]"
+                className="flex-1 resize-none border-0 bg-transparent px-1 py-1 text-sm leading-5 focus:outline-none disabled:text-muted"
               />
 
               {/* سلکتور مدل — منتقل‌شده به کنارِ textarea در ردیفِ پایین */}

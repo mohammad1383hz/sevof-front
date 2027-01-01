@@ -14,7 +14,6 @@ const billing: typeof en = {
     "alwaysFree": "Grátis para sempre",
     "perMonth": "por mês",
     "credits": "créditos",
-    "popular": "Mais escolhido",
     "newBadge": "Novo",
     "choose": "Escolher plano",
     "paidArticles": "artigos com Sevof 2 Pro",
@@ -214,7 +213,7 @@ const billing: typeof en = {
     "months": "{months} meses",
     "upTo": "até {percent} de desconto",
     "noCommitment": "Sem fidelidade",
-    "popular": "Mais popular",
+    "popular": "Melhor preço",
     "payOnce": "Pague {amount} de uma vez por {months} meses",
     "saving": "Você economiza {amount}",
     "yearly": "Anual"
@@ -255,11 +254,9 @@ const billing: typeof en = {
   },
   "campaign": {
     "aria": "Promoção {title}",
-    "offerAria": "Oferta do plano de {months} meses",
     "extended": "Prorrogada",
     "lastChance": "Última chance, até o fim de {date}",
     "until": "Só até o fim de {date}",
-    "payOnce": "Pague uma vez e fique tranquilo por {months} meses",
     "headline": "Plano de {months} meses",
     "perMonth": "por mês",
     "days": "dias",

@@ -1,7 +1,7 @@
 import { plural } from "../../plural";
 
 const pps = {
-  "title": "Product page SEO",
+  "title": "Product pages",
   "subtitle": "Pick products and we'll find and fill in what's missing. You review and edit everything, then approve it before anything is saved.",
   "fields": {
     "short_description": "Short description",

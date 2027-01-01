@@ -92,16 +92,16 @@ type ContentGap = {
 };
 
 const intentMeta: Record<GapIntent, { label: string; bg: string; text: string }> = {
-  informational: { label: "analyze.research.intent.informational", bg: "#F3F2FB", text: "#0D0F23" },
-  commercial: { label: "analyze.research.intent.commercial", bg: "#FFF8E9", text: "#8A6A2F" },
-  transactional: { label: "analyze.research.intent.transactional", bg: "#EFEDFF", text: "#4935E0" },
-  navigational: { label: "analyze.research.intent.navigational", bg: "#F3EFEA", text: "#7D819F" },
+  informational: { label: "analyze.research.intent.informational", bg: "var(--color-sunken)", text: "var(--color-ink)" },
+  commercial: { label: "analyze.research.intent.commercial", bg: "var(--color-signal-soft)", text: "var(--color-signal-text)" },
+  transactional: { label: "analyze.research.intent.transactional", bg: "var(--color-accent-soft)", text: "var(--color-accent-hover)" },
+  navigational: { label: "analyze.research.intent.navigational", bg: "var(--color-stone-100)", text: "var(--color-muted)" },
 };
 
 const coverageMeta: Record<SiteCoverage, { label: string; bg: string; text: string }> = {
-  missing: { label: "analyze.research.coverage.missing", bg: "#F7EEEA", text: "#B3453A" },
-  weak: { label: "analyze.research.coverage.weak", bg: "#FFF8E9", text: "#8A6A2F" },
-  ranking_low: { label: "analyze.research.coverage.low", bg: "#FFF8E9", text: "#8A6A2F" },
+  missing: { label: "analyze.research.coverage.missing", bg: "var(--color-brick-50)", text: "var(--color-brick-600)" },
+  weak: { label: "analyze.research.coverage.weak", bg: "var(--color-amber-50)", text: "var(--color-amber-700)" },
+  ranking_low: { label: "analyze.research.coverage.low", bg: "var(--color-amber-50)", text: "var(--color-amber-700)" },
 };
 
 const threatLabel: Record<"low" | "medium" | "high", string> = {
@@ -163,11 +163,11 @@ export function ContentResearchBubble({
           <RecommendationsSection recommendations={recommendations} manusTaskUrl={manusTaskUrl} />
           <div className="space-y-3">
             {clusters.map((cluster) => (
-              <article key={cluster.id} className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-4">
+              <article key={cluster.id} className="rounded-2xl border border-line bg-surface shadow-card p-4">
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-black text-[#0D0F23]">{cluster.name}</h3>
-                    <p className="mt-1 text-xs font-bold text-[#5B47FB]">{cluster.primary_keyword}</p>
+                    <h3 className="text-sm font-semibold text-ink">{cluster.name}</h3>
+                    <p className="mt-1 text-sm font-medium text-accent">{cluster.primary_keyword}</p>
                   </div>
                   <ScorePill score={cluster.opportunity_score} />
                 </div>
@@ -176,16 +176,16 @@ export function ContentResearchBubble({
                   <Metric label={cluster.volume_label === "assistant_estimate" ? t("analyze.research.volumeEstimate") : t("analyze.research.volumeObserved")} value={cluster.estimated_search_volume.toLocaleString(getLocale())} />
                   <Metric label={t("analyze.idea.score.intent")} value={intentMeta[cluster.search_intent as GapIntent] ? t(intentMeta[cluster.search_intent as GapIntent].label) : cluster.search_intent} />
                   <Metric label={t("dashboard.keywords.difficulty")} value={difficultyLabel(cluster.difficulty)} />
-                  <div className="rounded-xl bg-[#F3F2FB] px-2.5 py-2">
-                    <p className="text-[10px] font-bold text-[#7D819F]">{t("analyze.research.trend")}</p>
-                    <p className="mt-0.5 text-xs font-black text-[#3B3F5C]">{cluster.trend_direction === "unavailable" ? t("analyze.research.trendNeedsTwo") : cluster.trend_direction === "estimated" ? t("analyze.research.trendUnavailable") : `${cluster.trend_direction} ${cluster.trend_percentage ?? 0}%`}</p>
+                  <div className="rounded-xl bg-sunken px-2.5 py-2">
+                    <p className="text-sm font-medium text-muted">{t("analyze.research.trend")}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-ink-soft">{cluster.trend_direction === "unavailable" ? t("analyze.research.trendNeedsTwo") : cluster.trend_direction === "estimated" ? t("analyze.research.trendUnavailable") : `${cluster.trend_direction} ${cluster.trend_percentage ?? 0}%`}</p>
                   </div>
                 </div>
 
                 <TagList items={cluster.related_keywords} className="mt-3" />
 
-                {cluster.evidence?.why_now && <p className="mt-3 border-t border-[#E4E5F0] pt-3 text-xs font-bold leading-5 text-[#6C7193]">{cluster.evidence.why_now}</p>}
-                {cluster.evidence?.trend_note && <p className="mt-2 text-[11px] font-bold leading-5 text-[#7D819F]">{cluster.evidence.trend_note}</p>}
+                {cluster.evidence?.why_now && <p className="mt-3 border-t border-line pt-3 text-sm font-medium leading-5 text-muted">{cluster.evidence.why_now}</p>}
+                {cluster.evidence?.trend_note && <p className="mt-2 text-sm font-medium leading-5 text-muted">{cluster.evidence.trend_note}</p>}
               </article>
             ))}
           </div>
@@ -201,18 +201,18 @@ export function ContentResearchBubble({
           </div>
 
           {(summary || siteAnalysis) && (
-            <section className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-4">
-              {summary && <p className="text-sm font-bold leading-6 text-[#3B3F5C]">{summary}</p>}
+            <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
+              {summary && <p className="text-sm font-medium leading-6 text-ink-soft">{summary}</p>}
 
               {siteAnalysis && (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {siteAnalysis.strengths?.length ? (
                     <div>
-                      <p className="text-[10px] font-black text-[#5B47FB]">{t("analyze.research.strengths")}</p>
+                      <p className="text-sm font-semibold text-accent">{t("analyze.research.strengths")}</p>
                       <ul className="mt-1 space-y-1">
                         {siteAnalysis.strengths.map((item, index) => (
-                          <li key={`strength-${index}`} className="flex items-start gap-1.5 text-[11px] font-bold leading-5 text-[#0D0F23]">
-                            <CheckIcon className="mt-0.5 h-3 w-3 flex-shrink-0 text-[#5B47FB]" />
+                          <li key={`strength-${index}`} className="flex items-start gap-1.5 text-sm font-medium leading-5 text-ink">
+                            <CheckIcon className="mt-0.5 h-3 w-3 flex-shrink-0 text-accent" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -221,11 +221,11 @@ export function ContentResearchBubble({
                   ) : null}
                   {siteAnalysis.weaknesses?.length ? (
                     <div>
-                      <p className="text-[10px] font-black text-[#B3453A]">{t("analyze.research.weaknesses")}</p>
+                      <p className="text-sm font-semibold text-brick-600">{t("analyze.research.weaknesses")}</p>
                       <ul className="mt-1 space-y-1">
                         {siteAnalysis.weaknesses.map((item, index) => (
-                          <li key={`weakness-${index}`} className="flex items-start gap-1.5 text-[11px] font-bold leading-5 text-[#0D0F23]">
-                            <AlertIcon className="mt-0.5 h-3 w-3 flex-shrink-0 text-[#B3453A]" />
+                          <li key={`weakness-${index}`} className="flex items-start gap-1.5 text-sm font-medium leading-5 text-ink">
+                            <AlertIcon className="mt-0.5 h-3 w-3 flex-shrink-0 text-brick-600" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -249,23 +249,23 @@ export function ContentResearchBubble({
 
           {/* ۳. فرصت‌های محتوایی — فقط چیزی که برای تصمیم لازم است؛ بدون جزئیات/منبع اضافه */}
           <section>
-            <p className="mb-2 text-xs font-black text-[#3B3F5C]">{t("analyze.research.opportunitiesTitle")}</p>
+            <p className="mb-2 text-sm font-semibold text-ink-soft">{t("analyze.research.opportunitiesTitle")}</p>
             <div className="space-y-3">
               {gaps.map((gap) => {
                 const intent = gap.evidence.intent ? intentMeta[gap.evidence.intent] : null;
                 const coverage = gap.evidence.site_coverage ? coverageMeta[gap.evidence.site_coverage] : null;
 
                 return (
-                  <article key={gap.id} className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-4">
+                  <article key={gap.id} className="rounded-2xl border border-line bg-surface shadow-card p-4">
                                       <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-black leading-6 text-[#0D0F23]">{gap.title}</h3>
-                        <p className="mt-1 text-[11px] font-bold text-[#5B47FB]">{gap.query}</p>
+                        <h3 className="text-sm font-semibold leading-6 text-ink">{gap.title}</h3>
+                        <p className="mt-1 text-sm font-medium text-accent">{gap.query}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onGapAction?.(gap)}
-                        className="flex-shrink-0 rounded-full bg-[#5B47FB] px-3 py-1.5 text-[11px] font-black text-white transition-colors hover:bg-[#4935E0]"
+                        className="flex-shrink-0 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-on-action transition-colors hover:bg-action-hover"
                       >
                         {t("analyze.research.takeAction")}
                       </button>
@@ -276,11 +276,11 @@ export function ContentResearchBubble({
                       {coverage && <Badge bg={coverage.bg} text={coverage.text}>{t(coverage.label)}</Badge>}
                     </div>
 
-                    <p className="mt-3 text-xs font-bold leading-6 text-[#0D0F23]">{gap.description}</p>
+                    <p className="mt-3 text-sm font-medium leading-6 text-ink">{gap.description}</p>
 
-                    <div className="mt-3 rounded-xl bg-[#EFEDFF]/60 px-3 py-2">
-                      <p className="text-[10px] font-black text-[#4935E0]">{t("analyze.research.recommendedAction")}{gap.evidence.recommended_format ? ` · ${gap.evidence.recommended_format}` : ""}</p>
-                      <p className="mt-1 text-xs font-bold leading-5 text-[#3B3F5C]">{gap.recommended_angle}</p>
+                    <div className="mt-3 rounded-xl bg-accent-soft/60 px-3 py-2">
+                      <p className="text-sm font-semibold text-accent-hover">{t("analyze.research.recommendedAction")}{gap.evidence.recommended_format ? ` · ${gap.evidence.recommended_format}` : ""}</p>
+                      <p className="mt-1 text-sm font-medium leading-5 text-ink-soft">{gap.recommended_angle}</p>
                     </div>
                   </article>
                 );
@@ -289,8 +289,8 @@ export function ContentResearchBubble({
           </section>
 
           {/* ۴. سایت‌های رقیب — پشت یک دراپ‌دان بسته (پیش‌فرض جمع‌شده) */}
-          <details className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-4">
-            <summary className="cursor-pointer text-xs font-black text-[#3B3F5C]">
+          <details className="rounded-2xl border border-line bg-surface shadow-card p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
               {t("analyze.research.competitorSites", { count: competitors.length })}
             </summary>
             <ul className="mt-3 space-y-2">
@@ -299,40 +299,40 @@ export function ContentResearchBubble({
                   competitor.evidence.gap || competitor.evidence.keywords?.length || competitor.evidence.evidence_urls?.length
                 );
                 return (
-                  <li key={competitor.id} className="rounded-xl border border-[#E4E5F0] bg-white px-3.5 py-3">
+                  <li key={competitor.id} className="rounded-xl border border-line bg-surface px-3.5 py-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#F3F2FB] text-[10px] font-black text-[#0D0F23]">{(index + 1).toLocaleString(getLocale())}</span>
-                        <p className="truncate text-xs font-black text-[#0D0F23]">{competitor.display_name || competitor.domain}</p>
+                        <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-sunken text-xs font-semibold text-ink">{(index + 1).toLocaleString(getLocale())}</span>
+                        <p className="truncate text-sm font-semibold text-ink">{competitor.display_name || competitor.domain}</p>
                       </div>
                       <ThreatPill level={competitor.threat_level} />
                     </div>
 
-                    <p className="mt-1.5 text-[11px] font-bold text-[#7D819F]">
+                    <p className="mt-1.5 text-sm font-medium text-muted">
                       {competitor.best_position != null ? t("analyze.research.rank", { rank: competitor.best_position }) : t("analyze.research.rankUnavailable")}
                       {" · "}
                       {t("analyze.research.sharedKeywords", { count: competitor.evidence.appearances ?? competitor.evidence.keywords?.length ?? 0 })}
                     </p>
 
                     {competitor.evidence.summary && (
-                      <p className="mt-2 text-[11px] font-bold leading-5 text-[#0D0F23]">{competitor.evidence.summary}</p>
+                      <p className="mt-2 text-sm font-medium leading-5 text-ink">{competitor.evidence.summary}</p>
                     )}
 
                     {hasDetails && (
                       <details className="mt-2">
-                        <summary className="cursor-pointer text-[11px] font-bold text-[#5B47FB]">{t("analyze.research.moreDetails")}</summary>
+                        <summary className="cursor-pointer text-sm font-medium text-accent">{t("analyze.research.moreDetails")}</summary>
                         <div className="mt-2.5 space-y-2.5">
                           {competitor.evidence.gap && (
-                            <div className="rounded-xl bg-[#F7EEEA] px-3 py-2">
-                              <p className="text-[10px] font-black text-[#B3453A]">{t("analyze.research.missing")}</p>
-                              <p className="mt-1 text-[11px] font-bold leading-5 text-[#8A3F35]">{competitor.evidence.gap}</p>
+                            <div className="rounded-xl bg-brick-50 px-3 py-2">
+                              <p className="text-sm font-semibold text-brick-600">{t("analyze.research.missing")}</p>
+                              <p className="mt-1 text-sm font-medium leading-5 text-brick-600">{competitor.evidence.gap}</p>
                             </div>
                           )}
                           {competitor.evidence.keywords?.length ? <TagList items={competitor.evidence.keywords} /> : null}
                           {competitor.evidence.evidence_urls?.length ? (
                             <div className="flex flex-wrap gap-2">
                               {competitor.evidence.evidence_urls.slice(0, 2).map((url) => (
-                                <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5B47FB] underline">
+                                <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-accent underline">
                                   <LinkIcon className="h-3 w-3" />
                                   {hostFromUrl(url)}
                                 </a>
@@ -373,24 +373,24 @@ function RecommendationsSection({
 }) {
   if (!recommendations.length && !manusTaskUrl) return null;
   return (
-    <section className="mb-4 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-4">
+    <section className="mb-4 rounded-2xl border border-line bg-surface shadow-card p-4">
       {recommendations.length > 0 && (
         <>
-          <p className="mb-2 text-xs font-black text-[#3B3F5C]">{t("analyze.research.recommendations")}</p>
+          <p className="mb-2 text-sm font-semibold text-ink-soft">{t("analyze.research.recommendations")}</p>
           <div className="space-y-2">
             {[...recommendations]
               .sort((a, b) => getPriorityWeight(b.priority) - getPriorityWeight(a.priority))
               .map((rec, index) => (
-              <div key={`rec-${index}`} className="rounded-xl border border-[#E4E5F0] bg-white px-3 py-2.5">
+              <div key={`rec-${index}`} className="rounded-xl border border-line bg-surface px-3 py-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  {rec.title && <p className="text-xs font-black text-[#0D0F23]">{rec.title}</p>}
+                  {rec.title && <p className="text-sm font-semibold text-ink">{rec.title}</p>}
                   {rec.priority != null && <PriorityPill priority={rec.priority} />}
                 </div>
                 {rec.description && (
-                  <p className="mt-1 text-[11px] font-bold leading-5 text-[#0D0F23]">{rec.description}</p>
+                  <p className="mt-1 text-sm font-medium leading-5 text-ink">{rec.description}</p>
                 )}
                 {rec.action && (
-                  <p className="mt-2 text-[11px] font-bold leading-5 text-[#5B47FB]">{t("analyze.research.action", { action: rec.action })}</p>
+                  <p className="mt-2 text-sm font-medium leading-5 text-accent">{t("analyze.research.action", { action: rec.action })}</p>
                 )}
               </div>
             ))}
@@ -402,7 +402,7 @@ function RecommendationsSection({
           href={manusTaskUrl}
           target="_blank"
           rel="noreferrer"
-          className={`inline-flex items-center gap-1 text-[11px] font-bold text-[#5B47FB] underline ${recommendations.length > 0 ? "mt-3" : ""}`}
+          className={`inline-flex items-center gap-1 text-sm font-medium text-accent underline ${recommendations.length > 0 ? "mt-3" : ""}`}
         >
           <LinkIcon className="h-3 w-3" />
           {t("analyze.research.fullReport")}
@@ -413,21 +413,21 @@ function RecommendationsSection({
 }
 function StatTile({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className={`rounded-xl px-3 py-2.5 ${accent ? "bg-[#F7EEEA]" : "bg-[#F3F2FB]"}`}>
-      <p className="text-[10px] font-bold text-[#7D819F]">{label}</p>
-      <p className={`mt-0.5 text-sm font-black ${accent ? "text-[#B3453A]" : "text-[#3B3F5C]"}`}>{value}</p>
+    <div className={`rounded-xl px-3 py-2.5 ${accent ? "bg-brick-50" : "bg-sunken"}`}>
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className={`mt-0.5 text-sm font-semibold ${accent ? "text-brick-600" : "text-ink-soft"}`}>{value}</p>
     </div>
   );
 }
 
 function ScorePill({ score }: { score: number }) {
-  const bg = score >= 70 ? "#5B47FB" : score >= 40 ? "#B08D57" : "#7D819F";
-  return <span className="rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ backgroundColor: bg }}>{t("analyze.research.opportunityScore", { score })}</span>;
+  const tone = score >= 70 ? "bg-moss-100 text-moss-700" : score >= 40 ? "bg-amber-100 text-amber-700" : "bg-sunken text-muted";
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{t("analyze.research.opportunityScore", { score })}</span>;
 }
 
 function ThreatPill({ level }: { level: "low" | "medium" | "high" }) {
-  const styles = level === "high" ? "bg-[#F7EEEA] text-[#B3453A]" : level === "medium" ? "bg-[#FFF8E9] text-[#8A6A2F]" : "bg-[#EFEDFF] text-[#5B47FB]";
-  return <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${styles}`}>{t("analyze.research.threat", { level: t(threatLabel[level]) })}</span>;
+  const styles = level === "high" ? "bg-brick-50 text-brick-600" : level === "medium" ? "bg-amber-50 text-amber-700" : "bg-accent-soft text-accent";
+  return <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${styles}`}>{t("analyze.research.threat", { level: t(threatLabel[level]) })}</span>;
 }
 
 function PriorityPill({ priority }: { priority: "high" | "medium" | "low" | number }) {
@@ -436,17 +436,17 @@ function PriorityPill({ priority }: { priority: "high" | "medium" | "low" | numb
     : priority;
   const label = t(`analyze.research.priority.${normalized}`);
   const styles = normalized === "high"
-    ? "bg-[#F7EEEA] text-[#B3453A]"
+    ? "bg-brick-50 text-brick-600"
     : normalized === "medium"
-      ? "bg-[#FFF8E9] text-[#8A6A2F]"
-      : "bg-[#EFEDFF] text-[#5B47FB]";
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${styles}`}>{label}</span>;
+      ? "bg-amber-50 text-amber-700"
+      : "bg-accent-soft text-accent";
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${styles}`}>{label}</span>;
 }
 
 function Badge({ children, bg, text, border = false }: { children: React.ReactNode; bg: string; text: string; border?: boolean }) {
   return (
     <span
-      className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${border ? "border border-[#E4E5F0]" : ""}`}
+      className={`rounded-lg px-2 py-0.5 text-xs font-medium ${border ? "border border-line" : ""}`}
       style={{ backgroundColor: bg, color: text }}
     >
       {children}
@@ -463,10 +463,10 @@ function TagList({ items, max = 6, className = "" }: { items: string[]; max?: nu
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       {visible.map((item) => (
-        <span key={item} className="rounded-lg border border-[#E4E5F0] bg-white px-2 py-1 text-[11px] font-bold text-[#0D0F23]">{item}</span>
+        <span key={item} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink">{item}</span>
       ))}
       {remaining > 0 && (
-        <span className="rounded-lg bg-[#F3F2FB] px-2 py-1 text-[11px] font-bold text-[#7D819F]">+{remaining.toLocaleString(getLocale())}</span>
+        <span className="rounded-lg bg-sunken px-2 py-1 text-xs font-medium text-muted">+{remaining.toLocaleString(getLocale())}</span>
       )}
     </div>
   );
@@ -514,5 +514,5 @@ function difficultyLabel(value: string): string {
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl bg-[#F3F2FB] px-2.5 py-2"><p className="text-[10px] font-bold text-[#7D819F]">{label}</p><p className="mt-0.5 text-xs font-black text-[#3B3F5C]">{value}</p></div>;
+  return <div className="rounded-xl bg-sunken px-2.5 py-2"><p className="text-sm font-medium text-muted">{label}</p><p className="mt-0.5 text-sm font-semibold text-ink-soft">{value}</p></div>;
 }

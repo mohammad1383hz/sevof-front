@@ -47,7 +47,7 @@ const category: typeof en = {
     "sending": "Sitenize gönderiliyor."
   },
   "page": {
-    "title": "Kategori ve marka SEO'su",
+    "title": "Kategori ve marka sayfaları",
     "intro": "Sevof her kategori, koleksiyon veya marka sayfası için SEO metni, Google başlığı ve meta açıklaması ile SSS yazar — sayfadaki ürünlere ve Google'ın sayfayı zaten gösterdiği aramalara dayanarak. Onayınız olmadan hiçbir şey yayına girmez.",
     "freeTrial": "Ücretsiz pakette bunu {count} kategoride deneyebilirsiniz",
     "freeLeft": " ({count} kaldı)",

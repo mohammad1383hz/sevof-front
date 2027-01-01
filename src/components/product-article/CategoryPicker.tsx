@@ -317,8 +317,8 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
               aria-label={t("product.category.select")}
               className={
                 mobile
-                  ? "absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col rounded-t-3xl border border-[#E4E5F0] bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl"
-                  : "absolute flex flex-col overflow-hidden rounded-2xl border border-[#E4E5F0] bg-white shadow-2xl"
+                  ? "absolute inset-x-0 bottom-0 flex max-h-[80vh] flex-col rounded-t-3xl border border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-float"
+                  : "absolute flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-float"
               }
               style={
                 mobile
@@ -328,12 +328,12 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
             >
               {mobile && (
                 <div className="flex items-center justify-between px-4 pt-3">
-                  <p className="text-sm font-black text-[#0D0F23]">{t("product.category.select")}</p>
+                  <p className="text-sm font-semibold text-ink">{t("product.category.select")}</p>
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label={t("common.actions.close")}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-[#6C7193] hover:bg-[#F3F2FB]"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sunken"
                   >
                     <Icon d={ICONS.x} className="h-5 w-5" />
                   </button>
@@ -341,12 +341,12 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
               )}
 
               {/* جستجوی دسته */}
-              <div className="shrink-0 border-b border-[#F3F2FB] p-2.5">
+              <div className="shrink-0 border-b border-sunken p-2.5">
                 <label className="relative block">
                   <span className="sr-only">{t("product.category.search")}</span>
                   <Icon
                     d={ICONS.search}
-                    className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A9DB8]"
+                    className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
                   />
                   <input
                     ref={inputRef}
@@ -361,7 +361,7 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                     aria-expanded
                     aria-controls={`${uid}-list`}
                     aria-activedescendant={`${uid}-opt-${active}`}
-                    className="h-10 w-full rounded-xl border border-[#E4E5F0] bg-[#FAFAFE] pe-9 ps-9 text-base text-[#0A0B1E] outline-none transition placeholder:text-[#9A9DB8] focus:border-[#5B47FB]/60 focus:ring-4 focus:ring-[#5B47FB]/10 sm:text-sm"
+                    className="h-10 w-full rounded-xl border border-line bg-surface pe-9 ps-9 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:ring-4 focus:ring-accent/10 sm:text-sm"
                   />
                   {query && (
                     <button
@@ -371,21 +371,21 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                         inputRef.current?.focus();
                       }}
                       aria-label={t("product.clearSearch")}
-                      className="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6C7193] hover:bg-[#F3F2FB]"
+                      className="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-sunken"
                     >
                       <Icon d={ICONS.x} className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </label>
-                {q && <p className="mt-1.5 px-1 text-[11px] text-[#6C7193]">{toFa(rows.length)} results</p>}
+                {q && <p className="mt-1.5 px-1 text-sm text-muted">{toFa(rows.length)} results</p>}
               </div>
 
               {/* لیست */}
               <div ref={listRef} id={`${uid}-list`} role="listbox" className="min-h-0 flex-1 overflow-y-auto p-1.5">
                 {rows.length === 0 ? (
                   <div className="py-8 text-center">
-                    <p className="text-sm font-bold text-[#0D0F23]">{t("product.category.empty")}</p>
-                    <p className="mt-1 text-xs text-[#6C7193]">{t("product.category.emptyHint")}</p>
+                    <p className="text-sm font-medium text-ink">{t("product.category.empty")}</p>
+                    <p className="mt-1 text-sm text-muted">{t("product.category.emptyHint")}</p>
                   </div>
                 ) : (
                   rows.map((r, i) => {
@@ -402,7 +402,7 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                       <div
                         key={r.id === "" ? "all" : r.id}
                         className={`flex items-center rounded-xl transition-colors ${
-                          isSel ? "bg-[#EFEDFF]/70" : isActive ? "bg-[#F3F2FB]" : ""
+                          isSel ? "bg-accent-soft/70" : isActive ? "bg-sunken" : ""
                         }`}
                         style={{ paddingInlineStart: q ? 4 : r.depth * 16 + 4 }}
                         onMouseMove={() => {
@@ -419,7 +419,7 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                               e.stopPropagation();
                               toggleExpand(node!.cat.id);
                             }}
-                            className="flex h-9 w-8 shrink-0 items-center justify-center rounded-lg text-[#6C7193] hover:bg-white"
+                            className="flex h-9 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface"
                           >
                             <Icon d={isOpen ? ICON_CHEVRON_DOWN : ICON_CHEVRON_LEFT} className="h-4 w-4" stroke={2.2} />
                           </button>
@@ -440,15 +440,15 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                           <span className="min-w-0 flex-1">
                             <span
                               className={`block truncate text-[13px] leading-6 ${
-                                isSel ? "font-black text-[#4935E0]" : "font-bold text-[#0D0F23]"
+                                isSel ? "font-semibold text-accent-hover" : "font-medium text-ink"
                               }`}
                             >
                               {name}
                             </span>
-                            {sub && <span className="block truncate text-[11px] leading-5 text-[#6C7193]">{sub}</span>}
+                            {sub && <span className="block truncate text-xs leading-5 text-muted">{sub}</span>}
                           </span>
-                          {count > 0 && <span className="shrink-0 text-[11px] text-[#6C7193]">{toFa(count)}</span>}
-                          {isSel && <Icon d={ICONS.check} className="h-4 w-4 shrink-0 text-[#5B47FB]" stroke={2.6} />}
+                          {count > 0 && <span className="shrink-0 text-xs text-muted">{toFa(count)}</span>}
+                          {isSel && <Icon d={ICONS.check} className="h-4 w-4 shrink-0 text-accent" stroke={2.6} />}
                         </button>
                       </div>
                     );
@@ -456,7 +456,7 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
                 )}
               </div>
 
-              <p className="shrink-0 border-t border-[#F3F2FB] px-3 py-2 text-[11px] leading-5 text-[#6C7193]">
+              <p className="shrink-0 border-t border-sunken px-3 py-2 text-sm leading-5 text-muted">
                 {cfg.note}
               </p>
             </div>
@@ -477,12 +477,12 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
           aria-expanded={open}
           aria-label={`${cfg.prefix} ${label}`}
           title={sel ? sel.path : undefined}
-          className={`flex h-11 w-full items-center gap-1.5 rounded-2xl border ps-3 text-start text-sm outline-none transition focus-visible:ring-4 focus-visible:ring-[#5B47FB]/10 disabled:cursor-not-allowed disabled:opacity-60 ${
-            sel ? "border-[#5B47FB]/60 bg-[#EFEDFF]/40 pe-10" : "border-[#E4E5F0] bg-white pe-9"
-          } ${open ? "border-[#5B47FB]/60 ring-4 ring-[#5B47FB]/10" : ""}`}
+          className={`flex h-11 w-full items-center gap-1.5 rounded-2xl border ps-3 text-start text-sm outline-none transition focus-visible:ring-4 focus-visible:ring-accent/10 disabled:cursor-not-allowed disabled:opacity-60 ${
+            sel ? "border-accent/60 bg-accent-soft/40 pe-10" : "border-line bg-surface pe-9"
+          } ${open ? "border-accent/60 ring-4 ring-signal/10" : ""}`}
         >
-          <span className="shrink-0 text-xs text-[#6C7193]">{cfg.prefix}</span>
-          <span className={`min-w-0 flex-1 truncate ${sel ? "font-black text-[#4935E0]" : "font-bold text-[#0D0F23]"}`}>
+          <span className="shrink-0 text-xs text-muted">{cfg.prefix}</span>
+          <span className={`min-w-0 flex-1 truncate ${sel ? "font-semibold text-accent-hover" : "font-medium text-ink"}`}>
             {label}
           </span>
         </button>
@@ -492,14 +492,14 @@ const CategoryPicker: React.FC<Props> = ({ categories, value, onChange, loading 
             type="button"
             onClick={() => onChange("")}
             aria-label={mode === "filter" ? t("product.category.removeFilter") : t("product.category.backHome")}
-            className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#4935E0] hover:bg-white/80"
+            className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-accent-hover hover:bg-surface/80"
           >
             <Icon d={ICONS.x} className="h-4 w-4" stroke={2.2} />
           </button>
         ) : (
           <Icon
             d={ICON_CHEVRON_DOWN}
-            className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6C7193]"
+            className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             stroke={2.2}
           />
         )}

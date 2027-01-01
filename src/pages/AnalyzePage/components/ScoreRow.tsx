@@ -11,23 +11,23 @@ export function ScoreRow({
   const pct = data.max > 0 ? Math.round((data.score / data.max) * 100) : 0;
   return (
     <div>
-      <div className="flex items-center justify-between text-[11px] font-bold text-[#0D0F23] mb-1">
+      <div className="flex items-center justify-between text-sm font-medium text-ink mb-1">
         <span>{label}{extra ? ` (${extra})` : ""}</span>
         <span>{data.score}/{data.max}</span>
       </div>
-      <div className="h-1.5 rounded-full bg-[#E4E5F0] overflow-hidden">
+      <div className="h-1.5 rounded-full bg-line overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] rounded-full transition-all duration-500"
+          className="bg-signal h-full rounded-full transition duration-500"
           style={{ width: `${pct}%` }}
         />
       </div>
-      {data.reason && <p className="text-[11px] text-[#0D0F23]/60 mt-1 leading-4">{data.reason}</p>}
+      {data.reason && <p className="text-sm text-muted mt-1 leading-5">{data.reason}</p>}
     </div>
   );
 }
 
 export function scoreTone(score: number) {
-  if (score >= 70) return { text: "text-[#4935E0]", bg: "bg-[#EFEDFF]", border: "border-[#C8C0FF]" };
-  if (score >= 45) return { text: "text-[#8A6A2F]", bg: "bg-[#EDE3CF]", border: "border-[#DDD0AE]" };
-  return { text: "text-[#B3453A]", bg: "bg-[#F7EEEA]", border: "border-[#E3C4BC]" };
+  if (score >= 70) return { text: "text-accent-hover", bg: "bg-accent-soft", border: "border-accent-line" };
+  if (score >= 45) return { text: "text-amber-700", bg: "bg-amber-100", border: "border-amber-300" };
+  return { text: "text-brick-600", bg: "bg-brick-50", border: "border-brick-200" };
 }

@@ -17,7 +17,7 @@ export const providerCopy = (provider: PublishProvider) => {
     update: t("article.publish.updateOn", { platform: name }),
     remove: t("article.publish.removeFrom", { platform: name }),
     draft: t("article.publish.draftOn", { platform: name }),
-    view: `${t("article.publish.viewOn", { platform: name })} ↗`,
+    view: t("article.publish.viewOn", { platform: name }),
   };
 };
 

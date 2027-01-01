@@ -55,31 +55,29 @@ const PaymentResultPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-6 sm:py-12"
+      className="min-h-dvh bg-canvas flex items-center justify-center px-4 py-6 sm:py-12"
     >
       <div className="w-full max-w-sm">
 
         {/* Brand mark */}
         <div className="mb-6 sm:mb-8 flex items-center justify-center gap-2">
-          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm">
-            S
-          </div>
-          <span className="text-slate-800 font-semibold text-base sm:text-lg">
+          <img src="/logo.svg" alt="" className="h-9 w-9" />
+          <span className="text-ink font-semibold text-base sm:text-lg">
             Sevof
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+        <div className="bg-surface rounded-2xl shadow-sm border border-line p-5 sm:p-7">
           {/* Status icon */}
           <div className="flex justify-center mb-4">
             {isSuccess && (
-              <div className="h-14 w-14 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center">
+              <div className="h-14 w-14 rounded-full bg-moss-50 border border-moss-100 flex items-center justify-center">
                 <svg
                   width="26"
                   height="26"
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="text-teal-600"
+                  className="text-moss-600"
                 >
                   <path
                     d="M4 12.5L9.5 18L20 6"
@@ -92,13 +90,13 @@ const PaymentResultPage: React.FC = () => {
               </div>
             )}
             {isFailed && (
-              <div className="h-14 w-14 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center">
+              <div className="h-14 w-14 rounded-full bg-brick-50 border border-brick-100 flex items-center justify-center">
                 <svg
                   width="24"
                   height="24"
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="text-rose-600"
+                  className="text-brick-600"
                 >
                   <path
                     d="M6 6L18 18M18 6L6 18"
@@ -110,10 +108,10 @@ const PaymentResultPage: React.FC = () => {
               </div>
             )}
             {status === "checking" && (
-              <div className="h-14 w-14 rounded-full border-4 border-slate-200 border-t-teal-600 animate-spin motion-reduce:animate-none" role="status" aria-label={t("billing.payment.checking")} />
+              <div className="h-14 w-14 rounded-full border-4 border-line border-t-signal animate-spin motion-reduce:animate-none" role="status" aria-label={t("billing.payment.checking")} />
             )}
             {status === "unknown" && (
-              <div className="h-14 w-14 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-semibold">
+              <div className="h-14 w-14 rounded-full bg-stone-100 border border-line flex items-center justify-center text-stone-500 font-semibold">
                 ?
               </div>
             )}
@@ -122,10 +120,10 @@ const PaymentResultPage: React.FC = () => {
           {/* Heading + subtext */}
           {isSuccess && (
             <>
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 mb-1 text-center">
+              <h1 className="text-base sm:text-lg font-semibold text-ink mb-1 text-center">
                 {t("billing.payment.successTitle")}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mb-4 sm:mb-6 text-center">
+              <p className="text-sm text-stone-500 mb-4 sm:mb-6 text-center">
                 {t("billing.payment.successBody")}
               </p>
             </>
@@ -133,27 +131,27 @@ const PaymentResultPage: React.FC = () => {
 
           {isFailed && (
             <>
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 mb-1 text-center">
+              <h1 className="text-base sm:text-lg font-semibold text-ink mb-1 text-center">
                 {t("billing.payment.failedTitle")}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mb-4 sm:mb-6 text-center">
+              <p className="text-sm text-stone-500 mb-4 sm:mb-6 text-center">
                 {t("billing.payment.failedBody")}
               </p>
             </>
           )}
 
           {status === "checking" && (
-            <h1 className="text-base sm:text-lg font-semibold text-slate-900 mb-4 sm:mb-6 text-center">
+            <h1 className="text-base sm:text-lg font-semibold text-ink mb-4 sm:mb-6 text-center">
               {t("billing.payment.checking")}
             </h1>
           )}
 
           {status === "unknown" && (
             <>
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 mb-1 text-center">
+              <h1 className="text-base sm:text-lg font-semibold text-ink mb-1 text-center">
                 {t("billing.payment.unknownTitle")}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mb-4 sm:mb-6 text-center">
+              <p className="text-sm text-stone-500 mb-4 sm:mb-6 text-center">
                 {t("billing.payment.unknownBody")}
               </p>
             </>
@@ -161,16 +159,16 @@ const PaymentResultPage: React.FC = () => {
 
           {/* Details */}
           {isSuccess && refId && (
-            <div className="flex items-center justify-between rounded-lg border border-slate-200 px-3 sm:px-3.5 py-2.5 mb-4">
-              <span className="text-sm text-slate-500">{t("billing.payment.reference")}</span>
-              <span dir="ltr" className="text-sm font-medium text-slate-800">
+            <div className="flex items-center justify-between rounded-lg border border-line px-3 sm:px-3.5 py-2.5 mb-4">
+              <span className="text-sm text-stone-500">{t("billing.payment.reference")}</span>
+              <span dir="ltr" className="text-sm font-medium text-ink">
                 {refId}
               </span>
             </div>
           )}
 
           {isFailed && message && (
-            <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2 mb-4">
+            <p className="text-sm text-brick-600 bg-brick-50 border border-brick-100 rounded-lg px-3 py-2 mb-4">
               {message}
             </p>
           )}
@@ -181,7 +179,7 @@ const PaymentResultPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="w-full rounded-lg bg-teal-600 text-white text-sm font-medium py-2.5 min-h-[44px] hover:bg-teal-700 transition-colors"
+                className="w-full rounded-lg bg-signal text-on-signal text-sm font-semibold py-2.5 min-h-[44px] hover:bg-signal-hover transition-colors"
               >
                 {t("billing.payment.toDashboard")}
               </button>
@@ -192,14 +190,14 @@ const PaymentResultPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/subscription")}
-                  className="w-full rounded-lg bg-teal-600 text-white text-sm font-medium py-2.5 min-h-[44px] hover:bg-teal-700 transition-colors"
+                  className="w-full rounded-lg bg-signal text-on-signal text-sm font-semibold py-2.5 min-h-[44px] hover:bg-signal-hover transition-colors"
                 >
                   {t("billing.payment.tryAgain")}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard")}
-                  className="w-full rounded-lg border border-slate-300 text-slate-600 text-sm font-medium py-2.5 min-h-[44px] hover:bg-slate-50 transition-colors"
+                  className="w-full rounded-lg border border-stone-300 text-stone-600 text-sm font-medium py-2.5 min-h-[44px] hover:bg-stone-50 transition-colors"
                 >
                   {t("billing.payment.backToDashboard")}
                 </button>
@@ -210,7 +208,7 @@ const PaymentResultPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate("/dashboard")}
-                className="w-full rounded-lg border border-slate-300 text-slate-600 text-sm font-medium py-2.5 min-h-[44px] hover:bg-slate-50 transition-colors"
+                className="w-full rounded-lg border border-stone-300 text-stone-600 text-sm font-medium py-2.5 min-h-[44px] hover:bg-stone-50 transition-colors"
               >
                 {t("billing.payment.backToDashboard")}
               </button>

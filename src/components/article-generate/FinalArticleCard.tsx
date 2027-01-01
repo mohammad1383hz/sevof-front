@@ -27,7 +27,7 @@ interface FinalArticleCardProps {
   isFreePlan: boolean;
 }
 
-const HEADING_CLASS = "text-base sm:text-xl font-black text-[#0D0F23] leading-7 sm:leading-8";
+const HEADING_CLASS = "text-base sm:text-xl font-semibold text-ink leading-7 sm:leading-8";
 
 /* ─────────────────────────────────────────────────────────
    تصاویر گالری (بک‌اند به هر سکشن، در صورت وجود، یک آرایه‌ی
@@ -101,7 +101,7 @@ const DragHandle: React.FC<{
       onDragStart(e);
     }}
     title={title ?? t("article.final.dragToChat")}
-    className={`inline-flex shrink-0 cursor-grab select-none items-center gap-1.5 rounded-lg border border-[#5B47FB]/25 bg-[#EFEDFF] px-2 py-1.5 text-[#5B47FB] shadow-sm transition-colors hover:border-[#5B47FB]/50 hover:bg-[#D9D4FF] active:cursor-grabbing active:bg-[#D9D4FF] ${className}`}
+    className={`inline-flex shrink-0 cursor-grab select-none items-center gap-1.5 rounded-lg border border-accent/25 bg-accent-soft px-2 py-1.5 text-accent shadow-sm transition-colors hover:border-accent/50 hover:bg-accent-line active:cursor-grabbing active:bg-accent-line ${className}`}
   >
     <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor">
       <circle cx="6" cy="4" r="1.7" />
@@ -111,7 +111,7 @@ const DragHandle: React.FC<{
       <circle cx="6" cy="16" r="1.7" />
       <circle cx="14" cy="16" r="1.7" />
     </svg>
-    {label && <span className="whitespace-nowrap text-[10px] font-bold">{label}</span>}
+    {label && <span className="whitespace-nowrap text-xs font-medium">{label}</span>}
   </span>
 );
 
@@ -125,23 +125,23 @@ const GeneratingSectionBlock: React.FC<{ section: ArticleSection; index: number;
     <div
       className={`rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 transition-colors ${
         section.status === "generated"
-          ? "border-[#E4E5F0] bg-white"
+          ? "border-line bg-surface"
           : isActive
-          ? "border-[#5B47FB]/40 bg-[#EFEDFF]/40"
-          : "border-[#E4E5F0]/60 bg-[#F3F2FB]/60"
+          ? "border-accent/40 bg-accent-soft/40"
+          : "border-line/60 bg-sunken/60"
       }`}
     >
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-[10px] sm:text-[11px] font-bold text-[#9A9DB8]">
+        <span className="text-xs font-medium text-muted">
           {t("article.final.section", { index: index + 1 })}
         </span>
         {section.status !== "generated" && isActive && (
-          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#5B47FB]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent">
             <Spinner className="h-3.5 w-3.5" /> {t("analyze.ideasBar.generating")}
           </span>
         )}
         {section.status !== "generated" && !isActive && (
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#9A9DB8]">{t("article.final.waiting")}</span>
+          <span className="text-xs font-medium text-muted">{t("article.final.waiting")}</span>
         )}
       </div>
 
@@ -149,7 +149,7 @@ const GeneratingSectionBlock: React.FC<{ section: ArticleSection; index: number;
         <div className="section-appear select-text">
           {section.type === "faq" ? (
             <div className="space-y-3">
-              <h4 className="text-sm font-black text-[#0D0F23]">{section.heading}</h4>
+              <h4 className="text-sm font-semibold text-ink">{section.heading}</h4>
               <FaqAccordion items={parseFaqMarkdown(section.content)} />
             </div>
           ) : (
@@ -157,14 +157,14 @@ const GeneratingSectionBlock: React.FC<{ section: ArticleSection; index: number;
           )}
         </div>
       ) : section.status === "failed" ? (
-        <p className="select-text text-[10px] sm:text-[11px] font-bold text-rose-500">
+        <p className="select-text text-sm font-medium text-brick-600">
           {section.error_message || t("article.final.sectionFailed")}
         </p>
       ) : (
         <div className="space-y-1.5 py-1">
-          <div className="h-2.5 w-3/4 rounded-full bg-[#E4E5F0]/70 animate-pulse" />
-          <div className="h-2.5 w-full rounded-full bg-[#E4E5F0]/50 animate-pulse" />
-          <div className="h-2.5 w-2/3 rounded-full bg-[#E4E5F0]/50 animate-pulse" />
+          <div className="h-2.5 w-3/4 rounded-full bg-line/70 animate-pulse" />
+          <div className="h-2.5 w-full rounded-full bg-line/50 animate-pulse" />
+          <div className="h-2.5 w-2/3 rounded-full bg-line/50 animate-pulse" />
         </div>
       )}
     </div>
@@ -195,7 +195,7 @@ const HeadingAndBodyEditor: React.FC<{
         value={heading}
         onChange={(e) => onHeadingChange(e.target.value)}
         placeholder={t("article.final.sectionTitle")}
-        className={`w-full rounded-lg border border-[#E4E5F0] px-3 py-2 sm:px-3.5 sm:py-2.5 focus:border-[#5B47FB] focus:outline-none ${HEADING_CLASS}`}
+        className={`w-full rounded-lg border border-line px-3 py-2 sm:px-3.5 sm:py-2.5 focus:border-accent focus:outline-none ${HEADING_CLASS}`}
       />
       <RichMarkdownEditor
         key={editorKey}
@@ -316,6 +316,7 @@ export const FinalArticleCard: React.FC<FinalArticleCardProps> = ({
 
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [showImages, setShowImages] = useState(false);
 
   const [editingGeneral, setEditingGeneral] = useState(false);
@@ -347,9 +348,9 @@ export const FinalArticleCard: React.FC<FinalArticleCardProps> = ({
   if (isGenerating) {
     if (sections.length === 0) {
       return (
-        <div className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-3.5 sm:p-5">
-          <h3 className="text-xs sm:text-sm font-black text-[#0D0F23] mb-2.5 sm:mb-3">📝 {t("article.final.article")}</h3>
-          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#9A9DB8] py-2">
+        <div className="rounded-2xl border border-line bg-surface shadow-card p-3.5 sm:p-5">
+          <h3 className="text-sm font-semibold text-ink mb-2.5 sm:mb-3">{t("article.final.article")}</h3>
+          <div className="flex items-center gap-2 text-sm text-muted py-2">
             <Spinner />
             {t("article.sections.designing")}
           </div>
@@ -360,7 +361,7 @@ export const FinalArticleCard: React.FC<FinalArticleCardProps> = ({
     const activeId = sections.find((s) => s.status === "pending")?.id ?? null;
 
     return (
-      <div className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-3.5 sm:p-5">
+      <div className="rounded-2xl border border-line bg-surface shadow-card p-3.5 sm:p-5">
         <style>{`
           @keyframes sectionAppear {
             from { opacity: 0; transform: translateY(6px); }
@@ -369,8 +370,8 @@ export const FinalArticleCard: React.FC<FinalArticleCardProps> = ({
           .section-appear { animation: sectionAppear .5s ease-out; }
         `}</style>
         <div className="flex items-center justify-between mb-3 sm:mb-4">
-          <h3 className="text-xs sm:text-sm font-black text-[#0D0F23]">📝 {t("article.final.article")}</h3>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#0D0F23]">
+          <h3 className="text-sm font-semibold text-ink">{t("article.final.article")}</h3>
+          <span className="text-xs font-medium text-ink">
             {t("article.sections.progress", { done: sections.filter((s) => s.status === "generated").length, total: sections.length })}
           </span>
         </div>
@@ -400,8 +401,8 @@ export const FinalArticleCard: React.FC<FinalArticleCardProps> = ({
     if (sections.length === 0) return null;
 
     return (
-      <div className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-3.5 sm:p-5">
-        <h3 className="text-xs sm:text-sm font-black text-[#0D0F23] mb-3 sm:mb-4">📝 {t("article.sections.title")}</h3>
+      <div className="rounded-2xl border border-line bg-surface shadow-card p-3.5 sm:p-5">
+        <h3 className="text-sm font-semibold text-ink mb-3 sm:mb-4">{t("article.sections.title")}</h3>
         <div className="space-y-2">
           {sections.map((s, idx) => (
             <React.Fragment key={s.id}>
@@ -459,10 +460,11 @@ const copy = async () => {
       // siteUrl: "https://your-wordpress-site.com", // اختیاری: برای کامل‌کردن لینک‌های نسبی
     });
     setCopied(true);
+    setCopyFailed(false);
     setTimeout(() => setCopied(false), 2000);
   } catch (err) {
     console.error(err);
-    alert(t("article.copy.failedRetry"));
+    setCopyFailed(true);
   }
 };
   const startEditGeneral = () => {
@@ -490,15 +492,15 @@ const copy = async () => {
   return (
     <div
       className={`rounded-2xl border-2 p-3.5 sm:p-5 transition-colors ${
-        isGeneralSelected ? "border-[#5B47FB] bg-[#EFEDFF]/40" : "border-[#5B47FB]/25 bg-white"
+        isGeneralSelected ? "border-signal bg-accent-soft/40" : "border-accent/25 bg-surface"
       }`}
     >
       <div className="flex items-center justify-between mb-3 sm:mb-4 flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-[#5B47FB] text-white">
+          <span className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-signal text-on-signal">
             <CheckIcon />
           </span>
-          <h3 className="text-xs sm:text-sm font-black text-[#0D0F23]">{t("article.final.ready")}</h3>
+          <h3 className="text-sm font-semibold text-ink">{t("article.final.ready")}</h3>
         </div>
 
         {!editingGeneral && (
@@ -517,25 +519,25 @@ const copy = async () => {
             <button
               type="button"
               onClick={() => onSelectTarget(targetFromField("general", article))}
-              className="flex-1 rounded-xl px-2 py-2 text-[10px] sm:text-[11px] font-bold text-[#5B47FB] hover:bg-[#EFEDFF] sm:flex-none sm:px-3"
+              className="flex-1 rounded-xl px-2 py-2 text-sm font-medium text-accent hover:bg-accent-soft sm:flex-none sm:px-3"
             >
-              <span className="sm:hidden">💬 {t("article.actions.chat")}</span>
-              <span className="hidden sm:inline">💬 {t("article.final.chatArticle")}</span>
+              <span className="sm:hidden">{t("article.actions.chat")}</span>
+              <span className="hidden sm:inline">{t("article.final.chatArticle")}</span>
             </button>
 
             <button
               type="button"
               onClick={startEditGeneral}
-              className="flex-1 rounded-xl border border-[#E4E5F0] px-2 py-2 text-[10px] sm:text-[11px] font-bold text-[#0D0F23] hover:border-[#5B47FB]/50 hover:text-[#5B47FB] sm:flex-none sm:px-3"
+              className="flex-1 rounded-xl border border-line px-2 py-2 text-sm font-medium text-ink hover:border-accent/50 hover:text-accent sm:flex-none sm:px-3"
             >
-              <span className="sm:hidden">✏️ {t("analyze.idea.editShort")}</span>
-              <span className="hidden sm:inline">✏️ {t("article.final.editArticle")}</span>
+              <span className="sm:hidden">{t("analyze.idea.editShort")}</span>
+              <span className="hidden sm:inline">{t("article.final.editArticle")}</span>
             </button>
 
             <button
               type="button"
               onClick={copy}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0D0F23] px-2 py-2 text-[10px] sm:text-[11px] font-bold text-white hover:bg-[#3B3F5C] transition-colors sm:flex-none sm:px-4"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-action px-2 py-2 text-sm font-medium text-on-action hover:bg-action transition-colors sm:flex-none sm:px-4"
             >
               {copied ? `✓ ${t("developer.keys.copied")}` : (
                 <>
@@ -550,32 +552,33 @@ const copy = async () => {
                 type="button"
                 onClick={() => setShowImages((v) => !v)}
                 aria-expanded={showImages}
-                className={`flex-1 rounded-xl border px-2 py-2 text-[10px] sm:text-[11px] font-bold transition-colors sm:flex-none sm:px-3 ${
-                  showImages
-                    ? "border-[#5B47FB] bg-[#EFEDFF] text-[#5B47FB]"
-                    : "border-[#E4E5F0] text-[#0D0F23] hover:border-[#5B47FB]/50 hover:text-[#5B47FB]"
-                }`}
+                className={`flex-1 rounded-xl border px-2 py-2 text-sm font-medium transition-colors sm:flex-none sm:px-3 ${
+ showImages
+ ? "border-signal bg-accent-soft text-accent"
+ : "border-line text-ink hover:border-accent/50 hover:text-accent"
+ }`}
               >
-                <span className="sm:hidden">🖼️ {t("growth.images.short")}</span>
-                <span className="hidden sm:inline">🖼️ {t("growth.images.export", { count: images.length })}</span>
+                <span className="sm:hidden">{t("growth.images.short")}</span>
+                <span className="hidden sm:inline">{t("growth.images.export", { count: images.length })}</span>
               </button>
             )}
           </div>
         )}
       </div>
 
+      {copyFailed && <p role="alert" className="mb-3 text-sm font-medium text-brick-600">{t("article.copy.failedRetry")}</p>}
       {showImages && !editingGeneral && <ArticleImagesPanel items={images} />}
 
       {editingGeneral ? (
         <div className="space-y-3">
           <GeneralArticleEditor initialContent={article.content ?? ""} onChange={setGeneralBlocks} saving={savingGeneral} />
-          {generalError && <p className="text-[10px] sm:text-[11px] font-bold text-rose-500">{generalError}</p>}
+          {generalError && <p className="text-sm font-medium text-brick-600">{generalError}</p>}
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditingGeneral(false)}
               disabled={savingGeneral}
-              className="rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-[11px] font-bold text-[#0D0F23] hover:bg-[#F6F6FB]"
+              className="rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-sm font-medium text-ink hover:bg-canvas"
             >
               {t("common.actions.cancel")}
             </button>
@@ -583,7 +586,7 @@ const copy = async () => {
               type="button"
               onClick={saveGeneral}
               disabled={savingGeneral}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B47FB] px-3 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-[11px] font-bold text-white hover:bg-[#4935E0] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-action px-3 py-1.5 sm:px-4 sm:py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
             >
               {savingGeneral ? <Spinner className="h-3.5 w-3.5" /> : t("article.actions.save")}
             </button>
@@ -723,18 +726,18 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
     <div
       className={`rounded-xl border transition-colors ${
         isSelected
-          ? "border-[#5B47FB]/40 bg-[#EFEDFF]/40"
+          ? "border-accent/40 bg-accent-soft/40"
           : section.status === "failed"
-          ? "border-rose-200 bg-rose-50/30"
-          : "border-[#E4E5F0] bg-white"
+          ? "border-brick-200 bg-brick-50/30"
+          : "border-line bg-surface"
       }`}
     >
       <div className="w-full flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5">
-        <button type="button" onClick={onToggle} className="flex flex-1 items-center gap-2 sm:gap-2.5 text-start min-w-0">
-          <span className="flex h-4.5 w-4.5 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#F3F2FB] text-[9px] sm:text-[10px] font-black text-[#0D0F23] shrink-0">
-            {isFaqSection ? "❓" : (index + 1).toLocaleString(getLocale())}
+        <button type="button" onClick={onToggle} aria-expanded={isOpen} className="flex min-h-7 flex-1 items-center gap-2 sm:gap-2.5 text-start min-w-0">
+          <span className="flex h-4.5 w-4.5 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-sunken text-xs font-semibold text-ink shrink-0">
+            {isFaqSection ? "?" : (index + 1).toLocaleString(getLocale())}
           </span>
-          <span className="text-[10px] sm:text-[11px] font-bold text-[#9A9DB8]">
+          <span className="text-xs font-medium text-muted">
             {isFaqSection ? t("article.sectionType.faq") : t("article.final.section", { index: index + 1 })}
           </span>
         </button>
@@ -752,9 +755,16 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
           />
         )}
 
-        <button type="button" onClick={onToggle}>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-label={section.heading || t("article.final.section", { index: index + 1 })}
+          className="-me-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-sunken"
+        >
           <svg
-            className={`h-4 w-4 text-[#9A9DB8] shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+            className={`h-4 w-4 text-muted shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -768,13 +778,13 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
       </div>
 
       {section.status === "failed" && section.error_message && (
-        <p className="select-text px-3 pb-2 sm:px-4 text-[10px] sm:text-[11px] text-rose-500 leading-5">
+        <p className="select-text px-3 pb-2 sm:px-4 text-sm text-brick-600 leading-5">
           {section.error_message}
         </p>
       )}
 
       {isOpen && section.content && (
-        <div className="border-t border-[#E4E5F0]/70 px-3 py-3 sm:px-4 sm:py-4">
+        <div className="border-t border-line/70 px-3 py-3 sm:px-4 sm:py-4">
           {isEditing ? (
             <div className="space-y-3">
               <HeadingAndBodyEditor
@@ -785,13 +795,13 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
                 onBodyChange={setBodyDraft}
                 saving={savingSection}
               />
-              {sectionError && <p className="text-[9px] sm:text-[10px] font-bold text-rose-500">{sectionError}</p>}
+              {sectionError && <p className="text-sm font-medium text-brick-600">{sectionError}</p>}
               <div className="flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingSectionId(null)}
                   disabled={savingSection}
-                  className="rounded-lg px-3 py-1.5 text-[10px] sm:text-[11px] font-bold text-[#0D0F23] hover:bg-[#F6F6FB]"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink hover:bg-canvas"
                 >
                   {t("common.actions.cancel")}
                 </button>
@@ -799,7 +809,7 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
                   type="button"
                   onClick={saveEdit}
                   disabled={savingSection}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#5B47FB] px-3 py-1.5 text-[10px] sm:text-[11px] font-bold text-white hover:bg-[#4935E0] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3 py-1.5 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                 >
                   {savingSection ? <Spinner className="h-3 w-3" /> : t("article.actions.save")}
                 </button>
@@ -810,7 +820,7 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
               <div className="select-text">
                 {isFaqSection ? (
                   <div className="space-y-3">
-                    <h4 className="text-sm sm:text-base font-black text-[#0D0F23]">{section.heading}</h4>
+                    <h4 className="text-sm sm:text-base font-semibold text-ink">{section.heading}</h4>
                     <FaqAccordion items={parseFaqMarkdown(section.content ?? "")} />
                   </div>
                 ) : (
@@ -823,18 +833,18 @@ const SectionBlock: React.FC<SectionBlockProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectTarget(targetFromSection(section))}
-                    className={`rounded-xl border px-2.5 py-1.5 sm:px-3 text-[10px] sm:text-[11px] font-bold transition-colors ${
-                      isSelected
-                        ? "border-[#5B47FB]/40 bg-[#EFEDFF] text-[#5B47FB]"
-                        : "border-[#E4E5F0] text-[#0D0F23] hover:border-[#5B47FB]/40 hover:text-[#5B47FB]"
-                    }`}
+                    className={`rounded-xl border px-2.5 py-1.5 sm:px-3 text-sm font-medium transition-colors ${
+ isSelected
+ ? "border-accent/40 bg-accent-soft text-accent"
+ : "border-line text-ink hover:border-accent/40 hover:text-accent"
+ }`}
                   >
                     {sectionActionLabel ?? t("article.actions.chat")}
                   </button>
                   <button
                     type="button"
                     onClick={startEdit}
-                    className="rounded-xl border border-[#E4E5F0] px-2.5 py-1.5 sm:px-3 text-[10px] sm:text-[11px] font-bold text-[#0D0F23] hover:border-[#5B47FB]/40 hover:text-[#5B47FB] transition-colors"
+                    className="rounded-xl border border-line px-2.5 py-1.5 sm:px-3 text-sm font-medium text-ink hover:border-accent/40 hover:text-accent transition-colors"
                   >
                     {t("article.sections.editManually")}
                   </button>

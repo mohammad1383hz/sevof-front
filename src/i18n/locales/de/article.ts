@@ -322,7 +322,7 @@ const article: typeof en = {
     "rank": "Rang {count}",
     "notOnPageOne": "Noch nicht auf Seite 1",
     "result": "Was das für Ihren Artikel bedeutet:",
-    "references": "📚 Vertrauenswürdige Quellen zum Zitieren im Artikel",
+    "references": "Vertrauenswürdige Quellen zum Zitieren im Artikel",
     "headings": {
       "one": " · {count} Überschrift",
       "other": " · {count} Überschriften"

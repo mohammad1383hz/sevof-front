@@ -44,11 +44,11 @@ interface ArticleChatDockProps {
  */
 const TypingIndicator: React.FC = () => (
   <div className="flex justify-end">
-    <div className="max-w-[90%] rounded-2xl bg-[#EFEDFF] px-3 py-2.5 text-[#5B47FB]">
+    <div className="max-w-[90%] rounded-2xl bg-accent-soft px-3 py-2.5 text-accent">
       <div className="flex items-center gap-1">
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50 [animation-delay:-0.3s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50 [animation-delay:-0.15s]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5B47FB]/50" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50 [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50 [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-signal/50" />
       </div>
     </div>
   </div>
@@ -239,14 +239,14 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
   /** پیام «هنوز چیزی انتخاب نشده» + لینک انتخاب کل مقاله — در دو جای پنل استفاده می‌شود. */
   const NoTargetHint = () => (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[10px] font-black text-[#B3453A]">
+      <span className="text-xs font-semibold text-brick-600">
         {t("article.chat.selectSection")}
       </span>
-      <span className="text-[10px] font-bold text-[#0D0F23]/40">{t("article.chat.or")}</span>
+      <span className="text-xs font-medium text-muted">{t("article.chat.or")}</span>
       <button
         type="button"
         onClick={handleSelectWholeArticle}
-        className="text-[10px] font-black text-[#5B47FB] underline underline-offset-2 hover:text-[#4935E0]"
+        className="text-sm font-semibold text-accent underline underline-offset-2 hover:text-accent-hover"
       >
         {t("article.chat.selectAll")}
       </button>
@@ -262,7 +262,7 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
       className={`flex h-full min-h-0 flex-col transition-colors ${
-        dragOver ? "bg-[#EFEDFF]/60" : "bg-[#FAFAFE]"
+        dragOver ? "bg-accent-soft/60" : "bg-surface"
       }`}
     >
       {/* هدر: عنوان + دکمه‌ی جمع/باز کردن (همون «دراپ‌داون» فعال/غیرفعال‌سازی) */}
@@ -272,9 +272,9 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
           onClick={onToggleOpen}
           className="flex items-center gap-2 text-start"
         >
-          <span className="text-xs font-black text-[#0D0F23]">💬 {t("article.chat.title")}</span>
+          <span className="text-xs font-semibold text-ink">{t("article.chat.title")}</span>
           <svg
-            className={`h-3.5 w-3.5 text-[#0D0F23]/60 transition-transform ${open ? "" : "rotate-180"}`}
+            className={`h-3.5 w-3.5 text-muted transition-transform ${open ? "" : "rotate-180"}`}
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -287,7 +287,7 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
       {!open && (
         <div className="shrink-0 px-3 pb-2">
           {targetLabel ? (
-            <span className="truncate rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[10px] font-bold text-[#5B47FB]">
+            <span className="truncate rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
               {targetLabel}
             </span>
           ) : (
@@ -297,42 +297,42 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
       )}
 
       {open && (
-        <div className="flex min-h-0 flex-1 flex-col border-t border-[#E4E5F0]">
+        <div className="flex min-h-0 flex-1 flex-col border-t border-line">
           {dragOver && (
-            <div className="mx-3 mt-2 shrink-0 rounded-xl border-2 border-dashed border-[#5B47FB] bg-[#EFEDFF]/60 py-2 text-center text-[10px] font-bold text-[#5B47FB]">
+            <div className="mx-3 mt-2 shrink-0 rounded-xl border-2 border-dashed border-signal bg-accent-soft/60 py-2 text-center text-sm font-medium text-accent">
               {t("article.chat.drop")}
             </div>
           )}
 
           <div ref={listRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5">
             {loadingHistory ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-xs text-[#0D0F23]/70">
+              <div className="flex items-center justify-center gap-2 py-6 text-sm text-ink-soft">
                 <Spinner className="h-4 w-4" /> {t("article.chat.loading")}
               </div>
             ) : messages.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[#0D0F23]/70">
+              <p className="py-6 text-center text-sm text-ink-soft">
                 {t("article.chat.empty")}
               </p>
             ) : (
               messages.map((m) => (
                 <div key={m.id} className={`flex ${m.role === "user" ? "justify-start" : "justify-end"}`}>
                   <div
-                    className={`max-w-[90%] rounded-2xl px-3 py-2 text-[11px] leading-5 ${
-                      m.role === "user" ? "bg-[#F3F2FB] text-[#0D0F23]" : "bg-[#EFEDFF] text-[#0D0F23]"
-                    }`}
+                    className={`max-w-[90%] rounded-2xl px-3 py-2 text-sm leading-5 ${
+ m.role === "user" ? "bg-sunken text-ink" : "bg-accent-soft text-ink"
+ }`}
                   >
                     {m.target_label && (
                       <div
-                        className={`mb-1 text-[10px] font-bold ${
-                          m.role === "user" ? "text-[#0D0F23]/70" : "text-[#5B47FB]"
-                        }`}
+                        className={`mb-1 text-sm font-medium ${
+ m.role === "user" ? "text-ink-soft" : "text-accent"
+ }`}
                       >
                         {TARGET_TYPE_LABELS[m.target_type ?? ""] ?? m.target_type} · {m.target_label}
                       </div>
                     )}
                     <MarkdownView text={m.content} />
                     {m.role === "assistant" && m.applied && (
-                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#EDE3CF] px-2 py-0.5 text-[10px] font-bold text-[#8A6A2F]">
+                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
                         ✓ {t("article.chat.applied")}
                       </div>
                     )}
@@ -344,24 +344,24 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
           </div>
 
           {error && (
-            <div className="mx-3 mb-2 flex shrink-0 items-center justify-between rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] px-3 py-2">
-              <p className="text-[10px] font-bold text-[#B3453A]">{error}</p>
-              <button onClick={() => setError(null)} className="text-[#C97C6E] text-xs">✕</button>
+            <div className="mx-3 mb-2 flex shrink-0 items-center justify-between rounded-xl border border-brick-200 bg-brick-50 px-3 py-2">
+              <p className="text-sm font-medium text-brick-600">{error}</p>
+              <button onClick={() => setError(null)} className="text-brick-600 text-sm">✕</button>
             </div>
           )}
 
-          <div className="shrink-0 space-y-1.5 border-t border-[#E4E5F0] p-2.5">
+          <div className="shrink-0 space-y-1.5 border-t border-line p-2.5">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {targetLabel ? (
                   <>
-                    <span className="truncate rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[10px] font-bold text-[#5B47FB]">
+                    <span className="truncate rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                       {targetLabel}
                     </span>
                     <button
                       type="button"
                       onClick={() => onSelectTarget(null)}
-                      className="shrink-0 text-[10px] font-bold text-[#0D0F23]/70 hover:text-[#B3453A]"
+                      className="shrink-0 text-sm font-medium text-ink-soft hover:text-brick-600"
                     >
                       {t("article.chat.clearTarget")}
                     </button>
@@ -395,13 +395,13 @@ export const ArticleChatDock: React.FC<ArticleChatDockProps> = ({
                   ? t("article.chat.placeholder")
                   : t("article.chat.placeholderEmpty")
               }
-              className="w-full resize-none rounded-xl border border-[#E4E5F0] px-3 py-2 text-[11px] focus:border-[#5B47FB] focus:outline-none disabled:bg-[#F3F2FB] disabled:text-[#9A9DB8]"
+              className="w-full resize-none rounded-xl border border-line px-3 py-2 text-sm focus:border-accent focus:outline-none disabled:bg-sunken disabled:text-muted"
             />
             <button
               type="button"
               onClick={handleSend}
               disabled={!selectedTarget || !message.trim() || sending}
-              className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#5B47FB] text-xs font-bold text-white transition-colors hover:bg-[#4935E0] disabled:opacity-40"
+              className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-signal text-sm font-medium text-on-signal transition-colors hover:bg-signal-hover disabled:opacity-40"
             >
               {sending ? <Spinner className="h-3.5 w-3.5" /> : t("support.reply.send")}
             </button>

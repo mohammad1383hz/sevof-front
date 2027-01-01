@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm";
 import { useNavigate } from "react-router-dom";
 import {
   agentService,
@@ -31,15 +32,15 @@ const change = (current: number | null, previous: number | null | undefined, low
 
 
 const KpiCard: React.FC<{ label: string; value: string; delta?: ReturnType<typeof change>; hint?: string }> = ({ label, value, delta, hint }) => (
-  <div className="min-w-0 rounded-xl border border-[#E4E5F0] bg-white p-3">
-    <p className="truncate text-[11px] text-[#6C7193]">{label}</p>
-    <p className="mt-1 text-lg font-black text-[#0D0F23] sm:text-xl">{value}</p>
+  <div className="min-w-0 rounded-xl border border-line bg-surface p-3">
+    <p className="truncate text-sm text-muted">{label}</p>
+    <p className="mt-1 text-lg font-semibold text-ink sm:text-xl">{value}</p>
     {delta ? (
-      <p className={`mt-0.5 text-[11px] font-bold ${delta.tone === "good" ? "text-[#5B47FB]" : delta.tone === "bad" ? "text-[#B3453A]" : "text-[#9A9DB8]"}`}>
-        <bdi dir="ltr">{delta.text}</bdi> <span className="font-normal text-[#9A9DB8]">{t("growth.gsc.vsPrevious")}</span>
+      <p className={`mt-0.5 text-sm font-medium ${delta.tone === "good" ? "text-accent" : delta.tone === "bad" ? "text-brick-600" : "text-muted"}`}>
+        <bdi dir="ltr">{delta.text}</bdi> <span className="font-normal text-muted">{t("growth.gsc.vsPrevious")}</span>
       </p>
     ) : (
-      hint && <p className="mt-0.5 text-[11px] text-[#9A9DB8]">{hint}</p>
+      hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>
     )}
   </div>
 );
@@ -136,8 +137,9 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
     setActionError(res.message || t("growth.gsc.connectFailed"));
   };
 
-  const disconnectAccount = () => {
-    if (!window.confirm(t("growth.gsc.confirmDisconnectAccount"))) return;
+  const [ask, confirmDialog] = useConfirm();
+  const disconnectAccount = async () => {
+    if (!(await ask({ title: t("growth.gsc.confirmDisconnectAccount"), confirmLabel: t("dashboard.wp.disconnect"), danger: true }))) return;
     run("disconnect-account", async () => {
       const res = await searchConsoleService.disconnectAccount(siteId);
       if (res.success) setProperties(null);
@@ -162,26 +164,27 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
   const previous = data?.site_totals?.previous;
 
   return (
-    <section aria-labelledby="gsc-results-title" className="overflow-hidden rounded-[20px] border border-[#E4E5F0] bg-white shadow-sv p-3.5 sm:p-5 lg:p-6">
+    <section aria-labelledby="gsc-results-title" className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card p-3.5 sm:p-5 lg:p-6">
+      {confirmDialog}
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 id="gsc-results-title" className="text-sm font-bold text-[#0D0F23] sm:text-base">
+          <h2 id="gsc-results-title" className="text-sm font-medium text-ink sm:text-base">
             {t("growth.gsc.title")}
           </h2>
-          <p className="mt-0.5 text-[11px] text-[#9A9DB8] sm:text-xs">
+          <p className="mt-0.5 text-sm text-muted ">
             {t("growth.gsc.subtitle")}
             {data?.property?.last_synced_at && ` · ${t("growth.gsc.updated", { when: formatRelative(data.property.last_synced_at) })}`}
           </p>
           {data?.connection && (
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-[#6C7193]">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
               <span>
-                {t("growth.gsc.accountLabel")} <bdi dir="ltr" className="font-bold text-[#0D0F23]">{data.connection.email ?? t("growth.gsc.accountUnknown")}</bdi>
+                {t("growth.gsc.accountLabel")} <bdi dir="ltr" className="font-medium text-ink">{data.connection.email ?? t("growth.gsc.accountUnknown")}</bdi>
               </span>
               <button
                 type="button"
                 onClick={disconnectAccount}
                 disabled={busyKey !== null}
-                className="font-bold text-[#B3453A] underline-offset-2 hover:underline disabled:opacity-60"
+                className="font-medium text-brick-600 underline-offset-2 hover:underline disabled:opacity-60"
               >
                 {busyKey === "disconnect-account" ? t("growth.gsc.disconnecting") : t("growth.gsc.disconnectAccount")}
               </button>
@@ -193,7 +196,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
             type="button"
             onClick={() => run("sync", () => searchConsoleService.sync(siteId))}
             disabled={busyKey === "sync" || isWorking}
-            className="shrink-0 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] transition-colors hover:bg-[#DDD8FF] disabled:opacity-60 sm:text-xs"
+            className="shrink-0 rounded-lg bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent-hover transition-colors hover:bg-accent-line disabled:opacity-60 "
           >
             {data.property.sync_status === "queued" || data.property.sync_status === "syncing" ? t("growth.gsc.syncing") : t("growth.gsc.sync")}
           </button>
@@ -201,9 +204,9 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       </div>
 
       {actionError && (
-        <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-[11px] text-[#B3453A] sm:text-xs">
+        <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-brick-200 bg-brick-50 p-2.5 text-sm text-brick-600 ">
           <span>{actionError}</span>
-          <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-bold" aria-label={t("growth.gsc.closeMessage")}>
+          <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-medium" aria-label={t("growth.gsc.closeMessage")}>
             ×
           </button>
         </div>
@@ -212,15 +215,15 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       {loading && (
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-busy="true" aria-label={t("growth.gsc.syncing")}>
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl bg-[#F3F2FB] motion-reduce:animate-none" />
+            <div key={i} className="h-20 animate-pulse rounded-xl bg-sunken motion-reduce:animate-none" />
           ))}
         </div>
       )}
 
       {!loading && loadError && (
-        <div className="rounded-xl border border-dashed border-[#E3C4BC] py-6 text-center">
-          <p className="text-xs text-[#B3453A] sm:text-sm">{loadError}</p>
-          <button type="button" onClick={load} className="mt-3 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] sm:text-xs">
+        <div className="rounded-xl border border-dashed border-brick-200 py-6 text-center">
+          <p className="text-sm text-brick-600 ">{loadError}</p>
+          <button type="button" onClick={load} className="mt-3 rounded-lg bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent-hover ">
             {t("growth.gsc.retry")}
           </button>
         </div>
@@ -228,11 +231,11 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
 
       {/* ── وصل نیست: توضیح ارزش و دکمه‌ی اتصال ── */}
       {!loading && data && !connected && (
-        <div className="rounded-xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/60 p-4">
-          <p className="text-xs font-bold leading-6 text-[#0D0F23] sm:text-sm">
+        <div className="rounded-xl border border-line/70 bg-sunken/60 p-4">
+          <p className="text-sm font-medium leading-6 text-ink ">
             {data.connection?.status ? t("growth.gsc.reconnect") : t("growth.gsc.connectPitch")}
           </p>
-          <ul className="mt-2 space-y-1.5 text-[11px] leading-6 text-[#3B3F5C] sm:text-xs">
+          <ul className="mt-2 space-y-1.5 text-sm leading-6 text-ink-soft ">
             <li>• {t("growth.gsc.benefit1")}</li>
             <li>• {t("growth.gsc.benefit2")}</li>
             <li>• {t("growth.gsc.benefit3")}</li>
@@ -241,24 +244,24 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
             type="button"
             onClick={connect}
             disabled={busyKey === "connect"}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white shadow-sm shadow-[#5B47FB]/25 hover:bg-[#4935E0] disabled:opacity-60"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-sm font-semibold text-on-action shadow-sm hover:bg-action-hover disabled:opacity-60"
           >
             {busyKey === "connect" ? t("growth.gsc.redirecting") : t("growth.gsc.connect")}
           </button>
-          <p className="mt-2 text-[11px] text-[#9A9DB8]">{t("growth.gsc.readOnly")}</p>
+          <p className="mt-2 text-sm text-muted">{t("growth.gsc.readOnly")}</p>
         </div>
       )}
 
       {/* ── وصل است ولی سایت انتخاب نشده ── */}
       {!loading && data && connected && !data.property && (
-        <div className="rounded-xl border border-[#E4E5F0] p-4">
-          <p className="text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.pickProperty")}</p>
-          {properties === null && <p className="mt-2 text-xs text-[#9A9DB8]">{t("growth.gsc.loadingList")}</p>}
+        <div className="rounded-xl border border-line p-4">
+          <p className="text-sm font-medium text-ink ">{t("growth.gsc.pickProperty")}</p>
+          {properties === null && <p className="mt-2 text-sm text-muted">{t("growth.gsc.loadingList")}</p>}
           {propertiesError && (
-            <p role="alert" className="mt-2 text-xs leading-6 text-[#B3453A]">{propertiesError} {t("growth.gsc.reconnectHint")}</p>
+            <p role="alert" className="mt-2 text-sm leading-6 text-brick-600">{propertiesError} {t("growth.gsc.reconnectHint")}</p>
           )}
           {properties?.length === 0 && !propertiesError && (
-            <p className="mt-2 text-xs leading-6 text-[#B3453A]">{t("growth.gsc.noProperties")}</p>
+            <p className="mt-2 text-sm leading-6 text-brick-600">{t("growth.gsc.noProperties")}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
             {properties?.map((p) => (
@@ -268,7 +271,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                 dir="ltr"
                 disabled={busyKey !== null}
                 onClick={() => run(`property:${p.property_url}`, () => searchConsoleService.selectProperty(siteId, p.property_url))}
-                className="rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-xs text-[#0D0F23] hover:border-[#5B47FB] hover:bg-[#EFEDFF]/40 disabled:opacity-60"
+                className="rounded-lg border border-line px-3 py-1.5 text-sm text-ink hover:border-accent hover:bg-accent-soft/40 disabled:opacity-60"
               >
                 {p.property_url}
               </button>
@@ -278,10 +281,10 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       )}
 
       {!loading && data?.property?.sync_status === "failed" && (
-        <div role="alert" className="mb-3 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-[11px] leading-6 text-[#B3453A] sm:text-xs">
+        <div role="alert" className="mb-3 rounded-xl border border-brick-200 bg-brick-50 p-2.5 text-sm leading-6 text-brick-600 ">
           {t("growth.gsc.syncFailed")}
           {data.property.last_sync_error && (
-            <span dir="auto" className="mt-1 block break-words text-[10px] opacity-80 sm:text-[11px]">
+            <span dir="auto" className="mt-1 block break-words text-xs opacity-80 sm:text-xs">
               {data.property.last_sync_error}
             </span>
           )}
@@ -292,7 +295,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       {!loading && data?.property && current && (
         <div className="space-y-4">
           {articles && articles.with_data > 0 && (
-            <p className="rounded-xl bg-[#EFEDFF]/60 p-3 text-xs font-bold leading-6 text-[#4935E0] sm:text-sm">
+            <p className="rounded-xl bg-accent-soft/60 p-3 text-sm font-medium leading-6 text-accent-hover ">
               {t("growth.gsc.headline", { clicks: articles.clicks })}
               {articles.previous_clicks != null && articles.previous_clicks > 0 && articles.clicks > articles.previous_clicks
                 ? ` ${t("growth.gsc.headlineMore", { clicks: articles.clicks - articles.previous_clicks })}`
@@ -318,31 +321,31 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
           {/* ── فرصت‌های به‌روزرسانی ── */}
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.opportunitiesTitle")}</h3>
+              <h3 className="text-sm font-medium text-ink ">{t("growth.gsc.opportunitiesTitle")}</h3>
               {data.opportunities.length > 0 && (
-                <span className="rounded-full bg-[#EFEDFF] px-2.5 py-0.5 text-[11px] font-bold text-[#5B47FB]">{t("growth.gsc.opportunitiesCount", { count: data.opportunities.length })}</span>
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">{t("growth.gsc.opportunitiesCount", { count: data.opportunities.length })}</span>
               )}
             </div>
 
             {data.opportunities.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#E4E5F0] px-4 py-5 text-center text-[11px] leading-6 text-[#9A9DB8] sm:text-xs">
+              <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm leading-6 text-muted ">
                 {t("growth.gsc.noOpportunities")}
               </p>
             ) : (
               <ul className="space-y-2">
                 {data.opportunities.map((o) => (
-                  <li key={o.id} className="flex flex-col gap-2 rounded-xl border border-[#E4E5F0] p-3 sm:flex-row sm:items-center">
+                  <li key={o.id} className="flex flex-col gap-2 rounded-xl border border-line p-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-xs font-bold leading-6 text-[#0D0F23] sm:text-sm" title={o.title}>
+                      <p className="line-clamp-2 text-sm font-medium leading-6 text-ink " title={o.title}>
                         {o.title}
                       </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6C7193]">
-                        <span className="rounded-full bg-[#FFF4D6] px-2 py-0.5 font-bold text-[#8A6100]">{REASON_LABEL[o.reason]}</span>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+                        <span className="rounded-full bg-signal-soft px-2 py-0.5 font-medium text-signal-text">{REASON_LABEL[o.reason]}</span>
                         <span>{t("growth.gsc.position", { position: faPos(o.position) })}</span>
                         <span>· {t("growth.gsc.impressionsCount", { count: o.impressions })}</span>
                         <span>· {t("growth.gsc.clicksCount", { count: o.clicks })}</span>
                       </div>
-                      <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
+                      <p className="mt-1 text-sm leading-5 text-muted">
                         {REASON_HINT[o.reason]} {t("growth.gsc.potential", { clicks: o.potential_clicks })}
                       </p>
                       {promptFor === o.id ? (
@@ -353,7 +356,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                           maxLength={1000}
                           autoFocus
                           placeholder={t("growth.gsc.promptPlaceholder")}
-                          className="mt-2 w-full rounded-xl border border-[#E4E5F0] bg-white p-2 text-[11px] leading-6 text-[#3B3F5C] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+                          className="mt-2 w-full rounded-xl border border-line bg-surface p-2 text-sm leading-6 text-ink-soft placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/30"
                         />
                       ) : (
                         <button
@@ -362,7 +365,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                             setPromptFor(o.id);
                             setPromptText("");
                           }}
-                          className="mt-1 text-[11px] font-bold text-[#5B47FB] hover:underline"
+                          className="mt-1 py-1 text-sm font-medium text-accent hover:underline"
                         >
                           {t("growth.gsc.addPrompt")}
                         </button>
@@ -381,10 +384,10 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                           }
                         })
                       }
-                      className="shrink-0 rounded-xl bg-[#5B47FB] px-3.5 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-60 sm:text-xs"
+                      className="shrink-0 rounded-xl bg-action px-3.5 py-2 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-60 "
                     >
                       {busyKey === `refresh:${o.id}` ? t("growth.gsc.starting") : t("growth.gsc.updateArticle")}
-                      <span className="block text-[10px] font-normal opacity-80">
+                      <span className="block text-xs font-normal opacity-80">
                         {t("growth.gsc.creditEstimate", { credits: o.estimate.min === o.estimate.max ? fa(o.estimate.max) : `${fa(o.estimate.min)}–${fa(o.estimate.max)}` })}
                       </span>
                     </button>
@@ -394,10 +397,10 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
             )}
 
             {/* ── اتوماسیون ── */}
-            <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/60 p-3">
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-line/70 bg-sunken/60 p-3">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[#0D0F23]">{t("growth.gsc.autoRefresh")}</p>
-                <p className="mt-0.5 text-[11px] leading-6 text-[#6C7193]">
+                <p className="text-sm font-medium text-ink">{t("growth.gsc.autoRefresh")}</p>
+                <p className="mt-0.5 text-sm leading-6 text-muted">
                   {!data.automation.has_paid_plan
                     ? t("growth.gsc.autoProOnly")
                     : data.automation.auto_publish
@@ -413,7 +416,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                   label={t("growth.gsc.autoRefreshToggle")}
                 />
               ) : (
-                <button type="button" onClick={() => navigate("/subscription")} className="shrink-0 rounded-lg bg-[#5B47FB] px-3 py-1.5 text-[11px] font-bold text-white">
+                <button type="button" onClick={() => navigate("/subscription")} className="shrink-0 rounded-lg bg-action px-3 py-1.5 text-sm font-medium text-on-action">
                   {t("growth.gsc.upgrade")}
                 </button>
               )}
@@ -423,16 +426,16 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
           {/* ── جستجوهای بی‌صفحه: موضوع مقاله‌ی تازه ── */}
           {!!data.query_opportunities?.length && (
             <div>
-              <h3 className="text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.queriesTitle")}</h3>
-              <p className="mb-2 mt-0.5 text-[11px] leading-6 text-[#6C7193]">
+              <h3 className="text-sm font-medium text-ink ">{t("growth.gsc.queriesTitle")}</h3>
+              <p className="mb-2 mt-0.5 text-sm leading-6 text-muted">
                 {t("growth.gsc.queriesBody")}
               </p>
               <ul className="flex flex-wrap gap-1.5">
                 {data.query_opportunities.map((q) => (
-                  <li key={q.query} className="rounded-full border border-[#E4E5F0] bg-white px-2.5 py-1 text-[11px] text-[#0D0F23]">
-                    {q.question && <span className="me-1 rounded-full bg-[#FFF4D6] px-1.5 font-bold text-[#8A6100]">{t("growth.gsc.question")}</span>}
+                  <li key={q.query} className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink">
+                    {q.question && <span className="me-1 rounded-full bg-sunken px-1.5 font-medium text-ink-soft">{t("growth.gsc.question")}</span>}
                     {q.query}
-                    <span className="ms-1 text-[#6C7193]">
+                    <span className="ms-1 text-muted">
                       ({t("growth.gsc.queryStats", { impressions: fa(q.impressions), position: faPos(q.best_position) })})
                     </span>
                   </li>
@@ -441,7 +444,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
               <button
                 type="button"
                 onClick={() => navigate(`/dashboard?site=${siteId}`)}
-                className="mt-2 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] hover:bg-[#DDD8FF] sm:text-xs"
+                className="mt-2 rounded-lg bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent-hover hover:bg-accent-line "
               >
                 {t("growth.gsc.makeIdeas")}
               </button>
@@ -451,17 +454,17 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
           {/* ── تاریخچه‌ی به‌روزرسانی‌ها ── */}
           {data.refreshes.length > 0 && (
             <div>
-              <h3 className="mb-2 text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.refreshesTitle")}</h3>
+              <h3 className="mb-2 text-sm font-medium text-ink ">{t("growth.gsc.refreshesTitle")}</h3>
               <ul className="space-y-2">
                 {data.refreshes.map((r: ArticleRefreshSummary) => (
-                  <li key={r.id} className="rounded-xl border border-[#E4E5F0] p-3">
+                  <li key={r.id} className="rounded-xl border border-line p-3">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#0D0F23] sm:text-sm" title={r.article_title ?? ""}>
+                        <p className="truncate text-sm font-medium text-ink " title={r.article_title ?? ""}>
                           {r.article_title ?? t("growth.gsc.article")}
                         </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6C7193]">
-                          <span className={`rounded-full px-2 py-0.5 font-bold ${STATUS_LABEL[r.status].cls}`}>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+                          <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_LABEL[r.status].cls}`}>
                             {BUSY_STATUSES.includes(r.status) && (
                               <span className="me-1 inline-block h-2 w-2 animate-pulse rounded-full bg-current align-middle motion-reduce:animate-none" />
                             )}
@@ -469,8 +472,8 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                           </span>
                           {r.trigger === "agent" && <span>{t("growth.gsc.automation")}</span>}
                           {r.reason === "inbound_link" && (
-                            <span className="rounded-full bg-[#EFEDFF] px-2 py-0.5 font-bold text-[#4935E0]" title={r.summary ?? ""}>
-                              🔗 {t("growth.reason.inbound_link")}
+                            <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium text-accent-hover" title={r.summary ?? ""}>
+                              {t("growth.reason.inbound_link")}
                             </span>
                           )}
                           {r.changed_sections > 0 && <span>· {t("growth.gsc.sections", { count: r.changed_sections })}</span>}
@@ -484,25 +487,25 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                           <button
                             type="button"
                             onClick={() => setPreviewId(r.id)}
-                            className="rounded-lg bg-[#5B47FB] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#4935E0] sm:text-xs"
+                            className="rounded-lg bg-action px-3 py-1.5 text-sm font-medium text-on-action hover:bg-action-hover "
                           >
                             {t("growth.gsc.previewPublish")}
                           </button>
                         )}
                         {r.status === "applied" && (
                           <>
-                            <button type="button" onClick={() => setPreviewId(r.id)} className="rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] sm:text-xs">
+                            <button type="button" onClick={() => setPreviewId(r.id)} className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft ">
                               {t("growth.gsc.changes")}
                             </button>
                             <button
                               type="button"
                               disabled={busyKey !== null}
-                              onClick={() => {
-                                if (window.confirm(t("growth.gsc.confirmRevert"))) {
+                              onClick={async () => {
+                                if (await ask({ title: t("growth.gsc.confirmRevert"), confirmLabel: t("growth.gsc.revert") })) {
                                   run(`revert:${r.id}`, () => searchConsoleInsightsService.revertRefresh(siteId, r.id));
                                 }
                               }}
-                              className="rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-60 sm:text-xs"
+                              className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-60 "
                             >
                               {t("growth.gsc.revert")}
                             </button>
@@ -513,7 +516,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                             type="button"
                             disabled={busyKey !== null}
                             onClick={() => run(`discard:${r.id}`, () => searchConsoleInsightsService.discardRefresh(siteId, r.id))}
-                            className="rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-60 sm:text-xs"
+                            className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-60 "
                           >
                             {t("growth.gsc.remove")}
                           </button>
@@ -521,7 +524,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                       </div>
                     </div>
                     {BUSY_STATUSES.includes(r.status) && <RefreshProgress status={r.status} stage={r.stage} since={r.stage_started_at ?? r.created_at} />}
-                    {r.error && <p className="mt-2 text-[11px] leading-5 text-[#B3453A]">{r.error}</p>}
+                    {r.error && <p className="mt-2 text-sm leading-5 text-brick-600">{r.error}</p>}
                   </li>
                 ))}
               </ul>
@@ -531,27 +534,27 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
           {/* ── عملکرد مقاله‌ها ── */}
           {articles && articles.items.length > 0 && (
             <div>
-              <h3 className="mb-2 text-xs font-bold text-[#0D0F23] sm:text-sm">{t("growth.gsc.yourArticles")}</h3>
-              <ul className="divide-y divide-[#E4E5F0]/70 rounded-xl border border-[#E4E5F0]">
+              <h3 className="mb-2 text-sm font-medium text-ink ">{t("growth.gsc.yourArticles")}</h3>
+              <ul className="divide-y divide-line/70 rounded-xl border border-line">
                 {visibleArticles.map((a) => {
                   const delta = change(a.clicks, a.previous_clicks);
                   return (
                     <li key={`${a.type}-${a.id}`} className="grid gap-1 p-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
                       <div className="min-w-0">
                         {a.url ? (
-                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="line-clamp-1 text-xs font-bold text-[#0D0F23] hover:text-[#5B47FB] sm:text-sm">
+                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="line-clamp-1 text-sm font-medium text-ink hover:text-accent ">
                             {a.title}
                           </a>
                         ) : (
-                          <p className="line-clamp-1 text-xs font-bold text-[#0D0F23] sm:text-sm">{a.title}</p>
+                          <p className="line-clamp-1 text-sm font-medium text-ink ">{a.title}</p>
                         )}
-                        {a.top_query && <p className="mt-0.5 truncate text-[11px] text-[#9A9DB8]">{t("growth.gsc.topQuery", { query: a.top_query })}</p>}
+                        {a.top_query && <p className="mt-0.5 truncate text-sm text-muted">{t("growth.gsc.topQuery", { query: a.top_query })}</p>}
                       </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#6C7193]">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
                         <span>
-                          <b className="text-[#0D0F23]">{fa(a.clicks)}</b> {t("growth.gsc.clicksWord")}
+                          <b className="text-ink">{fa(a.clicks)}</b> {t("growth.gsc.clicksWord")}
                           {delta && (
-                            <span className={`ms-1 font-bold ${delta.tone === "good" ? "text-[#5B47FB]" : delta.tone === "bad" ? "text-[#B3453A]" : ""}`}><bdi dir="ltr">{delta.text}</bdi></span>
+                            <span className={`ms-1 font-medium ${delta.tone === "good" ? "text-accent" : delta.tone === "bad" ? "text-brick-600" : ""}`}><bdi dir="ltr">{delta.text}</bdi></span>
                           )}
                         </span>
                         <span>{t("growth.gsc.impressionsCount", { count: a.impressions })}</span>
@@ -566,7 +569,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
                 <button
                   type="button"
                   onClick={() => setShowAllArticles((v) => !v)}
-                  className="mt-2 w-full rounded-xl border border-[#E4E5F0] py-2 text-[11px] font-bold text-[#4935E0] hover:bg-[#EFEDFF]/50 sm:text-xs"
+                  className="mt-2 w-full rounded-xl border border-line py-2 text-sm font-medium text-accent-hover hover:bg-accent-soft/50 "
                 >
                   {showAllArticles ? t("growth.gsc.showLess") : t("growth.gsc.showAll", { count: articles.items.length })}
                 </button>
@@ -575,7 +578,7 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
           )}
 
           {articles && articles.count > 0 && articles.with_data === 0 && (
-            <p className="rounded-xl border border-dashed border-[#E4E5F0] px-4 py-5 text-center text-[11px] leading-6 text-[#9A9DB8] sm:text-xs">
+            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm leading-6 text-muted ">
               {t("growth.gsc.noDataYet")}
             </p>
           )}
@@ -583,10 +586,10 @@ const SearchConsoleResultsPanel: React.FC<SearchConsoleResultsPanelProps> = ({ s
       )}
 
       {!loading && data?.property && !current && data.property.sync_status !== "failed" && (
-        <div className="rounded-xl border border-dashed border-[#E4E5F0] px-4 py-8 text-center text-xs text-[#6C7193]">
+        <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
           {isWorking ? (
             <>
-              <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-[#E4E5F0] border-t-[#5B47FB] motion-reduce:animate-none" />
+              <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent motion-reduce:animate-none" />
               {t("growth.gsc.fetching")}
             </>
           ) : (

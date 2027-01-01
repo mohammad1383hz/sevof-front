@@ -149,10 +149,10 @@ const OtpInput: React.FC<OtpInputProps> = ({
         const filled = digit !== "";
 
         const tone = hasError
-          ? "border-rose-400 bg-rose-50 text-rose-700 focus:border-rose-500 focus:ring-rose-200"
+          ? "border-brick-400 bg-brick-50 text-brick-700 focus:border-brick-500 focus:ring-brick-200"
           : filled
-          ? "border-[#5B47FB]/60 bg-[#D9D4FF]/60 text-[#4935E0] focus:border-[#5B47FB] focus:ring-[#5B47FB]/20"
-          : "border-[#E4E5F0] bg-[#FAFAFE] text-[#0D0F23] focus:border-[#5B47FB] focus:ring-[#5B47FB]/20";
+          ? "border-accent/60 bg-accent-line/60 text-accent-hover focus:border-accent focus:ring-accent/20"
+          : "border-line bg-surface text-ink focus:border-accent focus:ring-accent/20";
 
         return (
           <input
@@ -171,7 +171,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
             onPaste={handlePaste}
             onFocus={(e) => handleFocus(i, e)}
             onClick={(e) => placeCaretAtEnd(e.currentTarget)}
-            className={`h-12 min-w-0 max-w-[52px] flex-1 rounded-xl border-2 text-center text-xl font-bold shadow-sm outline-none transition-[transform,box-shadow,border-color,background-color] duration-150 focus:ring-4 focus:-translate-y-0.5 motion-reduce:transition-none motion-reduce:focus:translate-y-0 sm:h-14 sm:text-2xl caret-[#5B47FB] selection:bg-transparent read-only:cursor-not-allowed read-only:opacity-70 ${tone}`}
+            className={`h-12 min-w-0 max-w-[52px] flex-1 rounded-xl border-2 text-center text-xl font-medium shadow-sm outline-none transition-[transform,box-shadow,border-color,background-color] duration-150 focus:ring-4 focus:-translate-y-0.5 motion-reduce:transition-none motion-reduce:focus:translate-y-0 sm:h-14 sm:text-2xl caret-accent selection:bg-transparent read-only:cursor-not-allowed read-only:opacity-70 ${tone}`}
           />
         );
       })}

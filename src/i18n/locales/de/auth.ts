@@ -1,7 +1,19 @@
 import type en from "../en/auth";
 
 const auth: typeof en = {
+  "signup": {
+    "title": "Konto erstellen",
+    "subtitle": "Kostenlos starten mit Ihrer Gmail-, Yahoo-, Outlook- oder iCloud-Adresse.",
+    "submit": "Konto erstellen",
+    "button": "Registrieren",
+    "google": "Mit Google registrieren",
+    "passwordHint": "Mindestens 8 Zeichen",
+    "haveAccount": "Sie haben schon ein Konto?"
+  },
   "login": {
+    "submit": "Anmelden",
+    "google": "Mit Google anmelden",
+    "noAccount": "Neu bei Sevof?",
     "trustedBy": "Über {count} Kunden vertrauen uns",
     "trustedCount": "1.000",
     "googleSigningIn": "Anmeldung mit Google läuft …",
@@ -21,6 +33,8 @@ const auth: typeof en = {
     "digitAria": "Ziffer {index} von {total}"
   },
   "email": {
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "eyebrow": "// Weiter mit E-Mail",
     "title": "Passwort eingeben",
     "forAccount": "für {email}",
@@ -57,7 +71,10 @@ const auth: typeof en = {
     "emailCodeIncomplete": "Bitte geben Sie alle 6 Ziffern des Codes ein.",
     "codeWrong": "Dieser Code ist nicht korrekt.",
     "resendFailed": "Der Code konnte nicht erneut gesendet werden. Bitte versuchen Sie es noch einmal.",
-    "passwordShort": "Ihr Passwort muss mindestens 6 Zeichen lang sein."
+    "passwordShort": "Ihr Passwort muss mindestens 8 Zeichen lang sein.",
+    "accountExists": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melden Sie sich stattdessen mit Ihrem Passwort oder mit Google an.",
+    "accountMissing": "Zu dieser E-Mail-Adresse haben wir kein Konto gefunden. Prüfen Sie die Adresse oder registrieren Sie sich.",
+    "googleUnavailable": "Die Google-Anmeldung wurde nicht geladen. Prüfen Sie Ihre Verbindung oder Ihren Werbeblocker und drücken Sie erneut."
   },
   "profile": {
     "title": "Ihr Konto",

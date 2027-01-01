@@ -47,7 +47,7 @@ const category: typeof en = {
     "sending": "Enviando a tu sitio."
   },
   "page": {
-    "title": "SEO de categorías y marcas",
+    "title": "Páginas de categorías y marcas",
     "intro": "Para cada página de categoría, colección o marca, Sevof escribe texto SEO, un título y una meta descripción para Google y preguntas frecuentes, basándose en sus productos y en las búsquedas para las que Google ya muestra la página. Nada se publica sin tu aprobación.",
     "freeTrial": "En el plan gratuito puedes probarlo en {count} categorías",
     "freeLeft": " (quedan {count})",

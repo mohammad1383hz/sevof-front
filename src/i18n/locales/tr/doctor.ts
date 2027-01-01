@@ -24,7 +24,7 @@ const doctor: typeof en = {
     "reviewSingle": "✓ Öneriyi önce siz görür ve düzenleyebilirsiniz; “Siteye uygula”ya tıklayana kadar hiçbir şey değişmez. Uygulandıktan sonra tek tıkla geri alınır.",
     "reviewBulk": "✓ {count} öğe için öneriler hazırlanır; inceledikten sonra “Tümünü uygula” onları sitenize gönderir. Her değişiklik ayrı ayrı geri alınabilir.",
     "starting": "Başlatılıyor…",
-    "buildAi": "✨ Yapay zekâyla oluştur",
+    "buildAi": "Yapay zekâyla oluştur",
     "start": "Düzeltmeye başla",
     "cost": "Yaklaşık {credits} kredi",
     "cancel": "İptal"
@@ -44,7 +44,7 @@ const doctor: typeof en = {
     "version": "Mevcut sürümünüz {current}; tüm düzeltmeler için {required} veya daha yeni sürüm gerekir.",
     "downloadNew": "Eklentinin yeni sürümünü indir",
     "download": "Sevof Connector eklentisini indir",
-    "downloadButton": "⬇ Eklentiyi indir",
+    "downloadButton": "Eklentiyi indir",
     "install": "WordPress'e kurun",
     "installBody": "Başlangıç → Eklentiler → Yeni ekle → Eklenti yükle → dosyayı seçip “Şimdi kur” → “Etkinleştir”.",
     "installReplace": " Değiştirmek isteyip istemediğiniz sorulursa “Mevcut olanı yüklenenle değiştir”i seçin; bağlantınız ve ayarlarınız korunur.",
@@ -77,7 +77,6 @@ const doctor: typeof en = {
     },
     "pagesIssues": "{pages} sayfa · {issues} sorun",
     "reversible": "Geri alınabilir",
-    "result": "Check-up sonucu",
     "summary": "Sevof Doktoru {pages} inceledi ve {issues} buldu.",
     "pages": {
       "one": "{count} sayfa",
@@ -86,7 +85,7 @@ const doctor: typeof en = {
     "better": "▲ Son taramadan {count} puan daha iyi",
     "worse": "▼ Son taramadan {count} puan daha düşük",
     "same": "Son taramayla aynı",
-    "basicsTitle": "🚨 Sitenizin adı bile Google'da neden görünmeyebilir",
+    "basicsTitle": "Sitenizin adı bile Google'da neden görünmeyebilir",
     "weFix": "Sevof bunu düzeltir",
     "stoppedEarly": "Tarama erken bitti:",
     "unresponsive": "Siteniz arka arkaya birkaç sayfada zamanında (12–20 saniye) yanıt vermedi. Bu, sitenizin en önemli sorunu; Google da bu yavaşlığı görüyor. {count} sayfa incelendi.",
@@ -100,11 +99,8 @@ const doctor: typeof en = {
     "coverageMore": ". Geri kalanındaki sorunları bulmak için daha büyük bir tarama çalıştırın.",
     "fullScan": "Tüm sayfaların tam taraması",
     "scanPages": "{count} sayfa tara",
-    "fullScanLocked": "🔒 Paketle tam tarama",
-    "autoFix": "🤖 Bunları Sevof kendisi düzeltir",
-    "autoFixReady": "Tek tıkla, SEO bilgisi gerekmeden",
-    "autoFixConnect": "Tek tıkla, siteniz Sevof'a bağlandığında",
-    "guided": "🧭 Adım adım yapay zekâ rehberleriyle",
+    "fullScanLocked": "Paketle tam tarama",
+    "guided": "Adım adım yapay zekâ rehberleriyle",
     "guidedBody": "Hosting, hız ve tema gibi şeyler; tam olarak ne yapmanız gerektiğini söyleriz →"
   },
   "checks": {
@@ -162,7 +158,7 @@ const doctor: typeof en = {
     "maxPages": "{count} sayfaya kadar",
     "needPlan": "{count} sayfadan fazlasını taramak için paket gerekir ·",
     "enterRange": "{min} ile {max} arasında bir sayı girin.",
-    "start": "✨ Ücretsiz check-up'ı başlat",
+    "start": "Ücretsiz check-up'ı başlat",
     "freeNote": "Ücretsiz · paket gerekmez · {time}",
     "checksTitle": "Neleri kontrol ediyorum",
     "polite": "Sitenizin robots.txt dosyasına uyulur ve sunucunuzu yormamak için nazikçe tararım. Siz bir düzeltmeyi onaylayana kadar sitenizde hiçbir şey değişmez."
@@ -198,10 +194,10 @@ const doctor: typeof en = {
     "notices": "Öneriler",
     "broken": "Bozuk sayfalar",
     "avg": "Ort. yanıt",
-    "timeouts": "⚠️ Siteniz {count} sayfada zamanında (12–20 saniye) yanıt vermedi. Böyle devam ederse taramayı erken bitirip bu yavaşlığı en önemli sorun olarak raporlayacağım; beklemenize gerek yok.",
+    "timeouts": "Siteniz {count} sayfada zamanında (12–20 saniye) yanıt vermedi. Böyle devam ederse taramayı erken bitirip bu yavaşlığı en önemli sorun olarak raporlayacağım; beklemenize gerek yok.",
     "feed": "Canlı tarayıcı günlüğü",
     "stopping": "Durduruluyor…",
-    "stop": "⏹ Durdur ve {count} sayfanın sonuçlarını gör",
+    "stop": "Durdur ve {count} sayfanın sonuçlarını gör",
     "cancel": "Taramayı iptal et",
     "stopHint": "Şimdiye kadar okunan sayfalar analiz edilir; geri kalanını beklemenize gerek yok.",
     "polite": "robots.txt'ye uyulur ve sunucunuzu yormamak için istekler aralıklı gönderilir. Sayfayı kapatabilirsiniz; tarama arka planda devam eder."
@@ -268,7 +264,7 @@ const doctor: typeof en = {
     "arabicMeta": " ve SEO başlığı/açıklamasındaki",
     "apply": "Siteye uygula",
     "dismiss": "Yoksay",
-    "regenerate": "✨ Yapay zekâyla yeni metin (kredi kullanır)",
+    "regenerate": "Yapay zekâyla yeni metin (kredi kullanır)",
     "coveredBy": "Bu sayfadaki başka bir öğeyle birlikte düzeltildi",
     "applied": "Sitenize uygulandı",
     "revert": "Geri al",
@@ -298,8 +294,8 @@ const doctor: typeof en = {
       "other": "{count} ürün → Ürün Sayfası SEO'sunda düzelt"
     },
     "waiting": {
-      "one": "✨ Sevof {count} öğeyi kendisi düzeltir",
-      "other": "✨ Sevof {count} öğeyi kendisi düzeltir"
+      "one": "Sevof {count} öğeyi kendisi düzeltir",
+      "other": "Sevof {count} öğeyi kendisi düzeltir"
     },
     "connectFirst": "Önce eklentiyi bağlayın",
     "connectShopifyFirst": "Önce Shopify mağazanızı bağlayın",
@@ -309,7 +305,7 @@ const doctor: typeof en = {
     "prev": "Önceki",
     "pageOf": "Sayfa {current}/{last}",
     "next": "Sonraki",
-    "title": "SEO Doktoru 🩺",
+    "title": "SEO Doktoru",
     "subtitle": "Sitenizin SEO sorunlarını bulup analiz ediyor ve elimizden geldiğince kendimiz düzeltiyoruz.",
     "rescan": "Yeniden tara",
     "pagesShort": {
@@ -323,22 +319,18 @@ const doctor: typeof en = {
     "scanFailed": "Tarama tamamlanmadı",
     "close": "Kapat",
     "ok": "Tamam",
-    "startHere": "🎯 Buradan başlayın — puanınıza en büyük etki",
+    "startHere": "Buradan başlayın — puanınıza en büyük etki",
     "guide": "Yapay zekâ rehberi",
     "allIssues": "Tüm sorunlar",
     "byImportance": "· önem sırasına göre",
-    "noneInCategory": "Bu kategoride sorun bulunamadı. 🎉"
+    "noneInCategory": "Bu kategoride sorun bulunamadı."
   },
   "results": {
     "ringAria": "SEO sağlık puanı 100 üzerinden {score}",
-    "of100": "/ 100",
     "unknown": "Bilinmiyor",
     "healthy": "Sağlıklı",
     "hasIssue": "Sorun var",
     "score": "Site SEO sağlık puanı",
-    "summary": "{pages} sayfa, {images} görsel ve {links} dış bağlantı incelendi ve {issues} sorun bulundu.",
-    "noChange": "Son taramadan beri değişiklik yok",
-    "fewer": " · {count} sorun daha az",
     "pagesChecked": "İncelenen sayfalar",
     "robotsBlocked": "{count} sayfa robots tarafından engellendi",
     "indexable": "Google'da dizine eklenebilir",
@@ -357,9 +349,10 @@ const doctor: typeof en = {
     "sitemapSlow": "Site zamanında yanıt vermedi; bir sonraki taramada yeniden kontrol edilecek",
     "real404": "Yanlış URL'ler için gerçek bir 404 sayfası",
     "unknownChecks": "Bu site için yönlendirme kontrolleri yapılamadı.",
-    "all": "🩺 Tüm sorunlar",
+    "all": "Tüm sorunlar",
     "inCategories": "5 kategoride",
-    "noIssues": "Sorun yok"
+    "noIssues": "Sorun yok",
+    "details": "Tam rapor"
   },
   "category": {
     "technical": "Teknik",
@@ -377,7 +370,7 @@ const doctor: typeof en = {
     "howMany": "Kaç sayfa kontrol edilsin?",
     "sizeAria": "Tarama boyutu",
     "last": "Son tarama",
-    "withPlan": "🔒 Paketle",
+    "withPlan": "Paketle",
     "custom": "Özel sayı",
     "example": "ör. {count}",
     "pagesWord": "sayfa",
@@ -418,7 +411,7 @@ const doctor: typeof en = {
     "noCredit": "Kredi bitti ve ajan durdu",
     "failed": "Ajan bir hatayla durdu",
     "stopped": "Tedavi isteğiniz üzerine durduruldu",
-    "done": "Sitenizin tedavisi tamamlandı 🎉",
+    "done": "Sitenizin tedavisi tamamlandı",
     "applied": {
       "one": "{count} değişiklik uygulandı",
       "other": "{count} değişiklik uygulandı"
@@ -475,7 +468,7 @@ const doctor: typeof en = {
     "request": "Bu sorun için yapay zekâ rehberi",
     "cost": "· yaklaşık {credits} kredi",
     "generating": "Sevof Doktoru bu sayfayı inceliyor ve bir çözüm yazıyor…",
-    "title": "✨ Yapay zekâ rehberi",
+    "title": "Yapay zekâ rehberi",
     "code": "Kullanıma hazır kod",
     "copied": "Kopyalandı ✓",
     "copy": "Kopyala"

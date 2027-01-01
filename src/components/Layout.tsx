@@ -1,5 +1,6 @@
 // src/components/Layout.tsx
 import React, { useState, useEffect } from "react";
+import { getLastSite, setLastSite } from "../utils/lastSite";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import type {
@@ -9,12 +10,13 @@ import type {
   SidebarView,
   ShopStatus,
 } from "./Sidebar";
-import { SidebarLayoutProvider } from "../context/SidebarLayoutContext";
 import { ArticleChatDock } from "./article-generate/ArticleChatDock";
 import type { ChatTargetSelection } from "./article-generate/chatTarget";
 import type { Article, ArticleTargetRef } from "../types";
 import AnnouncementBanner from "./AnnouncementBanner";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { ThemeButton } from "./ThemeToggle";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 // productArticleService برای لیست مقالات محصول (ProductArticleController@index)
 import {
   articleService,
@@ -83,81 +85,22 @@ export const PlanStatusBadge: React.FC<{
   onUpgrade: () => void;
   size?: "sm" | "md" | "lg";
 }> = ({ isFreePlan, onUpgrade, size = "sm" }) => {
-  const textSize = size === "lg" ? "text-sm" : size === "md" ? "text-xs" : "text-[11px]";
-  const iconSize = size === "lg" ? "w-4 h-4" : size === "md" ? "w-3.5 h-3.5" : "w-3 h-3";
-  const padding = size === "lg" ? "pe-4 ps-3 py-1.5" : "pe-2.5 ps-2 py-1";
-  const paddingPro = size === "lg" ? "px-4 py-1.5" : "px-2.5 py-1";
+  const box = size === "lg" ? "h-8 px-3 text-sm" : "h-7 px-2.5 text-xs";
 
   return isFreePlan ? (
     <button
       type="button"
       onClick={onUpgrade}
-      className={`flex items-center gap-1.5 ${textSize} font-black text-white bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] hover:from-[#4935E0] hover:to-[#8A4BF0] active:brightness-95 rounded-full ${padding} shadow-md shadow-[#5B47FB]/30 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-lg bg-signal font-medium text-on-signal transition-colors duration-150 hover:bg-signal-hover ${box}`}
     >
-      <svg className={`${iconSize} shrink-0`} fill="currentColor" viewBox="0 0 20 20">
-        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 00-.363 1.118l1.287 3.957c.3.922-.755 1.688-1.538 1.118l-3.367-2.445a1 1 0 00-1.176 0l-3.367 2.445c-.783.57-1.838-.196-1.538-1.118l1.287-3.957a1 1 0 00-.363-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.163a1 1 0 00.95-.69l1.285-3.958z" />
-      </svg>
       {t("layout.plan.upgrade")}
     </button>
   ) : (
-    <span className={`flex items-center gap-1.5 ${textSize} font-black text-white bg-[#5B47FB] rounded-full ${paddingPro} shadow-sm shadow-[#5B47FB]/30`}>
-      <svg className={`${iconSize} shrink-0`} fill="currentColor" viewBox="0 0 20 20">
-        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.446a1 1 0 00-.363 1.118l1.287 3.957c.3.922-.755 1.688-1.538 1.118l-3.367-2.445a1 1 0 00-1.176 0l-3.367 2.445c-.783.57-1.838-.196-1.538-1.118l1.287-3.957a1 1 0 00-.363-1.118L2.063 9.385c-.783-.57-.38-1.81.588-1.81h4.163a1 1 0 00.95-.69l1.285-3.958z" />
-      </svg>
+    <span className={`inline-flex shrink-0 items-center rounded-lg bg-signal-soft font-medium text-signal-text ${box}`}>
       {t("layout.plan.pro")}
     </span>
   );
 };
-
-/** دکمه‌ی خروج — همیشه ثابت در گوشه‌ی چپِ بالای صفحه (فارغ از RTL بودن
- *  کل اپ)، هم در موبایل هم در دسکتاپ. با کلیک، یک مودال تاییدِ کوچک باز
- *  می‌شود تا خروج تصادفی رخ ندهد؛ فقط با تایید کاربر واقعاً خارج می‌شود. */
-const LogoutButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-label={t("layout.logout.action")}
-    title={t("layout.logout.action")}
-    className="fixed top-3 end-3 z-50 flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E5F0] bg-[#FAFAFE]/90 text-[#9A9DB8] shadow-sm backdrop-blur-md transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:bg-rose-100 sm:h-10 sm:w-10"
-  >
-    <svg
-      className="h-4 w-4 sm:h-5 sm:w-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M16 17l5-5-5-5M21 12H9"
-      />
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 19H6a2 2 0 01-2-2V7a2 2 0 012-2h6"
-      />
-    </svg>
-  </button>
-);
-
-/** Account button (/profile). On desktop it sits next to the sidebar toggle and slides with it;
- *  on mobile it is next to the menu button and stays behind the open drawer. */
-const ProfileButton: React.FC<{ sidebarOpen: boolean; onClick: () => void }> = ({ sidebarOpen, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-label={t("layout.nav.account")}
-    title={t("layout.nav.account")}
-    className={`fixed top-3 start-14 z-[35] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E5F0] bg-[#FAFAFE]/90 text-[#9A9DB8] shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#5B47FB]/30 hover:bg-[#EFEDFF] hover:text-[#5B47FB] sm:start-[3.75rem] sm:h-10 sm:w-10 lg:top-3.5 lg:z-50 ${
-      sidebarOpen ? "lg:start-[23.75rem]" : "lg:start-[3.75rem]"
-    }`}
-  >
-    <svg className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-    </svg>
-  </button>
-);
 
 /** مودال تایید خروج — روی همه‌چیز (z-[60]) نمایش داده می‌شود تا حتی روی
  *  Drawerِ موبایلِ سایدبار (z-50) هم بیفتد. */
@@ -170,35 +113,35 @@ const LogoutConfirmModal: React.FC<{ onConfirm: () => void; onCancel: () => void
     onClick={onCancel}
   >
     <div
-      className="w-full max-w-xs rounded-2xl bg-[#FAFAFE] p-5 text-center shadow-xl"
+      className="w-full max-w-xs rounded-2xl bg-surface p-5 text-center shadow-float"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 text-rose-500">
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brick-50 text-brick-600">
+        <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            strokeWidth={1.75}
+            strokeWidth={1.5}
             d="M8.25 9V5.25A2.25 2.25 0 0110.5 3h6a2.25 2.25 0 012.25 2.25v13.5A2.25 2.25 0 0116.5 21h-6a2.25 2.25 0 01-2.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
           />
         </svg>
       </div>
-      <h3 className="mt-3 text-sm font-black text-[#0D0F23]">{t("layout.logout.title")}</h3>
-      <p className="mt-1 text-xs font-bold text-[#9A9DB8]">
+      <h3 className="mt-3 text-sm font-semibold text-ink">{t("layout.logout.title")}</h3>
+      <p className="mt-1 text-sm font-medium text-muted">
         {t("layout.logout.confirm")}
       </p>
       <div className="mt-4 flex gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="h-9 flex-1 rounded-xl bg-[#F3F2FB] text-xs font-black text-[#3B3F5C] transition-colors hover:bg-[#E4E5F0]"
+          className="h-9 flex-1 rounded-lg bg-sunken text-sm font-semibold text-ink-soft transition-colors hover:bg-line"
         >
           {t("common.actions.cancel")}
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="h-9 flex-1 rounded-xl bg-rose-500 text-xs font-black text-white transition-colors hover:bg-rose-600"
+          className="h-9 flex-1 rounded-lg bg-brick-600 text-sm font-semibold text-white transition-colors hover:bg-brick-700"
         >
           {t("layout.logout.action")}
         </button>
@@ -207,29 +150,22 @@ const LogoutConfirmModal: React.FC<{ onConfirm: () => void; onCancel: () => void
   </div>
 );
 
-/** دکمه‌ی toggleِ سایدبار در دسکتاپ — دقیقاً به سبک آیکونِ پنل/سایدبارِ
- *  خودِ Claude: یه دکمه‌ی تخت و ساده (بدون پس‌زمینه‌ی توپر)، فقط با هاور
- *  کمی روشن می‌شود. کنار لبه‌ی سایدبار می‌نشیند و با باز/بسته‌شدنِ آن
- *  جابه‌جا می‌شود. */
-const DesktopSidebarToggle: React.FC<{ open: boolean; onToggle: () => void }> = ({
-  open,
-  onToggle,
-}) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label={open ? t("layout.sidebar.close") : t("layout.sidebar.open")}
-    title={open ? t("layout.sidebar.close") : t("layout.sidebar.open")}
-    className={`hidden lg:flex fixed top-4 z-50 h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F3F2FB] hover:text-[#0D0F23] transition-all duration-300 ${
-      open ? "start-[21rem]" : "start-4"
-    }`}
-  >
-    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}>
-      <rect x="3" y="4" width="18" height="16" rx="2.5" />
-      <line x1="9" y1="4" x2="9" y2="20" />
-    </svg>
-  </button>
-);
+/** Shows or hides the sidebar on large screens; sits in the corner of the workspace. */
+const DesktopSidebarToggle: React.FC<{ open: boolean; onToggle: () => void }> = ({ open, onToggle }) => {
+  const label = open ? t("layout.sidebar.close") : t("layout.sidebar.open");
+  const Icon = open ? PanelLeftClose : PanelLeftOpen;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      title={label}
+      className="fixed top-[1.125rem] z-50 ms-3 hidden h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sunken hover:text-ink lg:start-[var(--shell-start)] lg:flex"
+    >
+      <Icon className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.5} />
+    </button>
+  );
+};
 
 const Layout: React.FC<LayoutProps> = ({
   children,
@@ -250,6 +186,9 @@ const Layout: React.FC<LayoutProps> = ({
   mobileHeaderExtra,
 }) => {
   const navigate = useNavigate();
+  useEffect(() => {
+    if (siteId) setLastSite(siteId);
+  }, [siteId]);
   // اگر مسیر جاری /sites/:siteId/articles/:articleId باشد (یعنی داخل صفحه‌ی
   // یک مقاله‌ی خاص هستیم)، این مقدار پر می‌شود و برای هایلایت‌کردن آیتم فعال
   // در لیست مقالات سایدبار استفاده می‌شود.
@@ -449,6 +388,7 @@ const Layout: React.FC<LayoutProps> = ({
     if (response && response.success === false) {
       throw new Error(response.message || t("layout.sites.deleteFailed"));
     }
+    if (getLastSite() === String(site.id)) setLastSite(null);
     const remainingSites = await fetchSites();
     if (siteId !== undefined && String(siteId) === String(site.id)) {
       const nextSite = remainingSites[0];
@@ -694,6 +634,7 @@ const Layout: React.FC<LayoutProps> = ({
   // پاک می‌شود و کاربر به صفحه‌ی ورود هدایت می‌شود.
   const handleLogout = async () => {
     setLogoutConfirmOpen(false);
+    setLastSite(null);
     try {
       await authService.logout();
     } catch (err) {
@@ -707,11 +648,11 @@ const Layout: React.FC<LayoutProps> = ({
   };
 
   return (
-    <div className="flex items-start h-screen overflow-hidden bg-[#F6F6FB] bg-sv-light">
-      {/* دکمه‌ی خروج — ثابتِ گوشه‌ی چپِ بالا، مستقل از RTL بودن صفحه،
-          هم در موبایل هم در دسکتاپ همیشه دیده می‌شود. */}
-      <LogoutButton onClick={() => setLogoutConfirmOpen(true)} />
-      <ProfileButton sidebarOpen={desktopSidebarOpen} onClick={() => navigate("/profile")} />
+    <div
+      className="flex h-dvh items-stretch overflow-hidden bg-canvas lg:bg-frame"
+      // Where the workspace panel starts; bars fixed inside it line up with this.
+      style={{ "--shell-start": desktopSidebarOpen ? "17rem" : "0.5rem" } as React.CSSProperties}
+    >
       {logoutConfirmOpen && (
         <LogoutConfirmModal
           onConfirm={handleLogout}
@@ -719,9 +660,6 @@ const Layout: React.FC<LayoutProps> = ({
         />
       )}
 
-      {/* دکمه‌ی toggle سایدبار — فقط دسکتاپ. کنار لبه‌ی سایدبار می‌چسبد و
-          با باز/بسته‌شدنِ آن جابه‌جا می‌شود؛ تنها راهِ بازکردنِ دوباره‌ی
-          سایدبار وقتی جمع شده است. */}
       <DesktopSidebarToggle
         open={desktopSidebarOpen}
         onToggle={() => setDesktopSidebarOpen((v) => !v)}
@@ -732,22 +670,22 @@ const Layout: React.FC<LayoutProps> = ({
           صفحه (mobileHeaderExtra) کنار بج پلن. این تنها هدرِ موبایل است —
           صفحات نباید هدرِ دومِ خودشان را روی موبایل رندر کنند (مثلاً با
           embedded روی PublishToWordPressBar)، وگرنه دو نوار روی هم می‌افتد. */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 bg-[#FAFAFE]/90 backdrop-blur-md border-b border-[#E4E5F0]/70 grid grid-cols-[2.5rem_1fr_2.5rem] items-center gap-2 px-2">
+      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 bg-canvas border-b border-line grid grid-cols-[2.5rem_minmax(0,1fr)_6.5rem] items-center gap-2 px-2">
         {/* دکمه‌ی همبرگری — ستون اول Grid، هیچ چیزی روی آن سوار نمی‌شود */}
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(true)}
-          className="relative z-10 h-9 w-9 rounded-lg flex items-center justify-center text-[#0D0F23] hover:bg-[#F6F6FB] active:bg-[#E4E5F0] transition-colors"
+          className="relative z-10 h-10 w-10 rounded-lg flex items-center justify-center text-ink hover:bg-sunken active:bg-line transition-colors"
           aria-label={t("layout.sidebar.openMenu")}
         >
-          <svg className="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          <svg aria-hidden="true" className="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
         </button>
 
         {/* لوگو + وضعیت پلن + محتوای اضافه‌ی صفحه (مثلاً کنترل وردپرس) —
             ستون وسط، کاملاً مستقل از ستون دکمه. */}
-        <div className="flex items-center justify-center gap-2 min-w-0">
+        <div className="flex items-center justify-start gap-2 min-w-0">
           {mobileHeaderExtra}
           {/* نقطه‌ی اتصالِ هدرِ موبایل — هر صفحه‌ای (حتی وقتی embedded است و
               Layout مال والد است) می‌تواند با createPortal دکمه‌ی خودش را
@@ -763,31 +701,20 @@ const Layout: React.FC<LayoutProps> = ({
           )}
         </div>
 
-        {/* ستون سوم فقط برای تعادل بصری (هم‌عرض دکمه‌ی همبرگری) — خالی.
-            دکمه‌ی خروج به‌صورت fixed مستقل رندر می‌شود، پس این ستون همچنان
-            خالی می‌ماند تا چیدمانِ وسط‌چینِ لوگو/بج بهم نریزد. */}
+        {/* Room for the language and light/dark buttons, which are fixed to this corner. */}
         <div />
       </header>
 
-      {/* وضعیت پلن در دسکتاپ — نوارِ ثابتِ سفید هم‌عرض با ستون محتوا. */}
-      {!planLoading && !hideDesktopPlanBadge && (
-        <div
-          className={`hidden lg:flex fixed inset-x-0 top-0 z-40 h-14 items-center justify-center bg-[#FAFAFE]/90 backdrop-blur-md border-b border-[#E4E5F0]/70 transition-all duration-300 ${
-            desktopSidebarOpen ? "lg:start-80" : "lg:start-0"
-          }`}
-        >
-          <PlanStatusBadge
-            isFreePlan={isFreePlan}
-            onUpgrade={() => navigate("/subscription")}
-            size="lg"
-          />
-        </div>
-      )}
-      {/* Language picker in the top bar, just before the logout button. */}
-      <div className="fixed top-3 end-14 z-50 sm:end-16">
+      <div className="fixed top-2.5 end-2 z-40 flex items-center lg:top-[1.125rem] lg:end-5 lg:z-50">
+        {!planLoading && !hideDesktopPlanBadge && (
+          <div className="me-2 hidden lg:block">
+            <PlanStatusBadge isFreePlan={isFreePlan} onUpgrade={() => navigate("/subscription")} size="lg" />
+          </div>
+        )}
         <LanguageSwitcher compact />
+        <ThemeButton />
       </div>
-      <AnnouncementBanner desktopSidebarOpen={desktopSidebarOpen} siteId={siteId} />
+      <AnnouncementBanner siteId={siteId} />
 
       <Sidebar
         siteDomain={currentDomain}
@@ -826,6 +753,7 @@ const Layout: React.FC<LayoutProps> = ({
         activeSiteId={siteId}
         onSelectSite={handleSelectSite}
         onDeleteSite={handleDeleteSite}
+        onLogout={() => setLogoutConfirmOpen(true)}
         chatPanel={
           articleChat && siteId ? (
             <ArticleChatDock
@@ -843,13 +771,15 @@ const Layout: React.FC<LayoutProps> = ({
         }
       />
 
-      {/* محتوای صفحه — چه در موبایل (هدر h-14) چه در دسکتاپ (نوار وضعیت پلن
-          h-14) به‌اندازه‌ی همان نوار ثابتِ بالا فاصله می‌گیرد (pt-14). */}
+      {/* The workspace: full-bleed on phones, an inset panel on the frame from lg up. */}
       <div
-        className={`flex-1 min-w-0 min-h-0 h-full ${disableContentScroll ? "overflow-hidden" : "overflow-y-auto"} overflow-x-hidden pt-14 ${hideDesktopPlanBadge ? "lg:pt-0" : ""}`}
-        style={{ "--layout-content-right": desktopSidebarOpen ? "20rem" : "0px" } as React.CSSProperties}
+        className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-canvas pt-14 lg:my-2 lg:me-2 lg:rounded-2xl lg:border lg:border-line ${
+          desktopSidebarOpen ? "" : "lg:ms-2"
+        } ${hideDesktopPlanBadge ? "lg:pt-0" : ""}`}
       >
-        <SidebarLayoutProvider open={desktopSidebarOpen}>{children}</SidebarLayoutProvider>
+        <div className={`min-h-0 flex-1 overflow-x-hidden ${disableContentScroll ? "overflow-hidden" : "overflow-y-auto"}`}>
+          {children}
+        </div>
       </div>
     </div>
   );

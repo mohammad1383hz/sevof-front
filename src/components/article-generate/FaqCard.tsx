@@ -6,6 +6,7 @@ import { CHAT_DRAG_MIME, serializeDrag, targetFromFaq } from "./chatTarget";
 import type { ChatTargetSelection } from "./chatTarget";
 import { Spinner } from "./UiBits";
 import { t, formatNumber } from "../../i18n";
+import { CircleHelp } from "lucide-react";
 
 const faIndex = (n: number) => formatNumber(n);
 
@@ -107,10 +108,10 @@ export function FaqAccordion<T extends FaqAccordionBaseItem>({
             onDragStart={(e) => onDragStart?.(index, item, e)}
             className={`rounded-xl border transition-colors ${
               isSelected
-                ? "border-[#5B47FB]/50 bg-[#EFEDFF]/40"
+                ? "border-accent/50 bg-accent-soft/40"
                 : isOpen
-                ? "border-[#E4E5F0] bg-[#FAFAFE]"
-                : "border-transparent hover:bg-[#FAFAFE]"
+                ? "border-line bg-surface"
+                : "border-transparent hover:bg-surface"
             }`}
           >
             {/* سرِ آیتم — همیشه قابل کلیک برای باز/بسته کردن */}
@@ -120,15 +121,15 @@ export function FaqAccordion<T extends FaqAccordionBaseItem>({
               className="flex w-full items-center gap-3 px-3.5 py-3 text-start"
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black transition-colors ${
-                  isSelected || isOpen ? "bg-[#5B47FB] text-white" : "bg-[#F3F2FB] text-[#0D0F23]"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                  isSelected || isOpen ? "bg-action text-on-action" : "bg-sunken text-ink"
                 }`}
               >
                 {faIndex(index + 1)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs font-bold text-[#0D0F23]">{item.question}</span>
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink">{item.question}</span>
               <svg
-                className={`h-3.5 w-3.5 shrink-0 text-[#0D0F23]/40 transition-transform duration-200 ${
+                className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-200 ${
                   isOpen ? "rotate-180" : ""
                 }`}
                 viewBox="0 0 20 20"
@@ -151,22 +152,22 @@ export function FaqAccordion<T extends FaqAccordionBaseItem>({
                       value={draft.question}
                       onChange={(e) => setDraft((d) => ({ ...d, question: e.target.value }))}
                       placeholder={t("article.faq.question")}
-                      className="w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 text-xs focus:border-[#5B47FB] focus:outline-none"
+                      className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
                     />
                     <textarea
                       value={draft.answer}
                       onChange={(e) => setDraft((d) => ({ ...d, answer: e.target.value }))}
                       rows={3}
                       placeholder={t("article.faq.answer")}
-                      className="w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 text-xs leading-6 focus:border-[#5B47FB] focus:outline-none"
+                      className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm leading-6 focus:border-accent focus:outline-none"
                     />
-                    {error && <p className="text-[10px] font-bold text-[#B3453A]">{error}</p>}
+                    {error && <p className="text-sm font-medium text-brick-600">{error}</p>}
                     <div className="flex justify-end gap-2 pt-0.5">
                       <button
                         type="button"
                         onClick={() => setEditingIndex(null)}
                         disabled={saving}
-                        className="rounded-lg px-3 py-1.5 text-[11px] font-bold text-[#0D0F23]/60 hover:bg-[#F3F2FB]"
+                        className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-sunken"
                       >
                         {t("common.actions.cancel")}
                       </button>
@@ -174,33 +175,33 @@ export function FaqAccordion<T extends FaqAccordionBaseItem>({
                         type="button"
                         onClick={() => save(index)}
                         disabled={saving}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#5B47FB] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#4935E0] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-action px-3.5 py-1.5 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                       >
-                        {saving ? <Spinner className="h-3 w-3 text-white" /> : t("article.actions.save")}
+                        {saving ? <Spinner className="h-3 w-3 text-current" /> : t("article.actions.save")}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <p className="whitespace-pre-line text-xs leading-7 text-[#0D0F23]/80">{item.answer}</p>
+                    <p className="whitespace-pre-line text-sm leading-7 text-ink-soft">{item.answer}</p>
                     {(chatEnabled || editable) && (
                       <div className="mt-2 flex items-center gap-1">
                         {chatEnabled && (
                           <button
                             type="button"
                             onClick={() => onSelect?.(index, item)}
-                            className="rounded-lg px-2 py-1 text-[10px] font-bold text-[#5B47FB] hover:bg-[#EFEDFF]"
+                            className="rounded-lg px-2 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
                           >
-                            💬 {t("article.actions.chat")}
+                            {t("article.actions.chat")}
                           </button>
                         )}
                         {editable && (
                           <button
                             type="button"
                             onClick={() => startEdit(index, item)}
-                            className="rounded-lg px-2 py-1 text-[10px] font-bold text-[#0D0F23]/60 hover:bg-[#F3F2FB]"
+                            className="rounded-lg px-2 py-1 text-sm font-medium text-muted hover:bg-sunken"
                           >
-                            ✏️ {t("analyze.idea.editShort")}
+                            {t("analyze.idea.editShort")}
                           </button>
                         )}
                       </div>
@@ -289,15 +290,15 @@ export const FaqCard: React.FC<FaqCardProps> = ({ siteId, article, selectedTarge
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E4E5F0] bg-white shadow-sv">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       {/* هدر کارت */}
-      <div className="flex items-center gap-3 border-b border-[#E4E5F0] bg-gradient-to-r rtl:bg-gradient-to-l from-[#FAFAFE] to-[#EFEDFF]/40 px-5 py-4">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFEDFF] text-base">
-          ❓
+      <div className="bg-surface flex items-center gap-3 border-b border-line px-5 py-4">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-text">
+          <CircleHelp className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h3 className="text-sm font-black text-[#0D0F23]">{t("article.faq.title")}</h3>
-          <p className="text-[10px] font-bold text-[#0D0F23]/50">{t("article.faq.count", { count: faq.length })}</p>
+          <h3 className="text-sm font-semibold text-ink">{t("article.faq.title")}</h3>
+          <p className="text-sm font-medium text-muted">{t("article.faq.count", { count: faq.length })}</p>
         </div>
       </div>
 

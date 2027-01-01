@@ -10,10 +10,10 @@ export type GateMode = "connect" | "update" | "plan";
 
 const Step: React.FC<{ n: number; title: string; children?: React.ReactNode }> = ({ n, title, children }) => (
   <li className="flex gap-3">
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3EFFB] text-xs font-black text-[#4E3790]">{fa(n)}</span>
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-signal-soft text-xs font-semibold text-signal-text">{fa(n)}</span>
     <div className="min-w-0 pt-0.5">
-      <p className="text-xs font-black text-[#0D0F23]">{title}</p>
-      {children && <div className="mt-1 text-[11px] leading-6 text-[#7D819F]">{children}</div>}
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      {children && <div className="mt-1 text-sm leading-6 text-muted">{children}</div>}
     </div>
   </li>
 );
@@ -42,14 +42,14 @@ const PluginGateModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="gate-title" className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-3 bg-gradient-to-r rtl:bg-gradient-to-l from-[#2A1F4D] to-[#4935E0] p-4 text-white">
+      <div role="dialog" aria-modal="true" aria-labelledby="gate-title" className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-surface shadow-float" onClick={(e) => e.stopPropagation()}>
+        <div className="bg-night theme-dark flex items-center gap-3 p-4 text-white">
           <AiOrb size="h-12 w-12" working={false} />
           <div className="min-w-0 flex-1">
-            <p id="gate-title" className="text-sm font-black leading-6">
+            <p id="gate-title" className="text-sm font-semibold leading-6">
               {title}
             </p>
-            {potential > 0 && <p className="text-[11px] opacity-80">{t("doctor.gate.after", { count: fa(potential) })}</p>}
+            {potential > 0 && <p className="text-sm opacity-80">{t("doctor.gate.after", { count: fa(potential) })}</p>}
           </div>
           <button type="button" onClick={onClose} className="self-start text-xl leading-none opacity-70 hover:opacity-100" aria-label={t("doctor.gate.close")}>
             ×
@@ -58,7 +58,7 @@ const PluginGateModal: React.FC<{
 
         <div className="overflow-auto p-5">
           {mode === "plan" ? (
-            <div className="space-y-3 text-xs leading-6 text-[#3B3F5C]">
+            <div className="space-y-3 text-sm leading-6 text-ink-soft">
               <p>{t("doctor.gate.planIntro")}</p>
               <ul className="space-y-1.5">
                 <li>{t("doctor.gate.plan1")}</li>
@@ -69,7 +69,7 @@ const PluginGateModal: React.FC<{
             </div>
           ) : (
             <>
-              <p className="mb-4 text-xs leading-6 text-[#7D819F]">
+              <p className="mb-4 text-sm leading-6 text-muted">
                 {t("doctor.gate.needPlugin")}
                 {mode === "update" && (
                   <>
@@ -80,7 +80,7 @@ const PluginGateModal: React.FC<{
               </p>
               <ol className="space-y-3">
                 <Step n={1} title={mode === "update" ? t("doctor.gate.downloadNew") : t("doctor.gate.download")}>
-                  <a href={PLUGIN_URL} download className="mt-1 inline-block rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white hover:bg-[#4935E0]">
+                  <a href={PLUGIN_URL} download className="mt-1 inline-block rounded-xl bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover">
                     {t("doctor.gate.downloadButton")}
                   </a>
                 </Step>
@@ -101,21 +101,21 @@ const PluginGateModal: React.FC<{
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-[#F3F2FB] p-4">
+        <div className="flex items-center gap-2 border-t border-sunken p-4">
           {mode === "connect" ? (
-            <button type="button" onClick={onConnect} className="flex-1 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-4 py-3 text-sm font-black text-white hover:brightness-110">
+            <button type="button" onClick={onConnect} className="bg-signal flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-on-signal hover:bg-signal-hover">
               {t("doctor.gate.goConnect")}
             </button>
           ) : mode === "plan" ? (
-            <button type="button" onClick={onPlans} className="flex-1 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-4 py-3 text-sm font-black text-white hover:brightness-110">
+            <button type="button" onClick={onPlans} className="bg-signal flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-on-signal hover:bg-signal-hover">
               {t("doctor.gate.plans")}
             </button>
           ) : (
-            <a href={PLUGIN_URL} download className="flex-1 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-4 py-3 text-center text-sm font-black text-white hover:brightness-110">
+            <a href={PLUGIN_URL} download className="bg-signal flex-1 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-on-signal hover:bg-signal-hover">
               {t("doctor.gate.downloadLatest")}
             </a>
           )}
-          <button type="button" onClick={onClose} className="rounded-2xl border border-[#E4E5F0] px-4 py-3 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]">
+          <button type="button" onClick={onClose} className="rounded-2xl border border-line px-4 py-3 text-sm font-medium text-ink-soft hover:bg-sunken">
             {t("doctor.gate.later")}
           </button>
         </div>

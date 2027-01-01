@@ -297,7 +297,8 @@ const growth: typeof en = {
     "page": "Página {page} de {pages}",
     "next": "Siguiente",
     "info6": "Puedes restaurar la versión anterior en cualquier momento.",
-    "info6Wp": "Puedes restaurar la versión anterior en cualquier momento; WordPress también la guarda en las revisiones de la entrada."
+    "info6Wp": "Puedes restaurar la versión anterior en cualquier momento; WordPress también la guarda en las revisiones de la entrada.",
+    "rulesTitle": "Qué cambia una actualización y qué deja igual"
   },
   "referral": {
     "step1Title": "Envía una solicitud",
@@ -409,7 +410,7 @@ const growth: typeof en = {
     "body": "Cada día, un artículo antiguo de tu sitio que necesita actualizarse se hace más completo y actual con datos de Google.",
     "bodyPublish": "Las actualizaciones se publican directamente en tu sitio (según el ajuste de publicación de «Redacción de artículos»).",
     "bodyReview": "Cada actualización espera tu aprobación en «Actualizar artículos antiguos».",
-    "settings": "⚙️ Ajustes",
+    "settings": "Ajustes",
     "upgrade": "Pasar a Pro",
     "toggleAria": "Actualizaciones diarias automáticas de artículos",
     "seeArticles": "Ver artículos que necesitan actualizarse →"

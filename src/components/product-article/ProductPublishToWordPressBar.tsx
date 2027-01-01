@@ -77,11 +77,11 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
     onDelete();
   };
 
-  const goConnect = () => navigate(`/sites/${siteId}/dashboard`);
+  const goConnect = () => navigate(`/sites/${siteId}/dashboard?tab=connection`);
 
   const headerClassName = embedded
-    ? "hidden lg:block fixed inset-x-0 top-0 z-40 border-b border-[#E4E5F0] bg-[#FAFAFE]/95 px-4 py-2.5 shadow-sm backdrop-blur lg:start-[var(--layout-content-right)] sm:px-6"
-    : "hidden lg:block sticky top-0 z-20 mb-4 border-b border-slate-200 bg-white/85 px-4 py-3 backdrop-blur sm:px-6";
+    ? "hidden lg:block fixed top-2 end-2 start-[var(--shell-start)] z-40 rounded-t-2xl border border-line bg-canvas ps-16 pe-28 py-2"
+    : "hidden lg:block sticky top-0 z-20 mb-4 border-b border-line bg-surface/85 px-4 py-3 sm:px-6";
 
   return (
     <div className={headerClassName}>
@@ -91,8 +91,8 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
             <div className="flex items-center gap-2">
               {alreadySynced && (
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    isDraft ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600"
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
+                    isDraft ? "bg-amber-50 text-amber-600" : "bg-moss-50 text-moss-600"
                   }`}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -102,11 +102,11 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
             </div>
 
             {!checkingConnection && connected === false && !alreadySynced && (
-              <div className="text-[11px] font-bold text-amber-600">{copy.notConnected}</div>
+              <div className="text-sm font-medium text-amber-600">{copy.notConnected}</div>
             )}
 
             {connected !== false && !canPublish && !alreadySynced && !isBusy && !checkingConnection && (
-              <div className="text-[11px] text-slate-400">
+              <div className="text-sm text-muted">
                 {article.status === "failed"
                   ? t("article.publish.finishFirst")
                   : t("article.publish.whenReady")}
@@ -118,7 +118,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
                 href={remoteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] font-bold text-slate-500 underline decoration-slate-200 underline-offset-2 hover:text-emerald-600"
+                className="text-sm font-medium text-stone-500 underline decoration-stone-200 underline-offset-2 hover:text-accent-hover"
               >
                 {copy.view}
               </a>
@@ -139,7 +139,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
             <button
               type="button"
               disabled
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-400"
+              className="inline-flex items-center gap-2 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-medium text-muted"
             >
               <Spinner className="h-3.5 w-3.5" />
               {t("article.publish.checking")}
@@ -148,7 +148,7 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
             <button
               type="button"
               onClick={goConnect}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-slate-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-signal px-4 py-2.5 text-sm font-medium text-on-signal transition-colors hover:bg-signal-hover"
             >
               <PublishTargetIcon provider={provider} />
               {copy.connect}
@@ -158,9 +158,9 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
               type="button"
               onClick={onPublish}
               disabled={!canPublish}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl bg-signal px-4 py-2.5 text-sm font-medium text-on-signal transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {busy === "publish" ? <Spinner className="h-3.5 w-3.5 text-white" /> : <PublishTargetIcon provider={provider} />}
+              {busy === "publish" ? <Spinner className="h-3.5 w-3.5 text-current" /> : <PublishTargetIcon provider={provider} />}
               {busy === "publish" ? t("article.publish.publishing") : copy.publish}
             </button>
           ) : (
@@ -169,12 +169,12 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
                 type="button"
                 onClick={onUpdate}
                 disabled={isBusy}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                  justSucceeded && !isBusy ? "bg-emerald-500 hover:bg-emerald-600" : "bg-slate-900 hover:bg-slate-700"
-                }`}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+ justSucceeded && !isBusy ? "bg-moss-600 text-white hover:bg-moss-700" : "bg-signal text-on-signal hover:bg-signal-hover"
+ }`}
               >
                 {busy === "update" ? (
-                  <Spinner className="h-3.5 w-3.5 text-white" />
+                  <Spinner className="h-3.5 w-3.5 text-current" />
                 ) : justSucceeded ? (
                   <CheckIcon />
                 ) : (
@@ -188,9 +188,9 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
                 onClick={handleDeleteClick}
                 onBlur={() => setConfirmDelete(false)}
                 disabled={isBusy}
-                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                  confirmDelete ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-rose-50 text-rose-600 hover:bg-rose-100"
-                }`}
+                className={`inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+ confirmDelete ? "bg-brick-600 text-white hover:bg-brick-700" : "bg-brick-50 text-brick-600 hover:bg-brick-100"
+ }`}
               >
                 {busy === "delete" ? <Spinner className="h-3.5 w-3.5" /> : <TrashIcon />}
                 {busy === "delete" ? t("article.publish.deleting") : confirmDelete ? t("article.publish.confirmDelete") : copy.remove}
@@ -201,9 +201,9 @@ export const ProductPublishToWordPressBar: React.FC<ProductPublishToWordPressBar
       </div>
 
       {error && (
-        <div className="mx-auto mt-2 flex max-w-4xl items-center justify-between gap-3 rounded-xl bg-rose-50 px-3 py-2">
-          <p className="text-[11px] font-bold text-rose-600">{error}</p>
-          <button onClick={onDismissError} className="shrink-0 text-[11px] text-rose-400">
+        <div className="mx-auto mt-2 flex max-w-4xl items-center justify-between gap-3 rounded-xl bg-brick-50 px-3 py-2">
+          <p className="text-sm font-medium text-brick-600">{error}</p>
+          <button onClick={onDismissError} className="shrink-0 text-sm text-brick-600">
             ✕
           </button>
         </div>
@@ -264,7 +264,7 @@ export const ProductWordPressHeaderControl: React.FC<
 
   const goConnect = () => {
     setMenuOpen(false);
-    navigate(`/sites/${siteId}/dashboard`);
+    navigate(`/sites/${siteId}/dashboard?tab=connection`);
   };
 
   const handleDeleteClick = () => {
@@ -292,12 +292,12 @@ export const ProductWordPressHeaderControl: React.FC<
     ? createPortal(
         <div
           ref={menuRef}
-          className={`fixed end-4 start-4 z-[55] mx-auto max-w-xs rounded-xl border border-[#E4E5F0] bg-[#FAFAFE] p-2 shadow-lg ${
+          className={`fixed end-4 start-4 z-[55] mx-auto max-w-xs rounded-xl border border-line bg-surface p-2 shadow-card ${
             floating ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "top-16"
           }`}
         >
           {checkingConnection && (
-            <div className="flex items-center gap-2 px-2 py-2 text-xs font-bold text-slate-400">
+            <div className="flex items-center gap-2 px-2 py-2 text-sm font-medium text-muted">
               <Spinner className="h-3.5 w-3.5" />
               {t("article.publish.checking")}
             </div>
@@ -307,7 +307,7 @@ export const ProductWordPressHeaderControl: React.FC<
             <button
               type="button"
               onClick={goConnect}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
             >
               <PublishTargetIcon provider={provider} />
               {copy.connect}
@@ -322,7 +322,7 @@ export const ProductWordPressHeaderControl: React.FC<
                 setMenuOpen(false);
               }}
               disabled={!canPublish}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {busy === "publish" ? <Spinner className="h-3.5 w-3.5" /> : <PublishTargetIcon provider={provider} />}
               {busy === "publish" ? t("article.publish.publishing") : copy.publish}
@@ -330,7 +330,7 @@ export const ProductWordPressHeaderControl: React.FC<
           )}
 
           {!checkingConnection && connected && !alreadySynced && !canPublish && !isBusy && (
-            <p className="px-2 pb-1 text-[11px] text-slate-400">
+            <p className="px-2 pb-1 text-sm text-muted">
               {article.status === "failed"
                 ? t("article.publish.finishFirst")
                 : t("article.publish.whenReady")}
@@ -346,7 +346,7 @@ export const ProductWordPressHeaderControl: React.FC<
                   setMenuOpen(false);
                 }}
                 disabled={isBusy}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy === "update" ? (
                   <Spinner className="h-3.5 w-3.5" />
@@ -362,9 +362,9 @@ export const ProductWordPressHeaderControl: React.FC<
                 type="button"
                 onClick={handleDeleteClick}
                 disabled={isBusy}
-                className={`mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 ${
-                  confirmDelete ? "bg-rose-600 text-white" : "text-rose-600 hover:bg-rose-50"
-                }`}
+                className={`mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
+ confirmDelete ? "bg-brick-600 text-white" : "text-brick-600 hover:bg-brick-50"
+ }`}
               >
                 {busy === "delete" ? <Spinner className="h-3.5 w-3.5" /> : <TrashIcon />}
                 {busy === "delete" ? t("article.publish.deleting") : confirmDelete ? t("article.publish.confirmDelete") : copy.remove}
@@ -375,7 +375,7 @@ export const ProductWordPressHeaderControl: React.FC<
                   href={remoteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 flex items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold text-slate-500 hover:bg-slate-100"
+                  className="mt-1 flex items-center gap-1 rounded-lg px-2 py-2 text-sm font-medium text-stone-500 hover:bg-stone-100"
                 >
                   {copy.view}
                 </a>
@@ -384,9 +384,9 @@ export const ProductWordPressHeaderControl: React.FC<
           )}
 
           {error && (
-            <div className="mt-1 flex items-center justify-between gap-2 rounded-lg bg-rose-50 px-2 py-1.5">
-              <p className="text-[10px] font-bold text-rose-600">{error}</p>
-              <button onClick={onDismissError} className="shrink-0 text-[10px] text-rose-400">
+            <div className="mt-1 flex items-center justify-between gap-2 rounded-lg bg-brick-50 px-2 py-1.5">
+              <p className="text-sm font-medium text-brick-600">{error}</p>
+              <button onClick={onDismissError} className="shrink-0 text-sm text-brick-600">
                 ✕
               </button>
             </div>
@@ -401,16 +401,16 @@ export const ProductWordPressHeaderControl: React.FC<
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        className={`relative inline-flex items-center gap-2 rounded-full bg-slate-900 font-black text-white transition-colors hover:bg-slate-700 active:bg-slate-800 ${
-          floating ? "px-5 py-3 text-xs shadow-lg shadow-slate-900/30" : "px-2.5 py-1 text-[11px] shadow-sm"
+        className={`relative inline-flex items-center gap-2 rounded-full bg-signal font-semibold text-on-signal transition-colors hover:bg-signal-hover active:bg-stone-800 ${
+          floating ? "px-5 py-3 text-xs shadow-card " : "px-2.5 py-1 text-xs shadow-sm"
         }`}
       >
-        {floating && (busy !== null ? <Spinner className="h-3.5 w-3.5 text-white" /> : <PublishTargetIcon provider={provider} />)}
+        {floating && (busy !== null ? <Spinner className="h-3.5 w-3.5 text-current" /> : <PublishTargetIcon provider={provider} />)}
         <span className="whitespace-nowrap">{label}</span>
         {alreadySynced && (
           <span
-            className={`absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-white ${
-              isDraft ? "bg-amber-400" : "bg-emerald-400"
+            className={`absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-surface ${
+              isDraft ? "bg-amber-400" : "bg-moss-400"
             }`}
           />
         )}

@@ -18,20 +18,20 @@
    ۱) قابِ اصلی
 ───────────────────────────────────────────────────────── */
 .rmde {
-  --rmde-accent: #5B47FB;
-  --rmde-accent-soft: #EFEDFF;
-  --rmde-border: #E4E5F0;
-  --rmde-border-soft: #ece8dd;
-  --rmde-text: #0D0F23;
-  --rmde-muted: #9A9DB8;
-  --rmde-bg-toolbar: #FAFAFE;
+  --rmde-accent: var(--color-signal);
+  --rmde-accent-soft: var(--color-signal-soft);
+  --rmde-border: var(--color-line);
+  --rmde-border-soft: var(--color-stone-200);
+  --rmde-text: var(--color-ink);
+  --rmde-muted: var(--color-muted);
+  --rmde-bg-toolbar: var(--color-surface);
   --rmde-radius: 12px;
 
   /* جهت از صفحه به ارث می‌رسد (LTR یا RTL بسته به زبان رابط) */
   width: 100%;
   border: 1px solid var(--rmde-border);
   border-radius: var(--rmde-radius);
-  background: #ffffff;
+  background: var(--color-surface);
   overflow: hidden;
   font-family: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -39,7 +39,7 @@
 
 .rmde:focus-within {
   border-color: var(--rmde-accent);
-  box-shadow: 0 0 0 3px rgba(91, 71, 251, 0.12);
+  box-shadow: 0 0 0 3px rgb(var(--rgb-signal) / .18);
 }
 
 .rmde--readonly {
@@ -169,10 +169,10 @@
 .rmde [class*="selectContent"],
 .rmde [class*="linkDialog"] {
   z-index: 50;
-  background: #ffffff !important;
+  background: var(--color-surface) !important;
   border: 1px solid var(--rmde-border) !important;
   border-radius: 10px !important;
-  box-shadow: 0 10px 24px -6px rgba(13, 15, 35, 0.18) !important;
+  box-shadow: 0 10px 24px -6px rgb(0 0 0 / .2) !important;
   padding: 6px !important;
   font-size: 12px;
   overflow: hidden;
@@ -226,7 +226,7 @@
   font-weight: 800;
   cursor: pointer;
   background: var(--rmde-accent);
-  color: #fff;
+  color: var(--color-surface);
 }
 .rmde [class*="linkDialog"] a {
   direction: ltr;
@@ -301,7 +301,7 @@
   border-inline-start: 3px solid var(--rmde-border);
   border-inline-end: none;
   background: var(--rmde-bg-toolbar);
-  color: #494D6B;
+  color: var(--color-ink-soft);
   border-radius: 6px;
   font-style: italic;
 }
@@ -333,8 +333,8 @@
 .rmde-content code {
   direction: ltr;
   display: inline-block;
-  background: #F3F3FA;
-  color: #b3453a;
+  background: var(--color-sunken);
+  color: var(--color-brick-600);
   border-radius: 4px;
   padding: 0.1em 0.4em;
   font-size: 0.85em;

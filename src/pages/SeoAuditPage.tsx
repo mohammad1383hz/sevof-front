@@ -36,9 +36,9 @@ const fixLabel = (type: string) => (FIX_LABELS.includes(type) ? t(`doctor.fixLab
 
 const Card: React.FC<{ children: React.ReactNode; tone?: "info" | "warn" }> = ({ children, tone = "info" }) => (
   <div
-    className={`rounded-2xl border p-4 text-xs leading-6 sm:text-sm ${
-      tone === "warn" ? "border-[#E3C4BC] bg-[#F7EEEA] text-[#7A2F27]" : "border-[#E4E5F0] bg-white text-[#3B3F5C]"
-    }`}
+    className={`rounded-2xl border p-4 text-sm leading-6 ${
+ tone === "warn" ? "border-brick-200 bg-brick-50 text-brick-800" : "border-line bg-surface text-ink-soft"
+ }`}
   >
     {children}
   </div>
@@ -55,7 +55,7 @@ const Details: React.FC<{ d: Record<string, any> | null }> = ({ d }) => {
           {render(x)}
         </li>
       ))}
-      {items.length > 8 && <li className="text-[#9A9DB8]">{t("doctor.details.more", { count: items.length - 8 })}</li>}
+      {items.length > 8 && <li className="text-muted">{t("doctor.details.more", { count: items.length - 8 })}</li>}
     </ul>
   );
 
@@ -83,7 +83,7 @@ const Details: React.FC<{ d: Record<string, any> | null }> = ({ d }) => {
   if (Array.isArray(d.same_as) && d.same_as.length) rows.push(<div key="sa">{t("doctor.details.sameAs")} {list(d.same_as, shortUrl)}</div>);
   if (Array.isArray(d.linked_from) && d.linked_from.length) rows.push(<div key="lf">{t("doctor.details.linkedFrom")} {list(d.linked_from, shortUrl)}</div>);
 
-  return rows.length ? <div className="mt-1 space-y-0.5 text-[11px] leading-5 text-[#7D819F]">{rows}</div> : null;
+  return rows.length ? <div className="mt-1 space-y-0.5 text-sm leading-5 text-muted">{rows}</div> : null;
 };
 
 /**
@@ -239,7 +239,7 @@ const SeoAuditPage: React.FC = () => {
 
     if (issue.fix_via === "product_seo") {
       return (
-        <button type="button" onClick={() => navigate(`/sites/${siteId}/page-product-seo`)} className="rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]">
+        <button type="button" onClick={() => navigate(`/sites/${siteId}/page-product-seo`)} className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken">
           {t("doctor.page.fixInPps")}
         </button>
       );
@@ -247,7 +247,7 @@ const SeoAuditPage: React.FC = () => {
 
     if (f && BUSY.includes(f.status)) {
       return (
-        <span className="inline-flex items-center gap-2 text-[11px] font-bold text-[#4935E0]">
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-accent-hover">
           <Spinner /> {f.status === "generating" ? t("doctor.page.preparing") : t("doctor.page.saving")}
         </span>
       );
@@ -259,40 +259,40 @@ const SeoAuditPage: React.FC = () => {
       const value = edits[issue.id] ?? p.value ?? "";
       const max = f.type === "meta_title" ? 60 : 160;
       return (
-        <div className="w-full space-y-2 rounded-xl border border-[#5B47FB]/25 bg-[#EFEDFF]/30 p-3">
-          <p className="text-[11px] font-bold text-[#4935E0]">
+        <div className="w-full space-y-2 rounded-xl border border-accent/25 bg-accent-soft/30 p-3">
+          <p className="text-sm font-medium text-accent-hover">
             {t("doctor.page.suggestion", { label: fixLabel(f.type || "") })}
-            {p.reused && <span className="ms-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-normal text-[#5B47FB]">{t("doctor.page.reused")}</span>}
+            {p.reused && <span className="ms-2 rounded-full bg-surface px-2 py-0.5 text-xs font-normal text-accent">{t("doctor.page.reused")}</span>}
           </p>
           {isMeta && (
             <>
-              {p.before && <p className="text-[11px] text-[#9A9DB8] line-through">{p.before}</p>}
+              {p.before && <p className="text-sm text-muted line-through">{p.before}</p>}
               <textarea
                 value={value}
                 onChange={(e) => setEdits((s) => ({ ...s, [issue.id]: e.target.value }))}
                 rows={f.type === "meta_title" ? 1 : 3}
-                className="w-full rounded-lg border border-[#E4E5F0] bg-white p-2 text-xs leading-6 text-[#0D0F23] focus:border-[#5B47FB] focus:outline-none"
+                className="w-full rounded-lg border border-line bg-surface p-2 text-sm leading-6 text-ink focus:border-accent focus:outline-none"
                 aria-label={t("doctor.page.editAria")}
               />
-              <p className={`text-[10px] ${value.length > max ? "text-[#B3453A]" : "text-[#9A9DB8]"}`}>
+              <p className={`text-sm ${value.length > max ? "text-brick-600" : "text-muted"}`}>
                 {t("doctor.page.charCount", { count: fa(value.length), max: fa(max) })}
               </p>
             </>
           )}
           {f.type === "image_alt" && (
-            <ul className="space-y-1 text-[11px]">
+            <ul className="space-y-1 text-sm">
               {(p.alts || []).map((a: any) => (
                 <li key={a.key} className="flex gap-2">
-                  <span className="max-w-[40%] shrink-0 truncate text-[#9A9DB8]" dir="ltr">{fileName(a.src)}</span>
-                  <span className="text-[#0D0F23]">{a.alt}</span>
+                  <span className="max-w-[40%] shrink-0 truncate text-muted" dir="ltr">{fileName(a.src)}</span>
+                  <span className="text-ink">{a.alt}</span>
                 </li>
               ))}
             </ul>
           )}
-          {f.type === "h1_demote" && <p className="text-[11px]">{t("doctor.page.h1Note", { count: p.count ?? 0 })}</p>}
-          {f.type === "arabic_chars" && <p className="text-[11px]">{t("doctor.page.arabicNote", { count: fa(p.count ?? 0), meta: Object.keys(p.meta || {}).length ? t("doctor.page.arabicMeta") : "" })}</p>}
+          {f.type === "h1_demote" && <p className="text-sm">{t("doctor.page.h1Note", { count: p.count ?? 0 })}</p>}
+          {f.type === "arabic_chars" && <p className="text-sm">{t("doctor.page.arabicNote", { count: fa(p.count ?? 0), meta: Object.keys(p.meta || {}).length ? t("doctor.page.arabicMeta") : "" })}</p>}
           {f.type === "image_dimensions" && (
-            <ul className="space-y-0.5 text-[11px]">
+            <ul className="space-y-0.5 text-sm">
               {(p.dimensions || []).map((d: any) => (
                 <li key={d.key} dir="ltr" className="truncate">
                   {fileName(d.src)} — {d.width}×{d.height}
@@ -305,7 +305,7 @@ const SeoAuditPage: React.FC = () => {
               type="button"
               disabled={busyKey === k || (isMeta && !value.trim())}
               onClick={() => run(k, () => seoAuditService.apply(siteId!, [issue.id], isMeta && edits[issue.id] !== undefined ? value : undefined))}
-              className="rounded-lg bg-[#5B47FB] px-3 py-1.5 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-60"
+              className="rounded-lg bg-action px-3 py-1.5 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
             >
               {t("doctor.page.apply")}
             </button>
@@ -313,7 +313,7 @@ const SeoAuditPage: React.FC = () => {
               type="button"
               disabled={busyKey === k}
               onClick={() => run(k, () => seoAuditService.discard(siteId!, issue.id))}
-              className="rounded-lg border border-[#E4E5F0] bg-white px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+              className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken"
             >
               {t("doctor.page.dismiss")}
             </button>
@@ -322,7 +322,7 @@ const SeoAuditPage: React.FC = () => {
                 type="button"
                 disabled={busyKey === k}
                 onClick={() => run(k, () => seoAuditService.fix(siteId!, { issue_ids: [issue.id], fresh: true }))}
-                className="rounded-lg border border-[#6B4FB3]/30 bg-[#F3EFFB] px-3 py-1.5 text-[11px] font-bold text-[#4E3790] hover:bg-[#E9E2F8]"
+                className="rounded-lg border border-accent-line bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent-hover hover:bg-accent-soft"
               >
                 {t("doctor.page.regenerate")}
               </button>
@@ -334,17 +334,17 @@ const SeoAuditPage: React.FC = () => {
 
     if (f?.status === "applied") {
       return (
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="font-bold text-[#5B47FB]">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium text-accent">
             ✓ {f.covered_by ? t("doctor.page.coveredBy") : t("doctor.page.applied")}
             {f.fixed_at ? ` (${formatRelative(f.fixed_at)})` : ""}
           </span>
           {f.can_revert && (
-            <button type="button" disabled={busyKey === k} onClick={() => run(k, () => seoAuditService.revert(siteId!, issue.id))} className="font-bold text-[#3B3F5C] underline">
+            <button type="button" disabled={busyKey === k} onClick={() => run(k, () => seoAuditService.revert(siteId!, issue.id))} className="font-medium text-ink-soft underline">
               {t("doctor.page.revert")}
             </button>
           )}
-          {f.error && <span className="text-[#B3453A]">{f.error}</span>}
+          {f.error && <span className="text-brick-600">{f.error}</span>}
         </div>
       );
     }
@@ -352,22 +352,22 @@ const SeoAuditPage: React.FC = () => {
     if (issue.fix_via) {
       return (
         <div className="space-y-1">
-          {f?.error && <p className="text-[11px] text-[#B3453A]">{f.error}</p>}
-          {f?.status === "reverted" && <p className="text-[11px] text-[#9A9DB8]">{t("doctor.page.reverted")}</p>}
+          {f?.error && <p className="text-sm text-brick-600">{f.error}</p>}
+          {f?.status === "reverted" && <p className="text-sm text-muted">{t("doctor.page.reverted")}</p>}
           <button
             type="button"
             disabled={busyKey === k}
             onClick={() => setExplain({ group, issue, count: 1 })}
-            className="rounded-lg bg-[#5B47FB] px-3 py-1.5 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-60"
+            className="rounded-lg bg-action px-3 py-1.5 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-60"
           >
             {f?.status === "failed" ? t("doctor.page.retry") : group.ai ? t("doctor.page.fixAi") : t("doctor.page.fixAuto")}
-            {group.ai && group.credit_per_fix > 0 && <span className="block text-[10px] font-normal opacity-80">{t("doctor.page.aboutCredits", { count: fa(group.credit_per_fix) })}</span>}
+            {group.ai && group.credit_per_fix > 0 && <span className="block text-xs font-normal opacity-80">{t("doctor.page.aboutCredits", { count: fa(group.credit_per_fix) })}</span>}
           </button>
         </div>
       );
     }
 
-    return issue.not_fixable_reason ? <p className="max-w-xs text-[11px] leading-5 text-[#9A9DB8]">{issue.not_fixable_reason}</p> : null;
+    return issue.not_fixable_reason ? <p className="max-w-xs text-sm leading-5 text-muted">{issue.not_fixable_reason}</p> : null;
   };
 
   const renderGroup = (g: SeoIssueGroup) => {
@@ -382,34 +382,34 @@ const SeoAuditPage: React.FC = () => {
     const s = SEVERITY[g.severity];
 
     return (
-      <div key={g.code} id={`group-${g.code}`} className="scroll-mt-4 rounded-2xl border border-[#E4E5F0] bg-white">
-        <button type="button" onClick={() => setOpenCode(open ? null : g.code)} aria-expanded={open} className="flex w-full items-start gap-3 p-3 text-right sm:p-4">
+      <div key={g.code} id={`group-${g.code}`} className="scroll-mt-4 rounded-2xl border border-line bg-surface">
+        <button type="button" onClick={() => setOpenCode(open ? null : g.code)} aria-expanded={open} className="flex w-full items-start gap-3 p-3 text-start sm:p-4">
           <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${s.dot}`} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-black text-[#0D0F23] sm:text-sm">{g.title}</span>
-              <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${s.badge}`}>{s.label}</span>
-              {applied > 0 && <span className="rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[10px] font-bold text-[#4935E0]">{t("doctor.page.fixedBadge", { count: fa(applied) })}</span>}
+              <span className="text-xs font-semibold text-ink sm:text-sm">{g.title}</span>
+              <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${s.badge}`}>{s.label}</span>
+              {applied > 0 && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-hover">{t("doctor.page.fixedBadge", { count: fa(applied) })}</span>}
             </span>
-            <span className="mt-0.5 block text-[11px] leading-5 text-[#7D819F]">{g.description}</span>
+            <span className="mt-0.5 block text-xs leading-5 text-muted">{g.description}</span>
           </span>
           <span className="shrink-0 text-end">
-            <span className="block text-base font-black text-[#0D0F23]">{fa(g.count)}</span>
-            <span className="block text-[10px] text-[#9A9DB8]">{g.site_level ? t("doctor.page.unitItems") : t("doctor.page.unitPages")}</span>
+            <span className="block text-base font-semibold text-ink">{fa(g.count)}</span>
+            <span className="block text-xs text-muted">{g.site_level ? t("doctor.page.unitItems") : t("doctor.page.unitPages")}</span>
           </span>
         </button>
 
         {(pendingFix > 0 || ready > 0 || g.via_product_seo > 0 || waiting > 0 || (!g.fix && g.how)) && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#F3F2FB] px-3 py-2.5 sm:px-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-sunken px-3 py-2.5 sm:px-4">
             {pendingFix > 0 && (
               <button
                 type="button"
                 disabled={busyKey === `group-${g.code}`}
                 onClick={() => setExplain({ group: g, issue: null, count: pendingFix })}
-                className="rounded-xl bg-[#5B47FB] px-3.5 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-60 sm:text-xs"
+                className="rounded-xl bg-action px-3.5 py-2 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-60 "
               >
                 {g.ai ? t("doctor.page.bulkAi", { count: pendingFix }) : t("doctor.page.bulkAuto", { count: pendingFix })}
-                {g.ai && g.credit_per_fix > 0 && <span className="block text-[10px] font-normal opacity-80">{t("doctor.page.bulkCredits", { count: fa(Math.ceil(g.credit_per_fix * pendingFix)) })}</span>}
+                {g.ai && g.credit_per_fix > 0 && <span className="block text-xs font-normal opacity-80">{t("doctor.page.bulkCredits", { count: fa(Math.ceil(g.credit_per_fix * pendingFix)) })}</span>}
               </button>
             )}
             {ready > 0 && (
@@ -428,13 +428,13 @@ const SeoAuditPage: React.FC = () => {
                   }
                   await run(`apply-${g.code}`, () => seoAuditService.apply(siteId!, ids));
                 }}
-                className="rounded-xl border border-[#5B47FB] px-3.5 py-2 text-[11px] font-black text-[#4935E0] hover:bg-[#EFEDFF] disabled:opacity-60 sm:text-xs"
+                className="rounded-xl border border-signal px-3.5 py-2 text-sm font-semibold text-accent-hover hover:bg-accent-soft disabled:opacity-60 "
               >
                 {t("doctor.page.applyReady", { count: ready })}
               </button>
             )}
             {g.via_product_seo > 0 && (
-              <button type="button" onClick={() => navigate(`/sites/${siteId}/page-product-seo`)} className="rounded-xl border border-[#E4E5F0] px-3.5 py-2 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] sm:text-xs">
+              <button type="button" onClick={() => navigate(`/sites/${siteId}/page-product-seo`)} className="rounded-xl border border-line px-3.5 py-2 text-sm font-medium text-ink-soft hover:bg-sunken ">
                 {t("doctor.page.viaPps", { count: g.via_product_seo })}
               </button>
             )}
@@ -442,30 +442,30 @@ const SeoAuditPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setGate(!data?.connected ? "connect" : "update")}
-                className="rounded-xl border border-[#6B4FB3]/30 bg-[#F3EFFB] px-3.5 py-2 text-[11px] font-black text-[#4E3790] hover:bg-[#E9E2F8] sm:text-xs"
+                className="rounded-xl border border-accent-line bg-accent-soft px-3.5 py-2 text-sm font-semibold text-accent-hover hover:bg-accent-soft "
               >
                 {t("doctor.page.waiting", { count: waiting })}
-                <span className="block text-[10px] font-normal opacity-80">{!data?.connected ? (data?.platform === "shopify" ? t("doctor.page.connectShopifyFirst") : t("doctor.page.connectFirst")) : t("doctor.page.updateFirst")}</span>
+                <span className="block text-xs font-normal opacity-80">{!data?.connected ? (data?.platform === "shopify" ? t("doctor.page.connectShopifyFirst") : t("doctor.page.connectFirst")) : t("doctor.page.updateFirst")}</span>
               </button>
             )}
-            {!g.fix && g.how && <p className="text-[11px] leading-5 text-[#3B3F5C]">{t("doctor.page.how", { how: g.how })}</p>}
+            {!g.fix && g.how && <p className="text-sm leading-5 text-ink-soft">{t("doctor.page.how", { how: g.how })}</p>}
           </div>
         )}
 
         {open && (
-          <div className="space-y-2 border-t border-[#F3F2FB] p-3 sm:p-4">
-            {issues.length === 0 && <div className="h-12 animate-pulse rounded-xl bg-[#F3F2FB] motion-reduce:animate-none" aria-busy="true" />}
+          <div className="space-y-2 border-t border-sunken p-3 sm:p-4">
+            {issues.length === 0 && <div className="h-12 animate-pulse rounded-xl bg-sunken motion-reduce:animate-none" aria-busy="true" />}
             {issues.map((issue) => (
-              <div key={issue.id} className="flex flex-col gap-2 rounded-xl bg-[#FAFAFE] p-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+              <div key={issue.id} className="flex flex-col gap-2 rounded-xl bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   {issue.url ? (
-                    <a href={issue.url} target="_blank" rel="noreferrer" className="block truncate text-xs font-bold text-[#0D0F23] hover:underline" dir="ltr">
+                    <a href={issue.url} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium text-ink hover:underline" dir="ltr">
                       {shortUrl(issue.url)}
                     </a>
                   ) : (
-                    <p className="text-xs font-bold text-[#0D0F23]">{t("doctor.page.wholeSite")}</p>
+                    <p className="text-sm font-medium text-ink">{t("doctor.page.wholeSite")}</p>
                   )}
-                  {issue.page_title && <p className="truncate text-[11px] text-[#9A9DB8]">{issue.page_title}</p>}
+                  {issue.page_title && <p className="truncate text-sm text-muted">{issue.page_title}</p>}
                   <Details d={issue.details} />
                 </div>
                 <div className="flex shrink-0 flex-col items-start gap-2 sm:max-w-[55%] sm:items-end">
@@ -482,14 +482,14 @@ const SeoAuditPage: React.FC = () => {
               </div>
             ))}
             {issuesPage.last > 1 && (
-              <div className="flex items-center justify-center gap-3 pt-1 text-[11px]">
-                <button type="button" disabled={issuesPage.current <= 1} onClick={() => loadIssues(g.code, issuesPage.current - 1)} className="font-bold disabled:opacity-40">
+              <div className="flex items-center justify-center gap-3 pt-1 text-sm">
+                <button type="button" disabled={issuesPage.current <= 1} onClick={() => loadIssues(g.code, issuesPage.current - 1)} className="font-medium disabled:opacity-40">
                   {t("doctor.page.prev")}
                 </button>
                 <span>
                   {t("doctor.page.pageOf", { current: fa(issuesPage.current), last: fa(issuesPage.last) })}
                 </span>
-                <button type="button" disabled={issuesPage.current >= issuesPage.last} onClick={() => loadIssues(g.code, issuesPage.current + 1)} className="font-bold disabled:opacity-40">
+                <button type="button" disabled={issuesPage.current >= issuesPage.last} onClick={() => loadIssues(g.code, issuesPage.current + 1)} className="font-medium disabled:opacity-40">
                   {t("doctor.page.next")}
                 </button>
               </div>
@@ -505,8 +505,8 @@ const SeoAuditPage: React.FC = () => {
       <div className="mx-auto max-w-6xl space-y-3 p-3 sm:space-y-4 sm:p-4 lg:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-lg font-bold text-[#0D0F23] sm:text-xl">{t("doctor.page.title")}</h1>
-            <p className="mt-0.5 text-xs leading-6 text-[#9A9DB8]">{t("doctor.page.subtitle")}</p>
+            <h1 className="page-title">{t("doctor.page.title")}</h1>
+            <p className="mt-0.5 text-sm leading-6 text-muted">{t("doctor.page.subtitle")}</p>
           </div>
           {audit && !running && (
             <button
@@ -514,14 +514,14 @@ const SeoAuditPage: React.FC = () => {
               disabled={busyKey === "scan"}
               onClick={() => setRescan(true)}
               aria-haspopup="dialog"
-              className="group flex shrink-0 items-center gap-2 rounded-xl border border-[#5B47FB]/20 bg-white px-3 py-2 text-start shadow-sm transition hover:border-[#5B47FB]/50 hover:bg-[#EFEDFF]/40 disabled:opacity-60"
+              className="group flex shrink-0 items-center gap-2 rounded-xl border border-accent/20 bg-surface px-3 py-2 text-start shadow-sm transition hover:border-accent/50 hover:bg-accent-soft/40 disabled:opacity-60"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFEDFF] text-[#4935E0]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-signal-soft text-signal-text">
                 <RefreshCw className="h-4 w-4 transition-transform duration-500 group-hover:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-xs font-black text-[#4935E0]">{t("doctor.page.rescan")}</span>
-                <span className="block text-[10px] text-[#7D819F]">
+                <span className="block text-xs font-semibold text-accent-hover">{t("doctor.page.rescan")}</span>
+                <span className="block text-xs text-muted">
                   {t("doctor.page.pagesShort", { count: audit.max_pages })}{audit.finished_at ? ` · ${formatRelative(audit.finished_at)}` : ""}
                 </span>
               </span>
@@ -530,27 +530,27 @@ const SeoAuditPage: React.FC = () => {
         </div>
 
         {actionError && (
-          <div role="alert" className="flex items-start justify-between gap-2 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-[11px] text-[#B3453A] sm:text-xs">
+          <div role="alert" className="flex items-start justify-between gap-2 rounded-xl border border-brick-200 bg-brick-50 p-2.5 text-sm text-brick-600 ">
             <span>
               {actionError.text}
               {actionError.plan && (
-                <button type="button" onClick={() => navigate("/subscription")} className="ms-2 font-black underline">
+                <button type="button" onClick={() => navigate("/subscription")} className="ms-2 font-semibold underline">
                   {t("doctor.page.buyPlan")}
                 </button>
               )}
             </span>
-            <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-bold" aria-label={t("doctor.page.closeMessage")}>
+            <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-medium" aria-label={t("doctor.page.closeMessage")}>
               ×
             </button>
           </div>
         )}
 
-        {loading && <div className="h-40 animate-pulse rounded-2xl bg-[#F3F2FB] motion-reduce:animate-none" aria-busy="true" aria-label={t("doctor.page.loading")} />}
+        {loading && <div className="h-40 animate-pulse rounded-2xl bg-sunken motion-reduce:animate-none" aria-busy="true" aria-label={t("doctor.page.loading")} />}
 
         {!loading && error && (
           <Card tone="warn">
             {error}{" "}
-            <button type="button" onClick={load} className="font-bold underline">
+            <button type="button" onClick={load} className="font-medium underline">
               {t("doctor.page.retry")}
             </button>
           </Card>
@@ -578,7 +578,7 @@ const SeoAuditPage: React.FC = () => {
         {!loading && (audit?.status === "failed" || (data?.last_failed && !running)) && (
           <Card tone="warn">
             {data?.last_failed ? t("doctor.page.lastFailed") : t("doctor.page.scanFailed")}: {data?.last_failed?.error ?? audit?.error}{" "}
-            <button type="button" onClick={() => setRescan(true)} className="font-bold underline">
+            <button type="button" onClick={() => setRescan(true)} className="font-medium underline">
               {t("doctor.page.rescan")}
             </button>
           </Card>
@@ -595,7 +595,7 @@ const SeoAuditPage: React.FC = () => {
               setOpenCode(code);
               setTimeout(() => document.getElementById(`group-${code}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
             }}
-            onConnect={() => navigate(`/sites/${siteId}/dashboard`)}
+            onConnect={() => navigate(`/sites/${siteId}/dashboard?tab=connection`)}
             onScan={startScan}
             onPlans={() => navigate("/subscription")}
             onShowDetails={() => document.getElementById("seo-details")?.scrollIntoView({ behavior: "smooth", block: "start" })}
@@ -621,9 +621,9 @@ const SeoAuditPage: React.FC = () => {
         )}
 
         {notice && (
-          <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-lg items-start gap-3 rounded-2xl border border-[#5B47FB]/25 bg-white p-4 text-xs leading-6 text-[#0D0F23] shadow-lg">
+          <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-lg items-start gap-3 rounded-2xl border border-accent/25 bg-surface p-4 text-sm leading-6 text-ink shadow-card">
             <p className="flex-1">{notice}</p>
-            <button type="button" onClick={() => setNotice(null)} className="shrink-0 font-bold text-[#5B47FB]" aria-label={t("doctor.page.close")}>
+            <button type="button" onClick={() => setNotice(null)} className="shrink-0 font-medium text-accent" aria-label={t("doctor.page.close")}>
               {t("doctor.page.ok")}
             </button>
           </div>
@@ -635,7 +635,7 @@ const SeoAuditPage: React.FC = () => {
             potential={data.plan?.potential ?? 0}
             currentVersion={data.plugin.version}
             requiredVersion={data.plugin.latest_version ?? data.plugin.min_version}
-            onConnect={() => navigate(`/sites/${siteId}/dashboard`)}
+            onConnect={() => navigate(`/sites/${siteId}/dashboard?tab=connection`)}
             onPlans={() => navigate("/subscription")}
             onClose={() => setGate(null)}
           />
@@ -678,8 +678,8 @@ const SeoAuditPage: React.FC = () => {
             <ResultsOverview audit={audit} data={data} category={category} onCategory={setCategory} />
 
             {priorities.length > 0 && (
-              <div className="rounded-2xl border border-[#5B47FB]/25 bg-gradient-to-r rtl:bg-gradient-to-l from-[#EFEDFF]/60 to-white p-4">
-                <p className="text-xs font-black text-[#4935E0]">{t("doctor.page.startHere")}</p>
+              <div className="bg-accent-soft rounded-2xl border border-accent/25 p-4">
+                <p className="text-sm font-semibold text-accent-hover">{t("doctor.page.startHere")}</p>
                 <ol className="mt-2 grid gap-2 sm:grid-cols-3">
                   {priorities.map((g, i) => (
                     <li key={g.code}>
@@ -690,12 +690,12 @@ const SeoAuditPage: React.FC = () => {
                           setOpenCode(g.code);
                           setTimeout(() => document.getElementById(`group-${g.code}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
                         }}
-                        className="flex w-full items-start gap-2 rounded-xl border border-[#E4E5F0] bg-white p-2.5 text-right hover:border-[#5B47FB]/50"
+                        className="flex w-full items-start gap-2 rounded-xl border border-line bg-surface p-2.5 text-start hover:border-accent/50"
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#5B47FB] text-[10px] font-black text-white">{fa(i + 1)}</span>
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal text-xs font-semibold text-on-signal">{fa(i + 1)}</span>
                         <span className="min-w-0">
-                          <span className="block truncate text-xs font-bold text-[#0D0F23]">{g.title}</span>
-                          <span className={`text-[10px] font-bold ${SEVERITY[g.severity].text}`}>
+                          <span className="block truncate text-xs font-medium text-ink">{g.title}</span>
+                          <span className={`text-xs font-medium ${SEVERITY[g.severity].text}`}>
                             {fa(g.count)} {g.site_level ? t("doctor.page.unitItems") : t("doctor.page.unitPages")} · {g.fixable > 0 ? (g.ai ? t("doctor.page.fixAi") : t("doctor.page.fixAuto")) : t("doctor.page.guide")}
                           </span>
                         </span>
@@ -706,8 +706,8 @@ const SeoAuditPage: React.FC = () => {
               </div>
             )}
 
-            <p className="pt-1 text-xs font-black text-[#0D0F23]">
-              {category === "all" ? t("doctor.page.allIssues") : tMaybe(`doctor.category.${category}`, data.categories[category])} <span className="font-normal text-[#9A9DB8]">{t("doctor.page.byImportance")}</span>
+            <p className="pt-1 text-sm font-semibold text-ink">
+              {category === "all" ? t("doctor.page.allIssues") : tMaybe(`doctor.category.${category}`, data.categories[category])} <span className="font-normal text-muted">{t("doctor.page.byImportance")}</span>
             </p>
 
             {groups.length === 0 ? (

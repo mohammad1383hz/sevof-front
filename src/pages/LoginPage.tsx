@@ -1,63 +1,36 @@
-import { env } from "../env";
 // src/pages/LoginPage.tsx
 import React, { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { authService } from "../services/api";
-import ChartShowcase from "../components/ChartShowcase";
-import ValueProposition from "../components/ValueProposition";
+import GoogleButton from "../components/GoogleButton";
 import OtpInput from "../components/OtpInput";
-import TrustBadge from "../components/TrustBadge";
 import { isAllowedEmailProvider } from "../utils/emailProviders";
 import LanguageSwitcher from "../components/LanguageSwitcher";
-import { t, getLang, formatNumber } from "../i18n";
+import { ThemeButton } from "../components/ThemeToggle";
+import DotFigure from "../components/home/DotFigure";
+import { prefersReducedMotion, type Glyph } from "../components/home/dots";
+import { GOOGLE_CLIENT_ID } from "../utils/googleSignIn";
+import { readPendingSite } from "../utils/pendingSite";
+import { t } from "../i18n";
 import { tx } from "../i18n/rich";
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Types & constants
  * ──────────────────────────────────────────────────────────────────────────── */
 
-type Step = "email" | "emailPassword" | "emailVerify";
+type Mode = "login" | "signup";
+type Step = "form" | "verify";
 
 const RESEND_SECONDS = 60;
-const GOOGLE_CLIENT_ID = env("VITE_GOOGLE_CLIENT_ID") || "";
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize: (config: {
-            client_id: string;
-            callback: (response: { credential: string }) => void;
-          }) => void;
-          renderButton: (
-            parent: HTMLElement,
-            options: Record<string, unknown>
-          ) => void;
-        };
-      };
-    };
-  }
-}
+/** The server's own minimum. */
+const MIN_PASSWORD = 8;
 
 interface LoginPageProps {
+  /** "/login" and "/signup" are the same page with different words and rules. */
+  mode: Mode;
   onLogin: (token: string) => void;
 }
-
-/* ────────────────────────────────────────────────────────────────────────────
- * Helpers
- * ──────────────────────────────────────────────────────────────────────────── */
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const scrollToLogin = () => {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  window.setTimeout(
-    () => document.getElementById("email")?.focus({ preventScroll: true }),
-    450
-  );
-};
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Small shared UI pieces
@@ -67,7 +40,7 @@ const ErrorMessage: React.FC<{ text: string | null }> = ({ text }) =>
   text ? (
     <p
       role="alert"
-      className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2"
+      className="text-sm text-brick-600 bg-brick-50 border border-brick-200 rounded-lg px-3 py-2"
     >
       {text}
     </p>
@@ -81,108 +54,71 @@ const SubmitButton: React.FC<{
   <button
     type="submit"
     disabled={loading}
-    className="w-full rounded-xl bg-[#5B47FB] text-white text-sm font-extrabold py-3 min-h-[48px] hover:bg-[#4935E0] hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 shadow-sv-cta focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B47FB]"
+    className="press h-11 w-full rounded-lg bg-signal text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
   >
     {loading ? busy : idle}
   </button>
 );
 
 const StepHeading: React.FC<{
-  eyebrow: string;
   title: string;
   children: React.ReactNode;
-}> = ({ eyebrow, title, children }) => (
+}> = ({ title, children }) => (
   <>
-    <p className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-[#5B47FB]/15 bg-[#EFEDFF] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#5B47FB]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#10C99A]" aria-hidden="true" />
-      {eyebrow.replace(/^\/\/\s*/, "")}
-    </p>
-    <h1 className="text-xl text-center sm:text-2xl font-extrabold tracking-tight text-[#0D0F23] mb-1.5">
+    <h1 className="display mb-3 text-3xl text-ink sm:text-4xl">
       {title}
     </h1>
-    <p className="text-xs text-center sm:text-sm text-[#6C7193] mb-5 sm:mb-6">
+    <p className="mb-6 text-sm leading-6 text-muted">
       {children}
     </p>
   </>
 );
 
 const inputBase =
-  "w-full rounded-xl border border-[#E4E5F0] bg-white px-3 sm:px-3.5 text-[#0D0F23] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/40 focus:border-[#5B47FB] read-only:opacity-70 read-only:cursor-not-allowed";
+  "h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent read-only:opacity-70 read-only:cursor-not-allowed";
 // ورودی‌ها dir="ltr" هستند؛ text-start باعث می‌شود متن راهنما در صفحه‌ی راست‌به‌چپ، راست‌چین بماند
-const textInput = `${inputBase} py-3 text-sm text-start placeholder:text-[#9A9DB8]`;
-const labelCls = "block text-sm font-bold text-[#3B3F5C] mb-1.5";
+const textInput = `${inputBase} text-sm text-start placeholder:text-muted`;
+const labelCls = "block text-sm font-medium text-ink-soft mb-1.5";
 
-/* ────────────────────────────────────────────────────────────────────────────
- * بخش ۳: سه قدم تا شروع
- * (متن‌ها هنگام رندر ساخته می‌شوند تا با زبان انتخاب‌شده هماهنگ باشند)
- * ──────────────────────────────────────────────────────────────────────────── */
-const getSteps = () => [
-  { n: 1, img: "/step-1.svg", title: t("landing.steps.s1Title"), text: t("landing.steps.s1Text") },
-  { n: 2, img: "/step-2.svg", title: t("landing.steps.s2Title"), text: t("landing.steps.s2Text") },
-  { n: 3, img: "/step-3.svg", title: t("landing.steps.s3Title"), text: t("landing.steps.s3Text") },
-];
+const STORY: Glyph[] = ["find", "write", "publish", "refresh"];
 
-const StepsSection: React.FC<{ onStart: () => void }> = ({ onStart }) => (
-  <section id="how" className="relative z-10 mx-auto max-w-[1100px] px-6 pb-4 pt-6 sm:px-8 sm:pt-8" aria-labelledby="steps-title">
-    <h2 id="steps-title" className="mb-6 text-center text-xl font-bold text-[#0D0F23] sm:text-2xl md:mb-8">
-      {t("landing.steps.title")}
-    </h2>
-
-    <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
-      {getSteps().map((s) => (
-        <li key={s.n} className="flex flex-col items-center space-y-3 text-center">
-          <div className="relative aspect-[360/252] w-full max-w-[260px]">
-            <img
-              src={s.img}
-              alt={`${formatNumber(s.n)}. ${s.title}`}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-contain"
-            />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-base font-bold text-[#0D0F23] sm:text-lg">
-              {formatNumber(s.n)}. {s.title}
-            </h3>
-            <p className="text-sm leading-7 text-[#5A5F80]">{s.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-
-    <div className="mt-6 flex justify-center md:mt-8">
-      <button
-        type="button"
-        onClick={onStart}
-        className="rounded-full bg-[#5B47FB] px-8 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#4935E0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B47FB]"
-      >
-        {t("landing.steps.cta")}
-      </button>
-    </div>
-  </section>
-);
-
-// این بخش‌ها props ثابت دارند؛ با memo با هر تایپ یا تیک تایمر دوباره رندر نمی‌شوند
-// (با تغییر زبان کل برنامه دوباره mount می‌شود، پس متن‌ها همیشه به‌روزند)
-const TrustBadgeMemo = React.memo(TrustBadge);
-const StepsSectionMemo = React.memo(StepsSection);
-const ChartShowcaseMemo = React.memo(ChartShowcase);
+/** The product in one picture: the dots redraw as each step comes round. */
+const StoryPanel: React.FC = () => {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const timer = setInterval(() => setIndex((value) => (value + 1) % STORY.length), 4500);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <aside className="hidden min-h-0 flex-col justify-between rounded-3xl bg-night theme-dark p-12 lg:flex">
+      <DotFigure glyph={STORY[index]} size={37} className="min-h-0 w-full flex-1" />
+      <p key={index} className="display mt-10 animate-fade-in text-4xl text-ink xl:text-5xl">{t(`home.loop.${STORY[index]}.title`)}</p>
+    </aside>
+  );
+};
 
 /* ────────────────────────────────────────────────────────────────────────────
  * LoginPage
  * ──────────────────────────────────────────────────────────────────────────── */
 
-const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
-  const [step, setStep] = useState<Step>("email");
+const LoginPage: React.FC<LoginPageProps> = ({ mode, onLogin }) => {
+  const navigate = useNavigate();
+  const pendingSite = readPendingSite();
+  const signingUp = mode === "signup";
+  const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The address belongs to the other form: no account yet, or one already. */
+  const [wrongForm, setWrongForm] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const sentRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -190,58 +126,17 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) return;
-
-    const handleGoogleResponse = async (response: { credential: string }) => {
-      setError(null);
-      setGoogleLoading(true);
-      const res = await authService.loginWithGoogle({
-        id_token: response.credential,
-      });
-      setGoogleLoading(false);
-
-      if (!res.success || !res.data?.token) {
-        setError(res.message || t("auth.errors.googleFailed"));
-        return;
-      }
-      onLogin(res.data.token);
-    };
-
-    const renderButton = () => {
-      if (!window.google || !googleBtnRef.current) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-      });
-      window.google.accounts.id.renderButton(googleBtnRef.current, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "pill",
-        width: googleBtnRef.current.clientWidth || 320,
-        locale: getLang(),
-      });
-    };
-
-    if (window.google) {
-      renderButton();
+  const handleGoogle = async (idToken: string) => {
+    setError(null);
+    setGoogleLoading(true);
+    const res = await authService.loginWithGoogle({ id_token: idToken });
+    setGoogleLoading(false);
+    if (!res.success || !res.data?.token) {
+      setError(res.message || t("auth.errors.googleFailed"));
       return;
     }
-
-    const script = document.createElement("script");
-    script.src = `https://accounts.google.com/gsi/client?hl=${getLang()}`;
-    script.async = true;
-    script.defer = true;
-    script.onload = renderButton;
-    document.body.appendChild(script);
-
-    return () => {
-      document.body.removeChild(script);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    onLogin(res.data.token);
+  };
 
   const startCooldown = () => {
     setCooldown(RESEND_SECONDS);
@@ -257,60 +152,51 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     }, 1000);
   };
 
-  const goBack = (to: Step, reset: () => void) => () => {
-    setStep(to);
-    reset();
+  /** The address stays filled in, so nobody types it twice. */
+  const switchMode = () => {
     setError(null);
+    setWrongForm(false);
+    setPassword("");
+    navigate(signingUp ? "/login" : "/signup");
   };
 
-  // مرحله اول: ایمیل (فقط سرویس‌های معتبر مثل Gmail و Yahoo)
-  const handleEmailSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setError(null);
+    setWrongForm(false);
 
     const value = email.trim().toLowerCase();
     setEmail(value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setError(t("auth.errors.invalidEmail"));
+    if (!isAllowedEmailProvider(value)) return setError(t("auth.errors.emailProvider"));
+    if (password.length < MIN_PASSWORD) return setError(t("auth.errors.passwordShort"));
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError(t("auth.errors.invalidEmail"));
-      return;
-    }
-    if (!isAllowedEmailProvider(value)) {
-      setError(t("auth.errors.emailProvider"));
-      return;
-    }
-    // هنوز درخواستی نمی‌فرستیم؛ فقط می‌ریم مرحله پسورد
-    setStep("emailPassword");
-  };
-
-  // مرحله دوم (ایمیل): ورود یا شروع ثبت‌نام با پسورد
-  const handleEmailPasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
-    setError(null);
-
-    if (password.length < 6) {
-      setError(t("auth.errors.passwordShort"));
-      return;
-    }
+    // Came back from the code screen to check something: the code already sent still works.
+    if (cooldown > 0 && sentRef.current === `${value} ${password}`) return setStep("verify");
 
     setLoading(true);
-    const res = await authService.sendEmailLogin({ email, password });
+    const res = await authService.sendEmailLogin({ email: value, password, intent: mode });
     setLoading(false);
 
     if (!res.success) {
-      setError(res.message || t("common.errors.generic"));
+      const reason = (res.data as { code?: string } | undefined)?.code;
+      if (reason === "account_exists" || reason === "account_missing") {
+        setWrongForm(true);
+        setError(t(reason === "account_exists" ? "auth.errors.accountExists" : "auth.errors.accountMissing"));
+      } else {
+        setError(res.message || t("common.errors.generic"));
+      }
       return;
     }
-
     if (res.data?.status === "login" && res.data.token) {
       onLogin(res.data.token);
       return;
     }
-
-    // status === "verification_required"
-    setStep("emailVerify");
+    // "verification_required": a code is on its way.
+    sentRef.current = `${value} ${password}`;
+    setCode("");
+    setStep("verify");
     startCooldown();
   };
 
@@ -341,7 +227,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     if (cooldown > 0) return;
     setError(null);
     setLoading(true);
-    const res = await authService.sendEmailLogin({ email, password });
+    const res = await authService.sendEmailLogin({ email, password, intent: mode });
     setLoading(false);
 
     if (!res.success) {
@@ -352,61 +238,55 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   };
 
   const resendLabel = cooldown > 0 ? t("auth.otp.resendIn", { seconds: cooldown }) : t("auth.otp.resend");
-  const linkBtn = "text-[#3B3F5C] hover:text-[#5B47FB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+  const linkBtn = "text-ink-soft hover:text-accent transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
   const resendBtn =
-    "text-[#5B47FB] hover:text-[#4935E0] disabled:text-[#9A9DB8] disabled:cursor-not-allowed transition-colors";
+    "text-accent hover:text-accent-hover disabled:text-muted disabled:cursor-not-allowed transition-colors";
   const ltrValue = (value: string) => (
-    <span dir="ltr" className="font-medium text-[#0D0F23]">{value}</span>
+    <span dir="ltr" className="font-medium text-ink">{value}</span>
   );
 
   return (
-    <div className="relative min-h-screen bg-[#F6F6FB] text-[#0D0F23] selection:bg-[#D9D4FF] selection:text-[#0D0F23]">
-      {/* Dark hero band behind the form, same look as the sevof.com hero. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-2 h-[380px] overflow-hidden rounded-[28px] bg-[#0A0B1E] sm:inset-x-3 sm:top-3 sm:h-[460px]">
-        <div className="absolute inset-0 bg-sv-dark" />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-      </div>
+    <div className="grid min-h-dvh bg-canvas text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-3">
+      <div className="flex min-h-dvh flex-col px-5 sm:px-8 lg:min-h-0">
+        <header className="flex h-16 items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 rounded-lg">
+            <img src="/logo.svg" alt="" className="h-8 w-8" />
+            <span className="text-lg font-semibold text-ink">Sevof</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher compact />
+            <ThemeButton />
+          </div>
+        </header>
 
-      {/* انتخاب زبان — در موبایل در یک ردیف جدا بالای لوگو، تا روی آن نیفتد */}
-      <div className="relative z-20 flex justify-end px-5 pt-5 sm:absolute sm:end-8 sm:top-8 sm:p-0">
-        <LanguageSwitcher />
-      </div>
-
-      {/* ───────── بخش اول: فرم ورود ───────── */}
-      <header className="relative z-10 flex flex-col items-center px-4 pb-6 pt-4 sm:pt-16">
+        <main className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-sm">
-            <div className="mb-6 flex items-center justify-center gap-2.5">
-              <img src="/logo.svg" alt="Sevof" className="h-9 w-9 sm:h-10 sm:w-10 object-contain drop-shadow-[0_8px_20px_rgba(91,71,251,.55)]" />
-              <span className="text-2xl sm:text-[28px] font-extrabold text-white tracking-tight">Sevof</span>
-            </div>
-
-            <div className="bg-white rounded-[22px] border border-white/60 p-6 sm:p-8 shadow-[0_40px_90px_-30px_rgba(10,11,30,.55),0_0_0_8px_rgba(255,255,255,.06)]">
-              {step === "email" && (
+              {pendingSite && step === "form" && (
+                <p className="mb-6 rounded-xl bg-sunken px-4 py-3 text-sm text-ink-soft">
+                  {tx("home.signIn.pending", { domain: ltrValue(pendingSite) })}
+                </p>
+              )}
+              {step === "form" && (
                 <>
+                  <StepHeading title={t(signingUp ? "auth.signup.title" : "auth.login.title")}>
+                    {t(signingUp ? "auth.signup.subtitle" : "auth.login.subtitle")}
+                  </StepHeading>
+
                   {GOOGLE_CLIENT_ID && (
                     <>
-                      <div className="mb-5">
-                        <div className="flex justify-center">
-                          <div ref={googleBtnRef} />
-                        </div>
-                        {googleLoading && (
-                          <p className="text-center text-xs text-[#5A5F80] mt-2">{t("auth.login.googleSigningIn")}</p>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3 mb-5" aria-hidden="true">
-                        <div className="h-px flex-1 bg-[#E4E5F0]" />
-                        <span className="text-xs text-[#5A5F80]">{t("landing.or")}</span>
-                        <div className="h-px flex-1 bg-[#E4E5F0]" />
+                      <GoogleButton mode={mode} onCredential={handleGoogle} onError={setError} />
+                      {googleLoading && (
+                        <p role="status" className="mt-2 text-center text-xs text-muted">{t("auth.login.googleSigningIn")}</p>
+                      )}
+                      <div className="my-5 flex items-center gap-3" aria-hidden="true">
+                        <div className="h-px flex-1 bg-line" />
+                        <span className="text-xs text-muted">{t("landing.or")}</span>
+                        <div className="h-px flex-1 bg-line" />
                       </div>
                     </>
                   )}
 
-                  <StepHeading eyebrow={t("auth.login.eyebrow")} title={t("auth.login.title")}>
-                    {t("auth.login.subtitle")}
-                  </StepHeading>
-
-                  <form onSubmit={handleEmailSubmit} noValidate className="space-y-4">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-4">
                     <div>
                       <label htmlFor="email" className={labelCls}>
                         {t("auth.login.emailLabel")}
@@ -422,52 +302,57 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                         onChange={(e) => setEmail(e.target.value)}
                         readOnly={loading}
                         className={textInput}
-                        autoFocus
                       />
                     </div>
-                    <ErrorMessage text={error} />
-                    <SubmitButton loading={loading} idle={t("common.actions.continue")} busy={t("auth.login.checking")} />
-                  </form>
-                </>
-              )}
-
-              {step === "emailPassword" && (
-                <>
-                  <StepHeading eyebrow={t("auth.email.eyebrow")} title={t("auth.email.title")}>
-                    {tx("auth.email.forAccount", { email: ltrValue(email) })}
-                  </StepHeading>
-
-                  <form onSubmit={handleEmailPasswordSubmit} className="space-y-4">
                     <div>
                       <label htmlFor="password" className={labelCls}>{t("auth.email.passwordLabel")}</label>
-                      <input
-                        id="password"
-                        type="password"
-                        dir="ltr"
-                        autoComplete="current-password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        readOnly={loading}
-                        className={textInput}
-                        autoFocus
-                      />
+                      <div className="relative">
+                        <input
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          dir="ltr"
+                          autoComplete={signingUp ? "new-password" : "current-password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          readOnly={loading}
+                          aria-describedby={signingUp ? "password-hint" : undefined}
+                          className={`${textInput} pe-12`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((shown) => !shown)}
+                          aria-label={t(showPassword ? "auth.email.hidePassword" : "auth.email.showPassword")}
+                          className="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-lg text-muted transition-colors hover:text-ink"
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
+                        </button>
+                      </div>
+                      {signingUp && <p id="password-hint" className="mt-1.5 text-xs text-muted">{t("auth.signup.passwordHint")}</p>}
                     </div>
                     <ErrorMessage text={error} />
-                    <SubmitButton loading={loading} idle={t("common.actions.continue")} busy={t("auth.login.checking")} />
-
-                    <div className="pt-1 text-xs sm:text-sm text-center">
-                      <button type="button" onClick={goBack("email", () => setPassword(""))} disabled={loading} className={linkBtn}>
-                        {t("auth.email.editEmail")}
-                      </button>
-                    </div>
+                    <SubmitButton
+                      loading={loading}
+                      idle={t(signingUp ? "auth.signup.submit" : "auth.login.submit")}
+                      busy={t("auth.login.checking")}
+                    />
                   </form>
+
+                  <div className="mt-8 border-t border-line pt-6">
+                    <p className="mb-3 text-center text-sm text-muted">{t(signingUp ? "auth.signup.haveAccount" : "auth.login.noAccount")}</p>
+                    <button
+                      type="button"
+                      onClick={switchMode}
+                      className={`press h-11 w-full rounded-lg border bg-surface text-sm font-semibold text-ink hover:bg-sunken ${wrongForm ? "border-signal" : "border-line-strong"}`}
+                    >
+                      {t(signingUp ? "auth.login.submit" : "auth.signup.button")}
+                    </button>
+                  </div>
                 </>
               )}
 
-              {step === "emailVerify" && (
+              {step === "verify" && (
                 <>
-                  <StepHeading eyebrow={t("auth.emailVerify.eyebrow")} title={t("auth.otp.title")}>
+                  <StepHeading title={t("auth.otp.title")}>
                     {tx("auth.emailVerify.sentTo", { email: ltrValue(email) })}
                   </StepHeading>
 
@@ -487,7 +372,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                     <SubmitButton loading={loading} idle={t("auth.emailVerify.submit")} busy={t("auth.login.checking")} />
 
                     <div className="flex items-center justify-between pt-1 text-xs sm:text-sm">
-                      <button type="button" onClick={goBack("emailPassword", () => setCode(""))} disabled={loading} className={linkBtn}>
+                      <button type="button" onClick={() => {
+                        setStep("form");
+                        setError(null);
+                      }} disabled={loading} className={linkBtn}>
                         {t("common.actions.back")}
                       </button>
                       <button type="button" onClick={handleResendEmailCode} disabled={cooldown > 0} className={resendBtn}>
@@ -497,27 +385,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                   </form>
                 </>
               )}
-            </div>
           </div>
-      </header>
+        </main>
 
-      {/* ───────── بعد از فرم ───────── */}
-      <main>
-        {/* سه قدم (دسکتاپ: سه ستون کنار هم، زیر فرم) */}
-        <StepsSectionMemo onStart={scrollToLogin} />
-
-        {/* مورد اعتماد بیش از ۱۰۰۰ مشتری */}
-        <div className="relative z-10 px-4 pb-2 pt-2">
-          <TrustBadgeMemo />
-        </div>
-
-        <ChartShowcaseMemo />
-        <ValueProposition />
-      </main>
-
-      <footer className="relative z-10 border-t border-[#E4E5F0] px-4 py-6 text-center text-xs text-[#5A5F80]">
-        {t("landing.footer", { year: String(new Date().getFullYear()) })}
-      </footer>
+        <footer className="pb-6 text-xs text-muted">{t("landing.footer", { year: String(new Date().getFullYear()) })}</footer>
+      </div>
+      <StoryPanel />
     </div>
   );
 };

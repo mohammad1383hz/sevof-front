@@ -1,7 +1,19 @@
 import { plural } from "../../plural";
 
 const auth = {
+  "signup": {
+    "title": "Create your account",
+    "subtitle": "Start free. Use your Gmail, Yahoo, Outlook or iCloud address.",
+    "submit": "Create account",
+    "button": "Sign up",
+    "google": "Sign up with Google",
+    "passwordHint": "At least 8 characters",
+    "haveAccount": "Already have an account?"
+  },
   "login": {
+    "submit": "Sign in",
+    "google": "Sign in with Google",
+    "noAccount": "New to Sevof?",
     "trustedBy": "Trusted by {count} customers",
     "trustedCount": "1,000+",
     "googleSigningIn": "Signing you in with Google…",
@@ -21,6 +33,8 @@ const auth = {
     "digitAria": "Digit {index} of {total}"
   },
   "email": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "eyebrow": "// Continue with email",
     "title": "Enter your password",
     "forAccount": "for {email}",
@@ -57,7 +71,10 @@ const auth = {
     "emailCodeIncomplete": "Please enter all 6 digits of the code.",
     "codeWrong": "That code isn't correct.",
     "resendFailed": "We couldn't resend the code. Please try again.",
-    "passwordShort": "Your password needs at least 6 characters."
+    "passwordShort": "Your password needs at least 8 characters.",
+    "accountExists": "There's already an account with this email. Sign in instead, with your password or with Google.",
+    "accountMissing": "We couldn't find an account with this email. Check the address, or sign up.",
+    "googleUnavailable": "Google sign-in didn't load. Check your connection or ad blocker, then press the button again."
   },
   "profile": {
     "title": "Your account",

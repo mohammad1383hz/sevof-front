@@ -297,7 +297,8 @@ const growth: typeof en = {
     "page": "Page {page} sur {pages}",
     "next": "Suivant",
     "info6": "Vous pouvez restaurer la version précédente à tout moment.",
-    "info6Wp": "Vous pouvez restaurer la version précédente à tout moment ; WordPress la conserve aussi dans les révisions de l'article."
+    "info6Wp": "Vous pouvez restaurer la version précédente à tout moment ; WordPress la conserve aussi dans les révisions de l'article.",
+    "rulesTitle": "Ce qu'une mise à jour change, et ce qu'elle ne touche pas"
   },
   "referral": {
     "step1Title": "Envoyer une demande",
@@ -409,7 +410,7 @@ const growth: typeof en = {
     "body": "Chaque jour, un ancien article de votre site qui a besoin d'une mise à jour est rendu plus complet et plus actuel grâce aux données Google.",
     "bodyPublish": "Les mises à jour sont publiées directement sur votre site (selon le réglage de publication de « Rédaction d'articles »).",
     "bodyReview": "Chaque mise à jour attend votre validation dans « Mettre à jour les anciens articles ».",
-    "settings": "⚙️ Réglages",
+    "settings": "Réglages",
     "upgrade": "Passer à Pro",
     "toggleAria": "Mises à jour quotidiennes automatiques des articles",
     "seeArticles": "Voir les articles à mettre à jour →"

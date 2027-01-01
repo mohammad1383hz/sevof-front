@@ -14,7 +14,6 @@ const billing: typeof en = {
     "alwaysFree": "Süresiz ücretsiz",
     "perMonth": "aylık",
     "credits": "kredi",
-    "popular": "En çok tercih edilen",
     "newBadge": "Yeni",
     "choose": "Planı seç",
     "paidArticles": "Sevof 2 Pro ile makale",
@@ -214,7 +213,7 @@ const billing: typeof en = {
     "months": "{months} ay",
     "upTo": "{percent} indirime kadar",
     "noCommitment": "Taahhüt yok",
-    "popular": "En popüler",
+    "popular": "En iyi fiyat",
     "payOnce": "{months} ay için tek seferde {amount} ödeyin",
     "saving": "{amount} tasarruf edersiniz",
     "yearly": "Yıllık"
@@ -255,11 +254,9 @@ const billing: typeof en = {
   },
   "campaign": {
     "aria": "{title} kampanyası",
-    "offerAria": "{months} aylık paket fırsatı",
     "extended": "Uzatıldı",
     "lastChance": "Son şans, {date} sonuna kadar",
     "until": "Yalnızca {date} sonuna kadar",
-    "payOnce": "Bir kez öde, {months} ay rahat et",
     "headline": "{months} aylık paket",
     "perMonth": "aylık",
     "days": "gün",

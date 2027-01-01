@@ -4,10 +4,19 @@ const dashboard: typeof en = {
   "view": "Ansehen",
   "noResults": "Keine Treffer für Ihre Suche.",
   "page": {
-    "title": "Artikel-Dashboard",
-    "subtitle": "Was Ihr KI-Agent auf dieser Website erledigt",
+    "subtitle": "Was Sevof für diese Website erledigt",
     "noSiteTitle": "Noch keine Website hinzugefügt",
-    "noSiteBody": "Fügen Sie eine Website hinzu, um Ideen, Artikel und Autopilot-Aktivitäten zu sehen."
+    "noSiteBody": "Fügen Sie eine Website hinzu, um Ideen, Artikel und Autopilot-Aktivitäten zu sehen.",
+    "tabs": "Autopilot-Bereiche",
+    "tabOverview": "Übersicht",
+    "tabTopics": "Geplante Themen",
+    "tabGoogle": "Google-Ergebnisse",
+    "tabConnection": "Website-Verbindung",
+    "notConnectedTitle": "Ihre Website ist noch nicht verbunden",
+    "notConnectedBody": "Sevof kann schreiben, braucht zum Veröffentlichen aber eine Verbindung zu Ihrer Website.",
+    "connect": "Website verbinden",
+    "connected": "Verbunden",
+    "needsConnecting": "Nicht verbunden"
   },
   "errors": {
     "load": "Das Dashboard konnte nicht geladen werden.",
@@ -161,7 +170,7 @@ const dashboard: typeof en = {
       "wordpress": "Veröffentlichen in WordPress per Klick"
     },
     "pipeline": {
-      "badge": "Content-Pipeline",
+      "badge": "So arbeitet der Autopilot",
       "intro": "Der Autopilot erledigt diese vier Schritte nacheinander – ganz ohne Ihr Zutun.",
       "keywordsTitle": "Keywords finden",
       "keywordsDesc": "Durchsucht Ihre Website nach den relevanten Keywords",

@@ -52,7 +52,7 @@ export const ProductThumb: React.FC<{ src: string | null; className?: string }> 
 
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E4E5F0] bg-[#F3F2FB] text-[#9A9DB8] ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-sunken text-muted ${className}`}
     >
       {src && !failed ? (
         <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
@@ -277,27 +277,27 @@ const ProductPickerModal: React.FC<Props> = ({
               setLinkMsg(null);
               setLinkOpen(true);
             }}
-            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#5B47FB]/40 bg-[#F5F4FF] px-3 py-2.5 text-start transition hover:border-[#5B47FB] hover:bg-[#EFEDFF]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5B47FB]"
+            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-accent/40 bg-sunken px-3 py-2.5 text-start transition hover:border-accent hover:bg-accent-soft/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <span
               aria-hidden
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFEDFF] text-[#4935E0]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal-soft text-signal-text"
             >
               <Icon d="M12 5v14M5 12h14" className="h-4 w-4" stroke={2.4} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-black text-[#4935E0]">{t("product.picker.manualTitle")}</span>
-              <span className="mt-0.5 block text-[11px] leading-5 text-[#6C7193]">
+              <span className="block text-xs font-semibold text-accent-hover">{t("product.picker.manualTitle")}</span>
+              <span className="mt-0.5 block text-xs leading-5 text-muted">
                 {t("product.picker.manualHint")}
               </span>
             </span>
           </button>
         ) : (
-          <div className="rounded-2xl border border-[#5B47FB]/30 bg-[#F5F4FF] p-3">
+          <div className="rounded-2xl border border-accent/30 bg-sunken p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-xs font-black text-[#4935E0]">{t("product.picker.manualTitle")}</p>
-                <p className="mt-0.5 text-[11px] leading-5 text-[#6C7193]">
+                <p className="text-sm font-semibold text-accent-hover">{t("product.picker.manualTitle")}</p>
+                <p className="mt-0.5 text-sm leading-5 text-muted">
                   {t("product.picker.manualBody")}
                 </p>
               </div>
@@ -306,7 +306,7 @@ const ProductPickerModal: React.FC<Props> = ({
                 onClick={closeLink}
                 disabled={linking}
                 aria-label={t("product.picker.closeManual")}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6C7193] transition hover:bg-white disabled:opacity-50"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface disabled:opacity-50"
               >
                 <Icon d={ICONS.x} className="h-4 w-4" />
               </button>
@@ -332,16 +332,16 @@ const ProductPickerModal: React.FC<Props> = ({
                 disabled={linking}
                 aria-label={t("product.picker.url")}
                 placeholder="https://example.com/product/…"
-                className="h-11 min-w-0 flex-1 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv px-4 text-base text-[#0A0B1E] outline-none transition placeholder:text-[#9A9DB8] focus:border-[#5B47FB]/60 focus:ring-4 focus:ring-[#5B47FB]/10 disabled:opacity-60 sm:text-sm"
+                className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface shadow-card px-4 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:ring-4 focus:ring-accent/10 disabled:opacity-60 sm:text-sm"
               />
               <button
                 type="button"
                 onClick={addByLink}
                 disabled={linking || !linkUrl.trim()}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] px-4 text-xs font-black text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-signal inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold text-on-signal transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {linking && (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 )}
                 {t("product.picker.add")}
               </button>
@@ -351,7 +351,7 @@ const ProductPickerModal: React.FC<Props> = ({
         {linkMsg && (
           <p
             role={linkMsg.type === "err" ? "alert" : "status"}
-            className={`mt-1.5 px-1 text-[11px] leading-5 ${linkMsg.type === "err" ? "text-[#B3453A]" : "text-[#4935E0]"}`}
+            className={`mt-1.5 px-1 text-sm leading-5 ${linkMsg.type === "err" ? "text-brick-600" : "text-accent-hover"}`}
           >
             {linkMsg.text}
           </p>
@@ -363,7 +363,7 @@ const ProductPickerModal: React.FC<Props> = ({
           <span className="sr-only">{t("product.picker.search")}</span>
           <Icon
             d={ICONS.search}
-            className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9A9DB8]"
+            className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
           />
           <input
             type="text"
@@ -372,14 +372,14 @@ const ProductPickerModal: React.FC<Props> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("product.picker.searchPlaceholder")}
-            className="h-11 w-full rounded-2xl border border-[#E4E5F0] bg-white shadow-sv pe-10 ps-10 text-base text-[#0A0B1E] outline-none transition placeholder:text-[#9A9DB8] focus:border-[#5B47FB]/60 focus:ring-4 focus:ring-[#5B47FB]/10 sm:text-sm"
+            className="h-11 w-full rounded-2xl border border-line bg-surface shadow-card pe-10 ps-10 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:ring-4 focus:ring-accent/10 sm:text-sm"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label={t("product.clearSearch")}
-              className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6C7193] hover:bg-[#F3F2FB]"
+              className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-sunken"
             >
               <Icon d={ICONS.x} className="h-4 w-4" />
             </button>
@@ -400,14 +400,14 @@ const ProductPickerModal: React.FC<Props> = ({
           {picked.map((p) => (
             <span
               key={p.id}
-              className="inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded-full bg-[#EFEDFF] py-1 pe-1.5 ps-3 text-[11px] font-bold text-[#4935E0]"
+              className="inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded-full bg-accent-soft py-1 pe-1.5 ps-3 text-xs font-medium text-accent-hover"
             >
               <span className="truncate">{p.name}</span>
               <button
                 type="button"
                 onClick={() => remove(p.id)}
                 aria-label={t("product.editIdea.removeProduct", { name: p.name })}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full hover:bg-white/70"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full hover:bg-surface/70"
               >
                 <Icon d={ICONS.x} className="h-3 w-3" stroke={2.2} />
               </button>
@@ -420,16 +420,16 @@ const ProductPickerModal: React.FC<Props> = ({
 
   const footer = (
     <div className="flex items-center justify-between gap-3">
-      <p className="text-xs font-bold text-[#3B3F5C]" aria-live="polite">
+      <p className="text-sm font-medium text-ink-soft" aria-live="polite">
         {t("product.picker.count", { count: picked.length, max })}
-        {atMax && <span className="ms-1 font-normal text-[#B3453A]">({t("product.picker.limit")})</span>}
+        {atMax && <span className="ms-1 font-normal text-brick-600">({t("product.picker.limit")})</span>}
       </p>
       <div className="flex shrink-0 items-center gap-2">
         {picked.length > 0 && (
           <button
             type="button"
             onClick={() => setPicked([])}
-            className="h-11 rounded-2xl px-3 text-xs font-bold text-[#6C7193] transition hover:bg-[#F3F2FB]"
+            className="h-11 rounded-2xl px-3 text-sm font-medium text-muted transition hover:bg-sunken"
           >
             {t("product.picker.clear")}
           </button>
@@ -438,7 +438,7 @@ const ProductPickerModal: React.FC<Props> = ({
           type="button"
           onClick={() => onConfirm(picked)}
           disabled={picked.length < minSelected}
-          className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] px-5 text-sm font-black text-white shadow-lg shadow-[#5B47FB]/20 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-signal inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-on-signal shadow-card transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {confirmLabel}
         </button>
@@ -451,29 +451,29 @@ const ProductPickerModal: React.FC<Props> = ({
       {loading ? (
         <ul className="space-y-2" aria-hidden>
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <li key={i} className="h-[4.5rem] animate-pulse rounded-2xl border border-[#E4E5F0] bg-[#F3F2FB]" />
+            <li key={i} className="h-[4.5rem] animate-pulse rounded-2xl border border-line bg-sunken" />
           ))}
         </ul>
       ) : error ? (
-        <div role="alert" className="rounded-2xl border border-[#E3C4BC] bg-[#F7EEEA] px-4 py-4 text-center text-sm text-[#B3453A]">
+        <div role="alert" className="rounded-2xl border border-brick-200 bg-brick-50 px-4 py-4 text-center text-sm text-brick-600">
           <p className="leading-7">{error}</p>
           <button
             type="button"
             onClick={() => load(1)}
-            className="mt-2 h-10 rounded-xl bg-white px-4 text-xs font-bold text-[#0D0F23] shadow-sm"
+            className="mt-2 h-10 rounded-xl bg-surface px-4 text-sm font-medium text-ink shadow-sm"
           >
             {t("billing.payment.tryAgain")}
           </button>
         </div>
       ) : items.length === 0 ? (
         <div className="py-12 text-center">
-          <Icon d={ICONS.search} className="mx-auto h-9 w-9 text-[#9A9DB8]" />
-          <p className="mt-3 text-sm font-bold text-[#0D0F23]">{t("product.picker.empty")}</p>
-          <p className="mt-1 text-xs leading-6 text-[#6C7193]">{t("product.picker.emptyHint")}</p>
+          <Icon d={ICONS.search} className="mx-auto h-9 w-9 text-muted" />
+          <p className="mt-3 text-sm font-medium text-ink">{t("product.picker.empty")}</p>
+          <p className="mt-1 text-sm leading-6 text-muted">{t("product.picker.emptyHint")}</p>
         </div>
       ) : (
         <>
-          <p className="mb-2 text-[11px] text-[#6C7193]">{faNum(total)} products</p>
+          <p className="mb-2 text-sm text-muted">{faNum(total)} products</p>
           <ul className="space-y-2">
             {items.map((p) => {
               const on = isPicked(p.id);
@@ -487,26 +487,26 @@ const ProductPickerModal: React.FC<Props> = ({
                     aria-checked={on}
                     disabled={blocked}
                     onClick={() => toggle(p)}
-                    className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-start transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5B47FB] ${
+                    className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-start transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                       on
-                        ? "border-[#5B47FB] bg-[#EFEDFF]/60 ring-1 ring-[#5B47FB]/30"
-                        : "border-[#E4E5F0] bg-white hover:border-[#5B47FB]/40 hover:bg-[#FAFAFE]"
+                        ? "border-signal bg-accent-soft/60 ring-1 ring-signal/30"
+                        : "border-line bg-surface hover:border-accent/40 hover:bg-surface"
                     } ${blocked ? "cursor-not-allowed opacity-45" : ""}`}
                   >
                     <span
                       aria-hidden
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
-                        on ? "border-[#5B47FB] bg-[#5B47FB] text-white" : "border-[#CFCDE0] bg-white text-transparent"
+                        on ? "border-signal bg-signal text-on-signal" : "border-line-strong bg-surface text-transparent"
                       }`}
                     >
                       <Icon d={ICONS.check} className="h-3.5 w-3.5" stroke={3} />
                     </span>
                     <ProductThumb src={p.image} className="h-14 w-14" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-bold leading-6 text-[#0D0F23]" style={clamp2}>
+                      <span className="block text-[13px] font-medium leading-6 text-ink" style={clamp2}>
                         {p.name}
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-[#6C7193]">{formatPrice(p.price, p.currency)}</span>
+                      <span className="mt-0.5 block text-xs text-muted">{formatPrice(p.price, p.currency)}</span>
                     </span>
                   </button>
                 </li>
@@ -519,10 +519,10 @@ const ProductPickerModal: React.FC<Props> = ({
               type="button"
               onClick={() => load(page + 1)}
               disabled={loadingMore}
-              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv text-xs font-bold text-[#0D0F23] transition hover:bg-[#F3F2FB] disabled:opacity-60"
+              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface shadow-card text-sm font-medium text-ink transition hover:bg-sunken disabled:opacity-60"
             >
               {loadingMore && (
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#5B47FB]/30 border-t-[#5B47FB]" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
               )}
               {t("product.picker.more")}
             </button>

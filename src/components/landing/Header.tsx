@@ -11,13 +11,13 @@ export default function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur-md">
       <div className="container-app flex h-20 items-center justify-between">
         <a href="#" className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-900 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white">
             <Bot className="h-5 w-5" />
           </span>
-          <span className="text-lg font-extrabold">Seobot</span>
+          <span className="text-lg font-semibold">Seobot</span>
         </a>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -25,7 +25,7 @@ export default function Header() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-semibold text-ink-700 transition-colors hover:text-brand-600"
+              className="text-sm font-semibold text-ink-soft transition-colors hover:text-accent-hover"
             >
               {link.label}
             </a>
@@ -40,7 +40,7 @@ export default function Header() {
         </div>
 
         <button
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-line md:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-label="Open menu"
         >
@@ -54,7 +54,7 @@ export default function Header() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-gray-100 md:hidden"
+            className="overflow-hidden border-t border-line md:hidden"
           >
             <div className="container-app flex flex-col gap-4 py-5">
               {navLinks.map((link) => (
@@ -62,7 +62,7 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="text-sm font-semibold text-ink-700"
+                  className="text-sm font-semibold text-ink-soft"
                 >
                   {link.label}
                 </a>

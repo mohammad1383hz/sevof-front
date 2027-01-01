@@ -47,11 +47,11 @@ const formatFa = (n: number) => n.toLocaleString(getLocale());
 
 const SectionHeading: React.FC<{ step: string; title: string }> = ({ step, title }) => (
   <div className="flex items-start gap-3 mb-3.5">
-    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5B47FB] text-[11px] font-black text-white">
+    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal text-xs font-semibold text-on-signal">
       {step}
     </span>
     <div>
-      <h3 className="text-sm font-black text-[#0D0F23] leading-6">{title}</h3>
+      <h3 className="text-sm font-semibold text-ink leading-6">{title}</h3>
     </div>
   </div>
 );
@@ -62,13 +62,13 @@ const CreditBadge: React.FC<{ cost?: number; selected?: boolean }> = ({ cost, se
   return (
     <div
       className={`mt-2 pt-2 border-t border-dashed flex items-center justify-between gap-1 ${
-        selected ? "border-[#5B47FB]/30" : "border-[#E4E5F0]"
+        selected ? "border-accent/30" : "border-line"
       }`}
     >
-      <span className="text-[10px] text-[#0D0F23]">{t("article.image.featured")}</span>
+      <span className="text-xs text-ink">{t("article.image.featured")}</span>
       <span
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
-          selected ? "bg-[#5B47FB] text-white" : "bg-[#EDE3CF] text-[#0D0F23]"
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
+          selected ? "bg-action text-on-action" : "bg-signal-soft text-ink"
         }`}
       >
         <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -82,15 +82,15 @@ const CreditBadge: React.FC<{ cost?: number; selected?: boolean }> = ({ cost, se
 };
 
 const SelectedCheck: React.FC = () => (
-  <span className="absolute top-2 end-2 h-4 w-4 rounded-full bg-[#5B47FB] flex items-center justify-center">
-    <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <span className="absolute top-2 end-2 h-4 w-4 rounded-full bg-signal flex items-center justify-center">
+    <svg className="w-2.5 h-2.5 text-on-signal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4.5 12.75l6 6 9-13.5" />
     </svg>
   </span>
 );
 
 const LockBadge: React.FC<{ label?: string }> = ({ label = t("layout.plan.pro") }) => (
-  <span className="absolute top-2 end-2 inline-flex items-center gap-1 text-[10px] font-bold text-[#0D0F23] bg-[#EDE3CF] rounded-full px-2 py-0.5">
+  <span className="absolute top-2 end-2 inline-flex items-center gap-1 text-xs font-medium text-ink bg-signal-soft rounded-full px-2 py-0.5">
     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
     </svg>
@@ -109,7 +109,7 @@ const MobileModelSelect: React.FC<{
   onLockedPick?: () => void;
 }> = ({ label, value, onChange, options, onLockedPick }) => (
   <div>
-    <label className="block text-[11px] font-bold text-[#0D0F23] mb-1">{label}</label>
+    <label className="block text-sm font-medium text-ink mb-1">{label}</label>
     <select
       value={value}
       onChange={(e) => {
@@ -117,12 +117,12 @@ const MobileModelSelect: React.FC<{
         if (picked?.locked && onLockedPick) onLockedPick();
         else onChange(e.target.value);
       }}
-      className="w-full rounded-xl border border-[#E4E5F0] bg-[#FAFAFE] px-2.5 py-2 text-xs font-bold text-[#0D0F23] focus:outline-none focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/15 transition-all"
+      className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-sm font-medium text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition"
     >
       {options.map((o) => (
         <option key={o.id} value={o.id} disabled={o.locked && !onLockedPick}>
           {o.label}
-          {o.locked ? " 🔒" : ""}
+          {o.locked ? " (Pro)" : ""}
         </option>
       ))}
     </select>
@@ -131,15 +131,15 @@ const MobileModelSelect: React.FC<{
 
 /** نوار کوچک زیر سلکت مدل تصویر (موبایل): لوگو + کردیت مدل انتخاب‌شده */
 const ImageModelPreview: React.FC<{ icon?: string; label: string; cost?: number }> = ({ icon, label, cost }) => (
-  <div className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-[#EDE3CF]/60 px-2 py-1">
+  <div className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-signal-soft px-2 py-1">
     {icon ? (
       <img src={icon} alt="" className="h-4 w-4 shrink-0 rounded object-contain" />
     ) : (
-      <span className="h-4 w-4 shrink-0 rounded-full bg-[#5B47FB]/15" />
+      <span className="h-4 w-4 shrink-0 rounded-full bg-signal-soft" />
     )}
-    <span className="text-[10px] font-bold text-[#0D0F23] truncate">{label}</span>
+    <span className="text-xs font-medium text-ink truncate">{label}</span>
     {cost !== undefined && (
-      <span className="ms-auto shrink-0 inline-flex items-center gap-0.5 rounded-full bg-[#5B47FB] px-1.5 py-0.5 text-[9px] font-black text-white">
+      <span className="ms-auto shrink-0 inline-flex items-center gap-0.5 rounded-full bg-signal px-1.5 py-0.5 text-xs font-semibold text-on-signal">
         {formatFa(cost)} credits
       </span>
     )}
@@ -225,25 +225,25 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4 py-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4 py-6"
       onClick={onClose}
     >
       <div
-        className="flex w-full max-w-3xl max-h-[88vh] flex-col overflow-hidden rounded-3xl bg-[#FAFAFE] border border-[#E4E5F0] shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+        className="flex w-full max-w-3xl max-h-[88vh] flex-col overflow-hidden rounded-2xl bg-surface border border-line shadow-float animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ================= هدر ثابت ================= */}
-        <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 pt-5 pb-4 border-b border-[#E4E5F0]">
+        <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 pt-5 pb-4 border-b border-line">
           <div>
-            <h2 className="text-base font-black text-[#0D0F23]">{t("product.modal.title")}</h2>
-            <p className="text-[11px] text-[#0D0F23] mt-1 leading-5">
+            <h2 className="text-base font-semibold text-ink">{t("product.modal.title")}</h2>
+            <p className="text-sm text-ink mt-1 leading-5">
               {t("article.modal.subtitle")}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 h-8 w-8 rounded-full flex items-center justify-center text-[#0D0F23] hover:bg-black/5 transition-colors"
+            className="shrink-0 h-8 w-8 rounded-full flex items-center justify-center text-ink hover:bg-black/5 transition-colors"
             aria-label={t("common.actions.close")}
           >
             ✕
@@ -289,27 +289,27 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                     type="button"
                     onClick={() => (locked ? navigate("/subscription") : setSelected(m.id))}
                     title={m.description}
-                    className={`relative text-start rounded-xl border px-3 py-2 transition-all duration-200 ${
+                    className={`relative text-start rounded-xl border px-3 py-2 transition duration-200 ${
                       locked
-                        ? "border-[#E4E5F0] bg-[#F3F2FB]/60 hover:border-[#E9C46A]"
+                        ? "border-line bg-sunken/60 hover:border-signal/30"
                         : isSelected
-                        ? "border-[#5B47FB] bg-[#EFEDFF] shadow-sm shadow-[#5B47FB]/15"
-                        : "border-[#E4E5F0] bg-[#FAFAFE] hover:border-[#5B47FB]/40 hover:bg-[#EFEDFF]/40"
+                        ? "border-signal bg-accent-soft shadow-sm "
+                        : "border-line bg-surface hover:border-accent/40 hover:bg-accent-soft/40"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-black text-[#0D0F23] truncate">{m.label}</p>
+                      <p className="text-sm font-semibold text-ink truncate">{m.label}</p>
                       {locked && <LockBadge label={t("layout.plan.pro")} />}
                       {!locked && isSelected && (
-                        <span className="shrink-0 h-4 w-4 rounded-full bg-[#5B47FB] flex items-center justify-center">
-                          <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span className="shrink-0 h-4 w-4 rounded-full bg-signal flex items-center justify-center">
+                          <svg className="w-2.5 h-2.5 text-on-signal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4.5 12.75l6 6 9-13.5" />
                           </svg>
                         </span>
                       )}
                     </div>
                     {m.description && (
-                      <p className="text-[10px] text-[#0D0F23] leading-4 mt-0.5 truncate">{m.description}</p>
+                      <p className="text-sm text-ink leading-5 mt-0.5 truncate">{m.description}</p>
                     )}
                   </button>
                 );
@@ -317,7 +317,7 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
             </div>
           </section>
 
-          <div className="h-px bg-[#E4E5F0]" />
+          <div className="h-px bg-line" />
 
           {/* ── ۲. تصویر شاخص ── */}
           <section>
@@ -336,22 +336,22 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                     type="button"
                     disabled={locked}
                     onClick={() => setSelectedImageModel(m.id)}
-                    className={`relative text-start rounded-2xl border p-2 transition-all duration-200 ${
+                    className={`relative text-start rounded-2xl border p-2 transition duration-200 ${
                       locked
-                        ? "border-[#E4E5F0] bg-[#F3F2FB]/60 opacity-60 cursor-not-allowed"
+                        ? "border-line bg-sunken/60 opacity-60 cursor-not-allowed"
                         : isSelected
-                        ? "border-[#5B47FB] bg-[#EFEDFF] shadow-md shadow-[#5B47FB]/15"
-                        : "border-[#E4E5F0] bg-[#FAFAFE] hover:border-[#5B47FB]/40 hover:bg-[#EFEDFF]/40"
+                        ? "border-signal bg-accent-soft shadow-card "
+                        : "border-line bg-surface hover:border-accent/40 hover:bg-accent-soft/40"
                     }`}
                   >
                     {locked && <LockBadge label={m.badge ?? t("layout.plan.pro")} />}
                     {!locked && isSelected && <SelectedCheck />}
                     <div className="flex items-center gap-1.5 mb-0.5">
                       {m.icon && <img src={m.icon} alt="" className="h-3.5 w-3.5 shrink-0 rounded object-contain" />}
-                      <p className="text-xs font-black text-[#0D0F23]">{m.label}</p>
+                      <p className="text-sm font-semibold text-ink">{m.label}</p>
                     </div>
                     {m.description && (
-                      <p className="text-[10px] text-[#0D0F23] leading-3.5 line-clamp-1">{m.description}</p>
+                      <p className="text-sm text-ink leading-3.5 line-clamp-1">{m.description}</p>
                     )}
                     <CreditBadge cost={IMAGE_CREDIT_COST[m.id]} selected={!locked && isSelected} />
                   </button>
@@ -359,29 +359,29 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
               })}
             </div>
 
-            <p className="flex items-center gap-1 text-[11px] font-bold text-rose-600 mb-4">
-              <span>⭐</span> {t("article.modal.qualityTip")}
+            <p className="flex items-center gap-1 text-sm text-muted mb-4">
+              {t("article.modal.qualityTip")}
             </p>
           </section>
 
           {/* ── ۳. تنظیمات پیشرفته: سبک تصویر + پرامپت متن + پرامپت تصویر ── */}
-          <section className="rounded-2xl border border-[#E4E5F0] bg-white/60 mb-4">
+          <section className="rounded-2xl border border-line bg-surface/60 mb-4">
             <button
               type="button"
               onClick={() => setAdvancedOpen((v) => !v)}
               className="flex w-full items-center justify-between gap-2 px-4 py-3.5"
             >
               <div className="flex items-start gap-3 text-start">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5B47FB] text-[11px] font-black text-white">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-signal text-xs font-semibold text-on-signal">
                   3
                 </span>
                 <div>
-                  <h3 className="text-sm font-black text-[#0D0F23]">{t("article.modal.advanced")}</h3>
-                  <p className="text-[11px] text-[#0D0F23] mt-0.5">{t("article.modal.advancedHint")}</p>
+                  <h3 className="text-sm font-semibold text-ink">{t("article.modal.advanced")}</h3>
+                  <p className="text-sm text-ink mt-0.5">{t("article.modal.advancedHint")}</p>
                 </div>
               </div>
               <svg
-                className={`h-4 w-4 shrink-0 text-[#0D0F23] transition-transform duration-150 ${advancedOpen ? "rotate-180" : ""}`}
+                className={`h-4 w-4 shrink-0 text-ink transition-transform duration-150 ${advancedOpen ? "rotate-180" : ""}`}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -399,8 +399,8 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-1.5 gap-2">
-                      <label className="text-xs font-bold text-[#0D0F23]">{t("dashboard.settings.articlePrompt")}</label>
-                      <span className="text-[10px] text-[#0D0F23] shrink-0">
+                      <label className="text-sm font-medium text-ink">{t("dashboard.settings.articlePrompt")}</label>
+                      <span className="text-xs text-ink shrink-0">
                         {formatFa(articleUserPrompt.length)}/{formatFa(ARTICLE_USER_PROMPT_MAX)}
                       </span>
                     </div>
@@ -410,15 +410,15 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                       maxLength={ARTICLE_USER_PROMPT_MAX}
                       rows={4}
                       placeholder={t("product.modal.articlePromptPlaceholder")}
-                      className="w-full resize-none rounded-2xl border border-[#E4E5F0] bg-white shadow-sv px-3.5 py-2.5 text-xs leading-6 text-[#0D0F23] placeholder:text-[#0D0F23]/35 focus:outline-none focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/15 transition-all"
+                      className="w-full resize-none rounded-2xl border border-line bg-surface shadow-card px-3.5 py-2.5 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition"
                     />
-                    <p className="text-[10px] text-[#0D0F23] mt-1.5">{t("dashboard.settings.articlePromptHint")}</p>
+                    <p className="text-sm text-ink mt-1.5">{t("dashboard.settings.articlePromptHint")}</p>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5 gap-2">
-                      <label className="text-xs font-bold text-[#0D0F23]">{t("dashboard.settings.imagePrompt")}</label>
-                      <span className="text-[10px] text-[#0D0F23] shrink-0">
+                      <label className="text-sm font-medium text-ink">{t("dashboard.settings.imagePrompt")}</label>
+                      <span className="text-xs text-ink shrink-0">
                         {formatFa(imageUserPrompt.length)}/{formatFa(IMAGE_USER_PROMPT_MAX)}
                       </span>
                     </div>
@@ -428,9 +428,9 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                       maxLength={IMAGE_USER_PROMPT_MAX}
                       rows={4}
                       placeholder={t("product.modal.imagePromptPlaceholder")}
-                      className="w-full resize-none rounded-2xl border border-[#E4E5F0] bg-white shadow-sv px-3.5 py-2.5 text-xs leading-6 text-[#0D0F23] placeholder:text-[#0D0F23]/35 focus:outline-none focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/15 transition-all"
+                      className="w-full resize-none rounded-2xl border border-line bg-surface shadow-card px-3.5 py-2.5 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition"
                     />
-                    <p className="text-[10px] text-[#0D0F23] mt-1.5">{t("article.modal.imagePromptHint")}</p>
+                    <p className="text-sm text-ink mt-1.5">{t("article.modal.imagePromptHint")}</p>
                   </div>
                 </div>
               </div>
@@ -439,8 +439,8 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
         </div>
 
         {/* ================= فوتر ثابت ================= */}
-        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-[#E4E5F0] bg-[#FAFAFE]">
-          <button type="button" onClick={onClose} className="text-xs font-bold text-[#0D0F23] px-3 py-2.5 hover:opacity-70">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t border-line bg-surface">
+          <button type="button" onClick={onClose} className="text-sm font-medium text-ink px-3 py-2.5 hover:opacity-70">
             {t("common.actions.cancel")}
           </button>
           <button
@@ -455,7 +455,7 @@ const ProductModelSelectModal: React.FC<ProductModelSelectModalProps> = ({
                 articleUserPrompt.trim(),
               )
             }
-            className="rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white text-sm font-bold px-6 py-2.5 hover:from-[#6C5BFF] hover:to-[#5B47FB] transition-all shadow-lg shadow-[#5B47FB]/25"
+            className="bg-signal hover:bg-signal-hover rounded-2xl text-on-signal text-sm font-medium px-6 py-2.5 transition shadow-card"
           >
             {t("dashboard.opportunities.generate")}
           </button>

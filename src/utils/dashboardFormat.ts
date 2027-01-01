@@ -10,30 +10,30 @@ export function formatRelative(value?: string | null): string {
 export function getArticleStatusBadge(status: string): { text: string; cls: string } {
   switch (status) {
     case "completed":
-      return { text: t("dashboard.articleStatus.completed"), cls: "bg-emerald-100 text-emerald-700" };
+      return { text: t("dashboard.articleStatus.completed"), cls: "bg-moss-100 text-moss-700" };
     case "failed":
-      return { text: t("dashboard.articleStatus.failed"), cls: "bg-rose-100 text-rose-700" };
+      return { text: t("dashboard.articleStatus.failed"), cls: "bg-brick-100 text-brick-700" };
     case "pending":
-      return { text: t("dashboard.articleStatus.pending"), cls: "bg-slate-100 text-slate-600" };
+      return { text: t("dashboard.articleStatus.pending"), cls: "bg-stone-100 text-stone-600" };
     case "creating_brief":
     case "generating_outline":
     case "generating_sections":
     case "reviewing":
-      return { text: t("dashboard.articleStatus.generating"), cls: "bg-blue-100 text-blue-700" };
+      return { text: t("dashboard.articleStatus.generating"), cls: "bg-signal-soft text-accent-hover" };
     default:
-      return { text: status, cls: "bg-slate-100 text-slate-600" };
+      return { text: status, cls: "bg-stone-100 text-stone-600" };
   }
 }
 
 export function getIdeaStatusBadge(status: string): { text: string; cls: string } {
   switch (status) {
     case "approved":
-      return { text: t("dashboard.ideaStatus.approved"), cls: "bg-emerald-100 text-emerald-700" };
+      return { text: t("dashboard.ideaStatus.approved"), cls: "bg-moss-100 text-moss-700" };
     case "rejected":
-      return { text: t("dashboard.ideaStatus.rejected"), cls: "bg-rose-100 text-rose-700" };
+      return { text: t("dashboard.ideaStatus.rejected"), cls: "bg-brick-100 text-brick-700" };
     case "used":
-      return { text: t("dashboard.ideaStatus.used"), cls: "bg-slate-200 text-slate-600" };
+      return { text: t("dashboard.ideaStatus.used"), cls: "bg-stone-200 text-stone-600" };
     default:
-      return { text: t("dashboard.ideaStatus.recommended"), cls: "bg-amber-100 text-amber-700" };
+      return { text: t("dashboard.ideaStatus.recommended"), cls: "bg-signal-soft text-signal-text" };
   }
 }

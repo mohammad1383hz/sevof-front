@@ -9,7 +9,7 @@ import { t, formatNumber } from "../../i18n";
 const SectionBody: React.FC<{ text: string; format: ArticleRefreshDetail["format"] }> = ({ text, format }) =>
   format === "html" ? (
     <div
-      className="[&_a]:text-[#5B47FB] [&_a]:underline [&_h2]:mb-2 [&_h2]:text-sm [&_h2]:font-black [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-bold [&_img]:my-2 [&_img]:max-h-40 [&_img]:rounded-lg [&_li]:mr-4 [&_ol]:list-decimal [&_p]:mb-2 [&_table]:text-[11px] [&_ul]:list-disc"
+      className="[&_a]:text-accent [&_a]:underline [&_h2]:mb-2 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-medium [&_img]:my-2 [&_img]:max-h-40 [&_img]:rounded-lg [&_li]:mr-4 [&_ol]:list-decimal [&_p]:mb-2 [&_table]:text-sm [&_ul]:list-disc"
       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text, { FORBID_TAGS: ["style", "form", "iframe"] }) }}
     />
   ) : (
@@ -94,20 +94,20 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
     : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0D0F23]/40 p-0 sm:p-4" onClick={() => !busy && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40 p-0 sm:p-4" onClick={() => !busy && onClose()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="refresh-preview-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-white shadow-xl"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-surface shadow-float"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-[#E4E5F0] p-4 sm:p-5">
+        <header className="flex items-start justify-between gap-3 border-b border-line p-4 sm:p-5">
           <div className="min-w-0">
-            <h2 id="refresh-preview-title" className="text-sm sm:text-base font-black text-[#0D0F23]">
+            <h2 id="refresh-preview-title" className="text-sm sm:text-base font-semibold text-ink">
               {t("growth.preview.title")}
             </h2>
-            <p className="mt-1 truncate text-xs text-[#6C7193]">{detail?.article_title ?? "…"}</p>
+            <p className="mt-1 truncate text-sm text-muted">{detail?.article_title ?? "…"}</p>
           </div>
           <button
             ref={closeRef}
@@ -115,7 +115,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
             onClick={onClose}
             disabled={!!busy}
             aria-label={t("growth.preview.close")}
-            className="shrink-0 rounded-lg p-1.5 text-[#6C7193] hover:bg-[#F3F2FB] disabled:opacity-50"
+            className="shrink-0 rounded-lg p-1.5 text-muted hover:bg-sunken disabled:opacity-50"
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />
@@ -127,13 +127,13 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
           {!detail && !error && (
             <div className="space-y-2" aria-busy="true">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-16 animate-pulse rounded-xl bg-[#F3F2FB] motion-reduce:animate-none" />
+                <div key={i} className="h-16 animate-pulse rounded-xl bg-sunken motion-reduce:animate-none" />
               ))}
             </div>
           )}
 
           {error && (
-            <div role="alert" className="rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-3 text-xs text-[#B3453A]">
+            <div role="alert" className="rounded-xl border border-brick-200 bg-brick-50 p-3 text-sm text-brick-600">
               {error}
             </div>
           )}
@@ -141,19 +141,19 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
           {detail && (
             <>
               {detail.summary && (
-                <div className="rounded-xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/70 p-3 text-xs leading-6 text-[#3B3F5C] sm:text-sm">
+                <div className="rounded-xl border border-line/70 bg-sunken/70 p-3 text-sm leading-6 text-ink-soft ">
                   {detail.summary}
                 </div>
               )}
 
               {detail.queries.length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-xs font-bold text-[#0D0F23]">{t("growth.preview.queries")}</h3>
+                  <h3 className="mb-2 text-sm font-medium text-ink">{t("growth.preview.queries")}</h3>
                   <ul className="flex flex-wrap gap-1.5">
                     {detail.queries.slice(0, 10).map((q) => (
-                      <li key={q.query} className="rounded-full bg-[#EFEDFF] px-2.5 py-1 text-[11px] text-[#4935E0]">
+                      <li key={q.query} className="rounded-full bg-accent-soft px-2.5 py-1 text-xs text-accent-hover">
                         {q.query}
-                        <span className="ms-1 text-[#6C7193]">
+                        <span className="ms-1 text-muted">
                           ({t("growth.gsc.impressionsCount", { count: q.impressions })}{q.position ? `, ${t("growth.gsc.position", { position: fa(Math.round(q.position)) })}` : ""})
                         </span>
                       </li>
@@ -165,42 +165,42 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
               <NewLinksList links={detail.links ?? []} />
 
               {metaRows.map((row) => (
-                <div key={row.key} className="rounded-xl border border-[#E4E5F0] p-3">
-                  <h3 className="mb-2 text-xs font-bold text-[#0D0F23]">{row.label}</h3>
-                  <p className="text-xs leading-6 text-[#9A9DB8] line-through decoration-[#E3C4BC]">{row.before}</p>
-                  <p className="mt-1 text-xs font-bold leading-6 text-[#4935E0] sm:text-sm">{row.after}</p>
+                <div key={row.key} className="rounded-xl border border-line p-3">
+                  <h3 className="mb-2 text-sm font-medium text-ink">{row.label}</h3>
+                  <p className="text-sm leading-6 text-muted line-through decoration-brick-200">{row.before}</p>
+                  <p className="mt-1 text-sm font-medium leading-6 text-accent-hover ">{row.after}</p>
                 </div>
               ))}
 
               {detail.sections.map((s) => {
                 const open = openSection === s.id;
                 return (
-                  <div key={s.id} className="overflow-hidden rounded-xl border border-[#E4E5F0]">
+                  <div key={s.id} className="overflow-hidden rounded-xl border border-line">
                     <button
                       type="button"
                       aria-expanded={open}
                       onClick={() => setOpenSection(open ? null : s.id)}
-                      className="flex w-full items-center justify-between gap-2 p-3 text-start hover:bg-[#F3F2FB]/50"
+                      className="flex w-full items-center justify-between gap-2 p-3 text-start hover:bg-sunken/50"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-bold text-[#0D0F23] sm:text-sm">{s.heading}</span>
-                        {s.instruction && <span className="mt-0.5 block text-[11px] leading-5 text-[#6C7193]">{s.instruction}</span>}
+                        <span className="block truncate text-xs font-medium text-ink sm:text-sm">{s.heading}</span>
+                        {s.instruction && <span className="mt-0.5 block text-xs leading-5 text-muted">{s.instruction}</span>}
                       </span>
-                      <svg className={`h-4 w-4 shrink-0 text-[#6C7193] transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <svg className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
                     </button>
                     {open && (
-                      <div className="grid gap-3 border-t border-[#E4E5F0] p-3 lg:grid-cols-2">
-                        <div className="min-w-0 rounded-lg bg-[#F3F2FB]/50 p-3">
-                          <p className="mb-2 text-[11px] font-bold text-[#9A9DB8]">{t("growth.preview.current")}</p>
-                          <div className="text-xs leading-7 text-[#6C7193]">
+                      <div className="grid gap-3 border-t border-line p-3 lg:grid-cols-2">
+                        <div className="min-w-0 rounded-lg bg-sunken/50 p-3">
+                          <p className="mb-2 text-sm font-medium text-muted">{t("growth.preview.current")}</p>
+                          <div className="text-sm leading-7 text-muted">
                             <SectionBody text={s.before} format={detail.format} />
                           </div>
                         </div>
-                        <div className="min-w-0 rounded-lg border border-[#5B47FB]/20 bg-[#EFEDFF]/30 p-3">
-                          <p className="mb-2 text-[11px] font-bold text-[#5B47FB]">{t("growth.preview.new")}</p>
-                          <div className="text-xs leading-7 text-[#0D0F23]">
+                        <div className="min-w-0 rounded-lg border border-accent/20 bg-accent-soft/30 p-3">
+                          <p className="mb-2 text-sm font-medium text-accent">{t("growth.preview.new")}</p>
+                          <div className="text-sm leading-7 text-ink">
                             <SectionBody text={s.after} format={detail.format} />
                           </div>
                         </div>
@@ -214,19 +214,19 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
         </div>
 
         {detail && (
-          <footer className="flex flex-col-reverse gap-2 border-t border-[#E4E5F0] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <footer className="flex flex-col-reverse gap-2 border-t border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="space-y-1.5">
-              <p className="text-[11px] text-[#6C7193]">
+              <p className="text-sm text-muted">
                 {t("growth.preview.cost", { credits: fa(detail.credit_used) })}
               </p>
               {detail.status === "ready" && googleMetaProposed && (
-                <label className="flex items-center gap-2 text-[11px] font-bold text-[#3B3F5C]">
+                <label className="flex items-center gap-2 text-sm font-medium text-ink-soft">
                   <input
                     type="checkbox"
                     checked={keepMeta}
                     onChange={(e) => setKeepMeta(e.target.checked)}
                     disabled={!!busy}
-                    className="h-3.5 w-3.5 accent-[#5B47FB]"
+                    className="h-3.5 w-3.5 accent-signal"
                   />
                   {t("growth.preview.keepMeta")}
                 </label>
@@ -238,7 +238,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
                   type="button"
                   onClick={() => act("discard")}
                   disabled={!!busy}
-                  className="flex-1 rounded-xl border border-[#E4E5F0] px-4 py-2 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-50 sm:flex-none"
+                  className="flex-1 rounded-xl border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-50 sm:flex-none"
                 >
                   {busy === "discard" ? "…" : t("growth.preview.discard")}
                 </button>
@@ -246,7 +246,7 @@ const RefreshPreviewModal: React.FC<RefreshPreviewModalProps> = ({ siteId, refre
                   type="button"
                   onClick={() => act("apply")}
                   disabled={!!busy}
-                  className="flex-1 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white shadow-sm shadow-[#5B47FB]/25 hover:bg-[#4935E0] disabled:opacity-60 sm:flex-none"
+                  className="flex-1 rounded-xl bg-action px-4 py-2 text-sm font-semibold text-on-action shadow-sm hover:bg-action-hover disabled:opacity-60 sm:flex-none"
                 >
                   {busy === "apply" ? t("growth.preview.sending") : t("growth.preview.publish")}
                 </button>

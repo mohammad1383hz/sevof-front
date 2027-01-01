@@ -415,8 +415,8 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
     return (
       <PageShell embedded={embedded} layoutProps={layoutProps}>
         <div className="mx-auto max-w-3xl p-6">
-          <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p className="text-sm font-bold text-rose-600">{fatalError}</p>
+          <div className="space-y-3 rounded-2xl border border-brick-200 bg-brick-50 p-6 text-center">
+            <p className="text-sm font-medium text-brick-600">{fatalError}</p>
             <button
               type="button"
               onClick={() => {
@@ -424,7 +424,7 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
                 generateStartedRef.current = false;
                 setFatalError(null);
               }}
-              className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              className="rounded-xl bg-brick-600 px-4 py-2 text-sm font-medium text-white hover:bg-brick-700"
             >
               {t("billing.payment.tryAgain")}
             </button>
@@ -439,9 +439,9 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
       return (
         <PageShell embedded={embedded} layoutProps={layoutProps}>
           <div className="mx-auto max-w-3xl p-6">
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-10">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface shadow-card p-10">
               <Spinner className="h-6 w-6" />
-              <p className="text-xs font-bold text-[#0D0F23]">{t("article.page.checkingPlan")}</p>
+              <p className="text-sm font-medium text-ink">{t("article.page.checkingPlan")}</p>
             </div>
           </div>
         </PageShell>
@@ -465,9 +465,9 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
     return (
       <PageShell embedded={embedded} layoutProps={layoutProps}>
         <div className="mx-auto max-w-3xl p-6">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-10">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface shadow-card p-10">
             <Spinner className="h-6 w-6" />
-            <p className="text-xs font-bold text-[#0D0F23]">{t("product.page.preparing")}</p>
+            <p className="text-sm font-medium text-ink">{t("product.page.preparing")}</p>
           </div>
         </div>
       </PageShell>
@@ -517,10 +517,10 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
         className={`mx-auto w-full max-w-4xl p-4 pb-6 sm:p-6 sm:pb-6 ${embedded ? "pt-4 sm:pt-4 lg:pt-16" : ""}`}
       >
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#E4E5F0] bg-gradient-to-r rtl:bg-gradient-to-l from-white to-[#EFEDFF]/50 p-5">
-            <h1 className="text-lg font-black leading-8 text-[#0D0F23]">{article.title}</h1>
+          <div className="bg-surface rounded-2xl border border-line p-5">
+            <h1 className="text-lg font-semibold leading-8 text-ink">{article.title}</h1>
             {busy && (
-              <p className="mt-1 text-[11px] text-[#0D0F23]/70">
+              <p className="mt-1 text-sm text-ink-soft">
                 {t("article.page.autoRefresh")}
               </p>
             )}
@@ -530,9 +530,9 @@ const ProductArticleGeneratePage: React.FC<ProductArticleGeneratePageProps> = ({
           <ProductArticleOutline article={article} />
 
           {actionError && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4">
-              <p className="min-w-0 break-words text-xs font-bold text-rose-600">{actionError}</p>
-              <button onClick={() => setActionError(null)} className="shrink-0 text-xs text-rose-400">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-brick-200 bg-brick-50 p-4">
+              <p className="min-w-0 break-words text-sm font-medium text-brick-600">{actionError}</p>
+              <button onClick={() => setActionError(null)} className="shrink-0 text-sm text-brick-600">
                 ✕
               </button>
             </div>

@@ -11,7 +11,7 @@ export const StepTimeline: React.FC<{ article: Article }> = ({ article }) => {
   const completed = article.status === "completed";
 
   return (
-    <div className="rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-5">
+    <div className="rounded-2xl border border-line bg-surface shadow-card p-5">
       <div className="flex items-start justify-between gap-1">
         {STEPS.map((step, i) => {
           const isDone = completed || i < active;
@@ -22,33 +22,33 @@ export const StepTimeline: React.FC<{ article: Article }> = ({ article }) => {
             <React.Fragment key={step.key}>
               <div className="flex flex-col items-center gap-2 min-w-0 flex-1">
                 <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-black transition-colors ${
-                    isFailedHere
-                      ? "border-rose-500 bg-rose-50 text-rose-600"
-                      : isDone
-                      ? "border-[#5B47FB] bg-[#5B47FB] text-white"
-                      : isActive
-                      ? "border-[#5B47FB] bg-[#EFEDFF] text-[#5B47FB]"
-                      : "border-[#E4E5F0] bg-white text-[#0D0F23]/60"
-                  }`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors ${
+ isFailedHere
+ ? "border-brick-500 bg-brick-50 text-brick-600"
+ : isDone
+ ? "border-signal bg-signal text-on-signal"
+ : isActive
+ ? "border-signal bg-accent-soft text-accent"
+ : "border-line bg-surface text-muted"
+ }`}
                 >
                   {isFailedHere ? "!" : isDone ? <CheckIcon /> : isActive ? <Spinner /> : i + 1}
                 </div>
                 <div className="text-center">
                   <div
-                    className={`text-xs font-bold ${
-                      isFailedHere ? "text-rose-600" : isDone || isActive ? "text-[#0D0F23]" : "text-[#0D0F23]/60"
-                    }`}
+                    className={`text-sm font-medium ${
+ isFailedHere ? "text-brick-600" : isDone || isActive ? "text-ink" : "text-muted"
+ }`}
                   >
                     {step.label}
                   </div>
-                  <div className="text-[10px] text-[#0D0F23]/60 mt-0.5 hidden sm:block">{step.hint}</div>
+                  <div className="text-sm text-muted mt-0.5 hidden sm:block">{step.hint}</div>
                 </div>
               </div>
               {i < STEPS.length - 1 && (
                 <div
                   className={`mt-4 h-0.5 flex-1 rounded-full ${
-                    completed || i < active ? "bg-[#5B47FB]" : "bg-[#E4E5F0]"
+                    completed || i < active ? "bg-signal" : "bg-line"
                   }`}
                 />
               )}

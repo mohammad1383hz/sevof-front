@@ -3,6 +3,14 @@ const common = {
   "language": {
     "label": "Language"
   },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Device",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
   "actions": {
     "continue": "Continue",
     "back": "Back",

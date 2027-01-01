@@ -297,7 +297,8 @@ const growth: typeof en = {
     "page": "Pagina {page} di {pages}",
     "next": "Successiva",
     "info6": "Puoi ripristinare la versione precedente in qualsiasi momento.",
-    "info6Wp": "Puoi ripristinare la versione precedente in qualsiasi momento; WordPress la conserva anche nelle revisioni dell'articolo."
+    "info6Wp": "Puoi ripristinare la versione precedente in qualsiasi momento; WordPress la conserva anche nelle revisioni dell'articolo.",
+    "rulesTitle": "Cosa cambia un aggiornamento e cosa resta com'è"
   },
   "referral": {
     "step1Title": "Invia una richiesta",
@@ -409,7 +410,7 @@ const growth: typeof en = {
     "body": "Ogni giorno, un articolo meno recente del tuo sito che ha bisogno di un aggiornamento viene reso più completo e attuale con i dati di Google.",
     "bodyPublish": "Gli aggiornamenti vengono pubblicati direttamente sul tuo sito (secondo l'impostazione di pubblicazione di «Scrittura articoli»).",
     "bodyReview": "Ogni aggiornamento attende la tua approvazione in «Aggiorna gli articoli precedenti».",
-    "settings": "⚙️ Impostazioni",
+    "settings": "Impostazioni",
     "upgrade": "Passa a Pro",
     "toggleAria": "Aggiornamenti giornalieri automatici degli articoli",
     "seeArticles": "Vedi gli articoli da aggiornare →"

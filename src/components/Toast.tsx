@@ -26,17 +26,17 @@ const Toast = ({ message, isVisible, onClose, duration = 3000, type = 'error' }:
   if (!isVisible && !isAnimating) return null;
 
   const isSuccess = type === 'success';
-  const bgColor = isSuccess ? 'bg-green-50' : 'bg-red-50';
-  const borderColor = isSuccess ? 'border-green-200' : 'border-red-200';
-  const textColor = isSuccess ? 'text-green-700' : 'text-red-700';
-  const iconColor = isSuccess ? 'text-green-400' : 'text-red-400';
-  const closeButtonColor = isSuccess ? 'text-green-400 hover:text-green-600' : 'text-red-400 hover:text-red-600';
+  const bgColor = isSuccess ? 'bg-moss-50' : 'bg-brick-50';
+  const borderColor = isSuccess ? 'border-moss-200' : 'border-brick-200';
+  const textColor = isSuccess ? 'text-moss-700' : 'text-brick-700';
+  const iconColor = isSuccess ? 'text-moss-400' : 'text-brick-600';
+  const closeButtonColor = isSuccess ? 'text-moss-400 hover:text-moss-600' : 'text-brick-600 hover:text-brick-600';
 
   return (
-    <div className={`fixed top-4 end-4 z-50 transition-all duration-300 ${
+    <div className={`fixed top-4 end-4 z-50 transition duration-300 ${
       isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
     }`}>
-      <div className={`${bgColor} border ${borderColor} ${textColor} px-4 py-3 rounded-lg shadow-lg max-w-sm`}>
+      <div className={`${bgColor} border ${borderColor} ${textColor} px-4 py-3 rounded-lg shadow-card max-w-sm`}>
         <div className="flex items-start">
           <div className="flex-shrink-0">
             {isSuccess ? (

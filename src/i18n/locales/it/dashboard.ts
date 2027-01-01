@@ -4,10 +4,19 @@ const dashboard: typeof en = {
   "view": "Apri",
   "noResults": "Nessun risultato per la tua ricerca.",
   "page": {
-    "title": "Dashboard articoli",
-    "subtitle": "Cosa sta facendo il tuo agente IA su questo sito",
+    "subtitle": "Cosa sta facendo Sevof per questo sito",
     "noSiteTitle": "Non hai ancora aggiunto un sito",
-    "noSiteBody": "Aggiungi un sito per vederne idee, articoli e attività del pilota automatico."
+    "noSiteBody": "Aggiungi un sito per vederne idee, articoli e attività del pilota automatico.",
+    "tabs": "Sezioni del pilota automatico",
+    "tabOverview": "Panoramica",
+    "tabTopics": "Prossimi argomenti",
+    "tabGoogle": "Risultati Google",
+    "tabConnection": "Connessione al sito",
+    "notConnectedTitle": "Il tuo sito non è ancora connesso",
+    "notConnectedBody": "Sevof può scrivere, ma per pubblicare sul tuo sito serve una connessione.",
+    "connect": "Connetti il tuo sito",
+    "connected": "Connesso",
+    "needsConnecting": "Non connesso"
   },
   "errors": {
     "load": "Impossibile caricare la dashboard.",
@@ -161,7 +170,7 @@ const dashboard: typeof en = {
       "wordpress": "Pubblicazione su WordPress con un clic"
     },
     "pipeline": {
-      "badge": "Flusso dei contenuti",
+      "badge": "Come funziona il pilota automatico",
       "intro": "Il pilota automatico esegue queste quattro fasi una dopo l'altra, senza alcun intervento da parte tua.",
       "keywordsTitle": "Trovare parole chiave",
       "keywordsDesc": "Analizza il tuo sito e individua le parole chiave che contano",

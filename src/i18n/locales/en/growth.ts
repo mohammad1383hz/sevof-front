@@ -273,7 +273,8 @@ const growth = {
     "page": "Page {page} of {pages}",
     "next": "Next",
     "info6": "You can restore the previous version any time.",
-    "info6Wp": "You can restore the previous version any time; WordPress also keeps it under the post's Revisions."
+    "info6Wp": "You can restore the previous version any time; WordPress also keeps it under the post's Revisions.",
+    "rulesTitle": "What an update changes, and what it leaves alone"
   },
   "referral": {
     "step1Title": "Send a request",
@@ -385,7 +386,7 @@ const growth = {
     "body": "Every day, one older article on your site that needs updating is made more complete and current with Google data.",
     "bodyPublish": "Updates are published straight to your site (following the “Article writing” publish setting).",
     "bodyReview": "Each update waits for your approval in “Update past articles”.",
-    "settings": "⚙️ Settings",
+    "settings": "Settings",
     "upgrade": "Upgrade to Pro",
     "toggleAria": "Automatic daily article updates",
     "seeArticles": "See articles that need updating →"

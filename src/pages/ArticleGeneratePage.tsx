@@ -528,8 +528,8 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
     return (
       <PageShell embedded={embedded} layoutProps={layoutProps}>
         <div className="mx-auto max-w-3xl p-6">
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
-            <p className="text-sm font-bold text-rose-600">{fatalError}</p>
+          <div className="rounded-2xl border border-brick-200 bg-brick-50 p-6 text-center space-y-3">
+            <p className="text-sm font-medium text-brick-600">{fatalError}</p>
             <button
               type="button"
               onClick={() => {
@@ -537,7 +537,7 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
                 generateStartedRef.current = false;
                 setId((prev) => prev); // فقط یک re-render برای رفتن دوباره به useEffect
               }}
-              className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              className="rounded-xl bg-brick-600 px-4 py-2 text-sm font-medium text-white hover:bg-brick-700"
             >
               {t("analyze.ideas.retry")}
             </button>
@@ -556,9 +556,9 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
       return (
         <PageShell embedded={embedded} layoutProps={layoutProps}>
           <div className="mx-auto max-w-3xl p-6">
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-10">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface shadow-card p-10">
               <Spinner className="h-6 w-6" />
-              <p className="text-xs font-bold text-[#0D0F23]">{t("article.page.checkingPlan")}</p>
+              <p className="text-sm font-medium text-ink">{t("article.page.checkingPlan")}</p>
             </div>
           </div>
         </PageShell>
@@ -583,9 +583,9 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
     return (
       <PageShell embedded={embedded} layoutProps={layoutProps}>
         <div className="mx-auto max-w-3xl p-6">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv p-10">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface shadow-card p-10">
             <Spinner className="h-6 w-6" />
-            <p className="text-xs font-bold text-[#0D0F23]">{t("article.page.preparing")}</p>
+            <p className="text-sm font-medium text-ink">{t("article.page.preparing")}</p>
           </div>
         </div>
       </PageShell>
@@ -616,19 +616,19 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
         <div className={`mx-auto max-w-4xl p-4 sm:p-6 pb-40 ${embedded ? "pt-16 sm:pt-16" : ""}`}>
 
           <div className="space-y-4">
-            <div className="rounded-2xl border border-[#E4E5F0] bg-gradient-to-r rtl:bg-gradient-to-l from-white to-[#EFEDFF]/50 p-5">
-              <h1 className="text-lg font-black text-[#0D0F23] leading-8">{article.title}</h1>
+            <div className="bg-surface rounded-2xl border border-line p-5">
+              <h1 className="text-lg font-semibold text-ink leading-8">{article.title}</h1>
               {isInProgress(article.status) && (
-                <p className="mt-1 text-[11px] text-[#0D0F23]/70">
+                <p className="mt-1 text-sm text-ink-soft">
                   {t("article.page.autoRefresh")}
                 </p>
               )}
             </div>
 
             {actionError && (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 flex items-center justify-between gap-3">
-                <p className="text-xs font-bold text-rose-600">{actionError}</p>
-                <button onClick={() => setActionError(null)} className="text-rose-400 text-xs">✕</button>
+              <div className="rounded-2xl border border-brick-200 bg-brick-50 p-4 flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-brick-600">{actionError}</p>
+                <button onClick={() => setActionError(null)} className="text-brick-600 text-sm">✕</button>
               </div>
             )}
 
@@ -668,15 +668,15 @@ const ArticleGeneratePage: React.FC<ArticleGeneratePageProps> = ({
         <div className={`w-full max-w-full px-4 sm:px-6 ${embedded ? "pt-4 sm:pt-4" : ""}`}>
           <BackToDashboardButton siteId={siteId} className="mb-3" />
           {isInProgress(article.status) && (
-            <p className="mb-3 text-[11px] text-[#0D0F23]/70">
+            <p className="mb-3 text-sm text-ink-soft">
               {t("article.page.autoRefresh")}
             </p>
           )}
 
           {actionError && (
-            <div className="mb-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 flex items-center justify-between gap-3">
-              <p className="text-xs font-bold text-rose-600 min-w-0 break-words">{actionError}</p>
-              <button onClick={() => setActionError(null)} className="text-rose-400 text-xs shrink-0">✕</button>
+            <div className="mb-3 rounded-2xl border border-brick-200 bg-brick-50 p-4 flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-brick-600 min-w-0 break-words">{actionError}</p>
+              <button onClick={() => setActionError(null)} className="text-brick-600 text-sm shrink-0">✕</button>
             </div>
           )}
 

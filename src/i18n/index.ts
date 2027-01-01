@@ -212,6 +212,12 @@ export async function setLanguage(lang: Lang) {
   } catch {
     /* ignore */
   }
+  // A "?lang=" link chose the first language; drop it so a reload keeps the new choice.
+  const url = new URL(window.location.href);
+  if (isLang(url.searchParams.get("lang")) && url.searchParams.get("lang") !== lang) {
+    url.searchParams.delete("lang");
+    window.history.replaceState(window.history.state, "", url);
+  }
   await activate(lang);
 }
 

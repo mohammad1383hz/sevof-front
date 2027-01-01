@@ -26,7 +26,7 @@ const drawCaptcha = (canvas: HTMLCanvasElement | null, question: string) => {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
-  ctx.fillStyle = '#f0f4ff';
+  ctx.fillStyle = '#EDEDEA';
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
   for (let i = 0; i < 80; i++) {
@@ -119,7 +119,7 @@ const MathCaptcha = forwardRef<MathCaptchaRef, MathCaptchaProps>(({ error }, ref
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">{t("auth.captcha.label")}</label>
+      <label className="block text-sm font-medium text-stone-700 mb-2">{t("auth.captcha.label")}</label>
       <div className="flex items-center gap-3" style={{ direction: 'ltr' }}>
         <canvas
           ref={canvasRef}
@@ -127,7 +127,7 @@ const MathCaptcha = forwardRef<MathCaptchaRef, MathCaptchaProps>(({ error }, ref
           height={CANVAS_H}
           onClick={reset}
           title={t("auth.captcha.clickToChange")}
-          className="rounded-xl border border-gray-200 cursor-pointer"
+          className="rounded-xl border border-line cursor-pointer"
         />
         <input
           type="text"
@@ -140,20 +140,20 @@ const MathCaptcha = forwardRef<MathCaptchaRef, MathCaptchaProps>(({ error }, ref
             if (localError) setLocalError('');
           }}
           placeholder={t("auth.captcha.answer")}
-          className={`w-20 px-3 py-3 rounded-xl border text-center focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-            displayError ? 'border-red-400 bg-red-50' : 'border-gray-200'
+          className={`w-20 px-3 py-3 rounded-xl border text-center focus:ring-2 focus:ring-accent focus:border-transparent ${
+            displayError ? 'border-brick-400 bg-brick-50' : 'border-line'
           }`}
         />
         <button
           type="button"
           onClick={reset}
           title={t("auth.captcha.newQuestion")}
-          className="text-gray-400 hover:text-blue-500 transition-colors text-2xl"
+          className="text-muted hover:text-accent transition-colors text-2xl"
         >
           ↻
         </button>
       </div>
-      {displayError && <p className="mt-1 text-xs text-red-600">{displayError}</p>}
+      {displayError && <p className="mt-1 text-sm text-brick-600">{displayError}</p>}
     </div>
   );
 });

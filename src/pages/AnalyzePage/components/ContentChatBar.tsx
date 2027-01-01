@@ -195,7 +195,7 @@ export function ContentChatBar({
   };
 
   return (
-    <div className="rounded-3xl border border-[#E4E5F0] bg-white shadow-sv-lg transition-all focus-within:border-[#5B47FB]/50 focus-within:ring-4 focus-within:ring-[#5B47FB]/10">
+    <div className="rounded-2xl border border-line bg-surface shadow-float transition focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
       <div className="px-3 pb-1 pt-3">
         {/* دسکتاپ و تبلت */}
         <div className="hidden flex-wrap gap-2 sm:flex">
@@ -210,7 +210,7 @@ export function ContentChatBar({
                 disabled={unavailable}
                 aria-pressed={active}
                 title={unavailable ? (creditLimitReached ? limitMessage : undefined) : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all ${unavailable ? "cursor-not-allowed border-[#E4E5F0] bg-[#F3F2FB] text-[#9A9DB8] opacity-70" : active ? "border-[#5B47FB] bg-[#EFEDFF] text-[#4935E0] shadow-sm" : "border-[#E4E5F0] bg-white text-[#6C7193] hover:border-[#5B47FB]/50 hover:text-[#5B47FB]"}`}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition ${unavailable ? "cursor-not-allowed border-line bg-sunken text-muted opacity-70" : active ? "border-signal bg-accent-soft text-accent-hover shadow-sm" : "border-line bg-surface text-muted hover:border-accent/50 hover:text-accent"}`}
               >
                 {action.icon}
                 {action.label}
@@ -226,11 +226,11 @@ export function ContentChatBar({
             onClick={() => setActionMenuOpen((open) => !open)}
             aria-expanded={actionMenuOpen}
             aria-haspopup="listbox"
-            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors ${
-              selectedAction
-                ? "border-[#5B47FB] bg-[#EFEDFF] text-[#4935E0]"
-                : "border-[#E4E5F0] bg-white text-[#6C7193]"
-            }`}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
+ selectedAction
+ ? "border-signal bg-accent-soft text-accent-hover"
+ : "border-line bg-surface text-muted"
+ }`}
           >
             <span className="flex items-center gap-1.5">
               {selectedAction ? selectedAction.icon : <ArrowTrendIcon />}
@@ -248,7 +248,7 @@ export function ContentChatBar({
           </button>
 
           {actionMenuOpen && (
-            <div role="listbox" className="absolute bottom-full z-20 mb-1.5 w-full overflow-hidden rounded-xl border border-[#E4E5F0] bg-white shadow-lg">
+            <div role="listbox" className="absolute bottom-full z-20 mb-1.5 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-card">
               {QUICK_ACTIONS.map((action) => {
                 const active = action.mode === selectedMode;
                 const unavailable = limitReached;
@@ -261,7 +261,7 @@ export function ContentChatBar({
                     disabled={unavailable}
                     title={unavailable ? (creditLimitReached ? limitMessage : undefined) : undefined}
                     onClick={() => chooseAction(action, unavailable)}
-                    className={`flex w-full items-center gap-2 border-b border-[#F3F2FB] px-3 py-2.5 text-start text-xs font-bold transition-colors last:border-b-0 ${unavailable ? "cursor-not-allowed text-[#9A9DB8] opacity-70" : active ? "bg-[#EFEDFF] text-[#4935E0]" : "text-[#6C7193] hover:bg-[#F3F1E9]"}`}
+                    className={`flex w-full items-center gap-2 border-b border-sunken px-3 py-2.5 text-start text-sm font-medium transition-colors last:border-b-0 ${unavailable ? "cursor-not-allowed text-muted opacity-70" : active ? "bg-accent-soft text-accent-hover" : "text-muted hover:bg-stone-100"}`}
                   >
                     {action.icon}
                     {action.label}
@@ -274,11 +274,11 @@ export function ContentChatBar({
       </div>
 
    {creditLimitReached && (
-  <div className="mx-3 mt-2 rounded-xl border border-[#E9D9B8] bg-[#FFF8E9] px-3 py-2 text-xs leading-5 text-[#75603B]">
+  <div className="mx-3 mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm leading-5 text-amber-700">
     {limitBanner ?? limitMessage}
   </div>
 )}
-      {error && <p role="alert" className="mx-3 mt-2 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] px-3 py-2 text-xs leading-5 text-[#B3453A]">{error}</p>}
+      {error && <p role="alert" className="mx-3 mt-2 rounded-xl border border-brick-200 bg-brick-50 px-3 py-2 text-sm leading-5 text-brick-600">{error}</p>}
 
       {/* پنل کامل اتصال Search Console — همیشه با باز کردن دکمه در دسترس است.
           فقط زمانی جای خودش را به نوار خلاصه‌ی زیر (بعد از ارسال اولین پیام)
@@ -287,15 +287,15 @@ export function ContentChatBar({
           وگرنه کاربری که هنوز متصل نشده بعد از اولین پیام هیچ‌وقت نمی‌تواند
           دوباره دکمه‌ی اتصال Google Search Console را ببیند/باز کند. */}
       {connectorOpen && !(hasSentMessage && isConnected && gscProperty) && (
-        <div className="mx-3 mt-2 rounded-xl border border-[#D9D4FF] bg-[#F5F4FF] px-2.5 py-1.5">
+        <div className="mx-3 mt-2 rounded-xl border border-accent-line bg-sunken px-2.5 py-1.5">
           {!isConnected && (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-[#4935E0]">{t("analyze.chatBar.gscConnect")}</span>
+              <span className="text-xs font-medium text-accent-hover">{t("analyze.chatBar.gscConnect")}</span>
               <button
                 type="button"
                 onClick={onGscConnect}
                 disabled={gscLoading}
-                className="shrink-0 rounded-lg bg-[#5B47FB] px-2.5 py-1 text-[10px] font-bold text-white disabled:opacity-50"
+                className="shrink-0 rounded-lg bg-action px-2.5 py-1 text-sm font-medium text-on-action disabled:opacity-50"
               >
                 {gscLoading ? t("analyze.ideas.preparing") : t("analyze.chatBar.connectGoogle")}
               </button>
@@ -306,12 +306,12 @@ export function ContentChatBar({
             <div className="flex flex-wrap items-center gap-1.5">
               {gscProperties.length === 0 ? (
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-[#4935E0]">{t("analyze.chatBar.gscConnect")}</span>
+                  <span className="text-xs font-medium text-accent-hover">{t("analyze.chatBar.gscConnect")}</span>
                   <button
                     type="button"
                     onClick={onGscLoadProperties}
                     disabled={gscLoading}
-                    className="shrink-0 rounded-lg border border-[#C8C0FF] bg-white px-2.5 py-1 text-[10px] font-bold text-[#4935E0] disabled:opacity-50"
+                    className="shrink-0 rounded-lg border border-accent-line bg-surface px-2.5 py-1 text-sm font-medium text-accent-hover disabled:opacity-50"
                   >
                     {gscLoading ? t("analyze.chatBar.loadingSites") : t("analyze.chatBar.showSites")}
                   </button>
@@ -321,7 +321,7 @@ export function ContentChatBar({
                   <select
                     value={selectedPropertyUrl}
                     onChange={(event) => setSelectedPropertyUrl(event.target.value)}
-                    className="min-w-0 flex-1 rounded-lg border border-[#C8C0FF] bg-white px-2 py-1 text-[10px] text-[#3B3F5C]"
+                    className="min-w-0 flex-1 rounded-lg border border-accent-line bg-surface px-2 py-1 text-sm text-ink-soft"
                   >
                     <option value="">{t("analyze.gsc.selectProperty")}</option>
                     {gscProperties.map((property) => (
@@ -332,7 +332,7 @@ export function ContentChatBar({
                     type="button"
                     onClick={() => selectedPropertyUrl && onGscSelectProperty(selectedPropertyUrl)}
                     disabled={!selectedPropertyUrl || gscLoading}
-                    className="shrink-0 rounded-lg bg-[#5B47FB] px-2.5 py-1 text-[10px] font-bold text-white disabled:opacity-50"
+                    className="shrink-0 rounded-lg bg-action px-2.5 py-1 text-sm font-medium text-on-action disabled:opacity-50"
                   >
                     {t("analyze.chatBar.select")}
                   </button>
@@ -343,7 +343,7 @@ export function ContentChatBar({
 
           {isConnected && gscProperty && (
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[10px] font-bold text-[#4935E0]">
+              <span className="min-w-0 truncate text-xs font-medium text-accent-hover">
                 {isSynced
                   ? `✓ ${t("analyze.chatBar.queriesReceived", { count: formatNumber(gscQueries.length) })}`
                   : isSyncing
@@ -355,7 +355,7 @@ export function ContentChatBar({
                   type="button"
                   onClick={onGscSync}
                   disabled={gscLoading || isSyncing}
-                  className="rounded-lg bg-[#5B47FB] px-2 py-1 text-[10px] font-bold text-white disabled:opacity-50"
+                  className="rounded-lg bg-action px-2 py-1 text-sm font-medium text-on-action disabled:opacity-50"
                 >
                   {isSyncing ? t("analyze.gsc.syncing") : t("analyze.chatBar.fetch")}
                 </button>
@@ -363,7 +363,7 @@ export function ContentChatBar({
                   type="button"
                   onClick={onGscDisconnect}
                   disabled={gscLoading}
-                  className="rounded-lg border border-[#E4E5F0] px-2 py-1 text-[10px] font-bold text-[#6C7193] disabled:opacity-50"
+                  className="rounded-lg border border-line px-2 py-1 text-sm font-medium text-muted disabled:opacity-50"
                 >
                   {t("dashboard.wp.disconnect")}
                 </button>
@@ -372,14 +372,14 @@ export function ContentChatBar({
           )}
 
           {gscConnectionError && (
-            <p className="mt-1 text-[10px] leading-4 text-[#B3453A]">{gscConnectionError}</p>
+            <p className="mt-1 text-sm leading-5 text-brick-600">{gscConnectionError}</p>
           )}
         </div>
       )}
 
       {/* بعد از ارسال اولین پیام، پنل به یک نوار خیلی کوچک و مینیمال کاهش می‌یابد (فقط در حالت اتصال/دریافت موفق) */}
       {hasSentMessage && isConnected && gscProperty && (
-        <div className="mx-3 mt-1.5 flex items-center gap-1.5 text-[10px] font-bold text-[#5B47FB]">
+        <div className="mx-3 mt-1.5 flex items-center gap-1.5 text-sm font-medium text-accent">
           <svg className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" />
           </svg>
@@ -402,15 +402,15 @@ export function ContentChatBar({
   maxLength={800}
   disabled={sending || isSubmitting || limitReached}
   placeholder={t("analyze.chatBar.placeholder")}
-  className="h-11 min-h-11 max-h-11 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-sm leading-6 text-[#0A0B1E] outline-none placeholder:text-[#9A9DB8] disabled:cursor-not-allowed"
+  className="h-11 min-h-11 max-h-11 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2.5 text-sm leading-6 placeholder-shown:overflow-hidden placeholder-shown:text-ellipsis placeholder-shown:whitespace-nowrap text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed"
   aria-label={t("analyze.request.title")}
 />
-        <button type="button" onClick={() => setConnectorOpen((open) => !open)} aria-expanded={connectorOpen} aria-label={t("analyze.gsc.connect")} title={t("analyze.gsc.connect")} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-all ${connectorOpen || isConnected ? "border-[#5B47FB] bg-[#EFEDFF] text-[#4935E0]" : "border-[#E4E5F0] bg-white text-[#6C7193] hover:border-[#5B47FB]/50 hover:text-[#5B47FB]"}`}>
+        <button type="button" onClick={() => setConnectorOpen((open) => !open)} aria-expanded={connectorOpen} aria-label={t("analyze.gsc.connect")} title={t("analyze.gsc.connect")} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition ${connectorOpen || isConnected ? "border-signal bg-accent-soft text-accent-hover" : "border-line bg-surface text-muted hover:border-accent/50 hover:text-accent"}`}>
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5zm0 0v4.5m-7.5-4.5H3a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 013 3.75h18a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5h-1.5" /></svg>
         </button>
-        <button type="button" onClick={submit} disabled={sending || isSubmitting || limitReached} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white shadow-lg shadow-[#5B47FB]/20 transition-all hover:from-[#6C5BFF] hover:to-[#5B47FB] disabled:cursor-not-allowed disabled:opacity-50" aria-label={t("analyze.chatBar.send")}>
+        <button type="button" onClick={submit} disabled={sending || isSubmitting || limitReached} className="bg-signal hover:bg-signal-hover inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-on-signal shadow-card transition disabled:cursor-not-allowed disabled:opacity-50" aria-label={t("analyze.chatBar.send")}>
           {sending || isSubmitting ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
           ) : (
             <svg className="h-5 w-5 -scale-x-100" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3.478 2.404a.75.75 0 00-.926.941l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.404z" />

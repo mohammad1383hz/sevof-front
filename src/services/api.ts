@@ -119,7 +119,7 @@ api.interceptors.request.use((config) => {
 });
  
 // صفحه‌هایی که بدون لاگین در دسترس‌اند؛ روی این‌ها نباید ریدایرکت به /login بشود
-const PUBLIC_PATHS = ["/login", "/admin-login", "/impersonate"];
+const PUBLIC_PATHS = ["/", "/privacy", "/login", "/signup", "/admin-login", "/impersonate"];
  
 // درخواست‌های ورود (OTP، ایمیل، گوگل، ادمین): ۴۰۱ اینجا یعنی «اطلاعات اشتباه است»،
 // نه «توکن منقضی شده»؛ پس نباید کاربر ریدایرکت شود.
@@ -929,7 +929,7 @@ export const authService = {
    * اگر status === "login" باشد توکن همین‌جا ذخیره می‌شود.
    */
   sendEmailLogin: async (
-    payload: { email: string; password: string }
+    payload: { email: string; password: string; intent: "login" | "signup" }
   ): Promise<ApiResponse<EmailLoginResponseData>> => {
     const result = await request<EmailLoginResponseData>(
       api.post("/api/v1/auth/email/login", payload)
@@ -1063,6 +1063,8 @@ const keepStoredUser = <T extends ApiResponse<ProfileUserResponse>>(res: T): T =
 export const profileService = {
   updateName: async (name: string) =>
     keepStoredUser(await request<ProfileUserResponse>(api.patch("/api/v1/auth/profile", { name }))),
+  updateTheme: async (theme: "light" | "dark" | "system") =>
+    keepStoredUser(await request<ProfileUserResponse>(api.patch("/api/v1/auth/profile", { theme }))),
   sendCode: (email: string): Promise<ApiResponse<{ message: string }>> =>
     request(api.post(`/api/v1/auth/profile/email/send`, { email })),
   verifyCode: async (email: string, code: string) =>
@@ -2172,6 +2174,8 @@ export interface Plan {
   is_active: boolean;
   is_free: boolean;
   price: number;               // قیمت اصلی (قبل از تخفیف)
+  /** ISO code, lower case. */
+  currency?: string;
   discount_percentage: number; // درصد تخفیف (۰ تا ۱۰۰)
   final_price: number;         // قیمت نهایی پس از اعمال تخفیف
   features: string[] | null;
@@ -2369,6 +2373,9 @@ export const subscriptionService = {
    * لیست تمام پلن‌های فعال (مرتب‌شده بر اساس قیمت صعودی)
    * GET /api/v1/plans
    */
+  /** Prices for signed-out visitors. GET /api/v1/public/plans */
+  publicPlans: (): Promise<ApiResponse<{ data: Plan[] }>> => request(api.get(`/api/v1/public/plans`)),
+
   plans: (): Promise<ApiResponse<{ data: Plan[] }>> => {
     return request(api.get(`/api/v1/plans`));
   },

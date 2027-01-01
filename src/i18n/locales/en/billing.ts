@@ -14,7 +14,6 @@ const billing = {
     "alwaysFree": "Free forever",
     "perMonth": "per month",
     "credits": "credits",
-    "popular": "Most popular",
     "newBadge": "New",
     "choose": "Choose plan",
     "paidArticles": "articles with Sevof 2 Pro",
@@ -211,7 +210,7 @@ const billing = {
     "months": "{months} months",
     "upTo": "up to {percent} off",
     "noCommitment": "No commitment",
-    "popular": "Most popular",
+    "popular": "Best price",
     "payOnce": "Pay {amount} once for {months} months",
     "saving": "You save {amount}",
     "yearly": "Yearly"
@@ -249,11 +248,9 @@ const billing = {
   },
   "campaign": {
     "aria": "{title} sale",
-    "offerAria": "{months}-month plan offer",
     "extended": "Extended",
     "lastChance": "Last chance, until the end of {date}",
     "until": "Only until the end of {date}",
-    "payOnce": "Pay once, relax for {months} months",
     "headline": "{months}-month plan",
     "perMonth": "per month",
     "days": "days",

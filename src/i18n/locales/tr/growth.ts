@@ -297,7 +297,8 @@ const growth: typeof en = {
     "page": "Sayfa {page} / {pages}",
     "next": "Sonraki",
     "info6": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz.",
-    "info6Wp": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz; WordPress de onu yazının revizyonlarında saklar."
+    "info6Wp": "Önceki sürümü istediğiniz zaman geri yükleyebilirsiniz; WordPress de onu yazının revizyonlarında saklar.",
+    "rulesTitle": "Bir güncelleme neyi değiştirir, neye dokunmaz"
   },
   "referral": {
     "step1Title": "Başvuru gönderin",
@@ -409,7 +410,7 @@ const growth: typeof en = {
     "body": "Her gün sitenizde güncellenmesi gereken bir eski makale, Google verileriyle daha kapsamlı ve güncel hale getirilir.",
     "bodyPublish": "Güncellemeler doğrudan sitenizde yayınlanır (“Makale yazımı” yayın ayarına göre).",
     "bodyReview": "Her güncelleme “Eski makaleleri güncelle” bölümünde onayınızı bekler.",
-    "settings": "⚙️ Ayarlar",
+    "settings": "Ayarlar",
     "upgrade": "Pro'ya geç",
     "toggleAria": "Otomatik günlük makale güncellemeleri",
     "seeArticles": "Güncellenmesi gereken makaleleri gör →"

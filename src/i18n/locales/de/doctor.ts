@@ -24,7 +24,7 @@ const doctor: typeof en = {
     "reviewSingle": "✓ Sie sehen den Vorschlag zuerst und können ihn bearbeiten; nichts ändert sich, bevor Sie auf „Auf Website anwenden“ klicken. Danach lässt es sich mit einem Klick rückgängig machen.",
     "reviewBulk": "✓ Für {count} Einträge werden Vorschläge vorbereitet; nach der Prüfung sendet „Alle anwenden“ sie an Ihre Website. Jede Änderung lässt sich einzeln rückgängig machen.",
     "starting": "Wird gestartet…",
-    "buildAi": "✨ Mit KI erstellen",
+    "buildAi": "Mit KI erstellen",
     "start": "Behebung starten",
     "cost": "Etwa {credits} Credits",
     "cancel": "Abbrechen"
@@ -44,7 +44,7 @@ const doctor: typeof en = {
     "version": "Ihre aktuelle Version ist {current}; alle Korrekturen brauchen Version {required} oder neuer.",
     "downloadNew": "Neue Plugin-Version herunterladen",
     "download": "Plugin Sevof Connector herunterladen",
-    "downloadButton": "⬇ Plugin herunterladen",
+    "downloadButton": "Plugin herunterladen",
     "install": "In WordPress installieren",
     "installBody": "Dashboard → Plugins → Installieren → Plugin hochladen → Datei wählen und „Jetzt installieren“ → „Aktivieren“.",
     "installReplace": " Bei der Frage nach dem Ersetzen „Aktuelle Version durch hochgeladene ersetzen“ wählen; Verbindung und Einstellungen bleiben erhalten.",
@@ -77,7 +77,6 @@ const doctor: typeof en = {
     },
     "pagesIssues": "{pages} Seiten · {issues} Probleme",
     "reversible": "Umkehrbar",
-    "result": "Ergebnis des Check-ups",
     "summary": "Der Sevof-Doktor hat {pages} geprüft und {issues} gefunden.",
     "pages": {
       "one": "{count} Seite",
@@ -86,7 +85,7 @@ const doctor: typeof en = {
     "better": "▲ {count} Punkte besser als beim letzten Scan",
     "worse": "▼ {count} Punkte schlechter als beim letzten Scan",
     "same": "Wie beim letzten Scan",
-    "basicsTitle": "🚨 Warum vielleicht nicht einmal der Name Ihrer Website bei Google erscheint",
+    "basicsTitle": "Warum vielleicht nicht einmal der Name Ihrer Website bei Google erscheint",
     "weFix": "Sevof behebt das",
     "stoppedEarly": "Der Scan endete vorzeitig:",
     "unresponsive": "Ihre Website hat bei mehreren Seiten hintereinander nicht rechtzeitig (12–20 Sekunden) geantwortet. Das ist das wichtigste Problem Ihrer Website; auch Google bemerkt diese Langsamkeit. {count} Seiten wurden geprüft.",
@@ -100,11 +99,8 @@ const doctor: typeof en = {
     "coverageMore": ". Starten Sie einen größeren Scan, um Probleme auf den übrigen zu finden.",
     "fullScan": "Vollständiger Scan aller Seiten",
     "scanPages": "{count} Seiten scannen",
-    "fullScanLocked": "🔒 Vollständiger Scan mit einem Tarif",
-    "autoFix": "🤖 Diese behebt Sevof selbst",
-    "autoFixReady": "Mit einem Klick, ohne SEO-Wissen",
-    "autoFixConnect": "Mit einem Klick, sobald Ihre Website mit Sevof verbunden ist",
-    "guided": "🧭 Mit Schritt-für-Schritt-KI-Anleitungen",
+    "fullScanLocked": "Vollständiger Scan mit einem Tarif",
+    "guided": "Mit Schritt-für-Schritt-KI-Anleitungen",
     "guidedBody": "Dinge wie Hosting, Geschwindigkeit und Theme; wir sagen Ihnen genau, was zu tun ist →"
   },
   "checks": {
@@ -162,7 +158,7 @@ const doctor: typeof en = {
     "maxPages": "Bis zu {count} Seiten",
     "needPlan": "Mehr als {count} Seiten zu scannen erfordert einen Tarif ·",
     "enterRange": "Geben Sie eine Zahl zwischen {min} und {max} ein.",
-    "start": "✨ Kostenloses Check-up starten",
+    "start": "Kostenloses Check-up starten",
     "freeNote": "Kostenlos · kein Tarif nötig · {time}",
     "checksTitle": "Was ich prüfe",
     "polite": "Die robots.txt Ihrer Website wird respektiert, und ich scanne behutsam, damit Ihr Server nicht belastet wird. Auf Ihrer Website ändert sich nichts, bis Sie eine Korrektur freigeben."
@@ -198,10 +194,10 @@ const doctor: typeof en = {
     "notices": "Vorschläge",
     "broken": "Defekte Seiten",
     "avg": "Ø Antwortzeit",
-    "timeouts": "⚠️ Ihre Website hat bei {count} Seiten nicht rechtzeitig (12–20 Sekunden) geantwortet. Wenn das so weitergeht, beende ich den Scan vorzeitig und melde diese Langsamkeit als wichtigstes Problem; Sie müssen nicht warten.",
+    "timeouts": "Ihre Website hat bei {count} Seiten nicht rechtzeitig (12–20 Sekunden) geantwortet. Wenn das so weitergeht, beende ich den Scan vorzeitig und melde diese Langsamkeit als wichtigstes Problem; Sie müssen nicht warten.",
     "feed": "Live-Protokoll des Crawlers",
     "stopping": "Wird gestoppt…",
-    "stop": "⏹ Stoppen und Ergebnisse für {count} Seiten ansehen",
+    "stop": "Stoppen und Ergebnisse für {count} Seiten ansehen",
     "cancel": "Scan abbrechen",
     "stopHint": "Die bisher gelesenen Seiten werden analysiert; Sie müssen nicht auf den Rest warten.",
     "polite": "Die robots.txt wird respektiert und Anfragen werden verteilt, damit Ihr Server nicht belastet wird. Sie können die Seite schließen; der Scan läuft im Hintergrund weiter."
@@ -268,7 +264,7 @@ const doctor: typeof en = {
     "arabicMeta": " und im SEO-Titel/in der Beschreibung",
     "apply": "Auf Website anwenden",
     "dismiss": "Verwerfen",
-    "regenerate": "✨ Neuer Text mit KI (kostet Credits)",
+    "regenerate": "Neuer Text mit KI (kostet Credits)",
     "coveredBy": "Zusammen mit einem anderen Eintrag dieser Seite behoben",
     "applied": "Auf Ihrer Website angewendet",
     "revert": "Rückgängig",
@@ -298,8 +294,8 @@ const doctor: typeof en = {
       "other": "{count} Produkte → in „Produktseiten-SEO“ beheben"
     },
     "waiting": {
-      "one": "✨ Sevof behebt {count} Eintrag selbst",
-      "other": "✨ Sevof behebt {count} Einträge selbst"
+      "one": "Sevof behebt {count} Eintrag selbst",
+      "other": "Sevof behebt {count} Einträge selbst"
     },
     "connectFirst": "Zuerst das Plugin verbinden",
     "connectShopifyFirst": "Zuerst den Shopify-Shop verbinden",
@@ -309,7 +305,7 @@ const doctor: typeof en = {
     "prev": "Zurück",
     "pageOf": "Seite {current} von {last}",
     "next": "Weiter",
-    "title": "SEO-Doktor 🩺",
+    "title": "SEO-Doktor",
     "subtitle": "Wir finden und analysieren die SEO-Probleme Ihrer Website und beheben so viele davon wie möglich selbst.",
     "rescan": "Erneut scannen",
     "pagesShort": {
@@ -323,22 +319,18 @@ const doctor: typeof en = {
     "scanFailed": "Der Scan wurde nicht abgeschlossen",
     "close": "Schließen",
     "ok": "OK",
-    "startHere": "🎯 Hier anfangen – größte Wirkung auf Ihren Wert",
+    "startHere": "Hier anfangen – größte Wirkung auf Ihren Wert",
     "guide": "KI-Anleitung",
     "allIssues": "Alle Probleme",
     "byImportance": "· nach Wichtigkeit",
-    "noneInCategory": "In dieser Kategorie wurden keine Probleme gefunden. 🎉"
+    "noneInCategory": "In dieser Kategorie wurden keine Probleme gefunden."
   },
   "results": {
     "ringAria": "SEO-Gesundheitswert {score} von 100",
-    "of100": "von 100",
     "unknown": "Unbekannt",
     "healthy": "In Ordnung",
     "hasIssue": "Hat ein Problem",
     "score": "SEO-Gesundheitswert der Website",
-    "summary": "{pages} Seiten, {images} Bilder und {links} externe Links wurden geprüft und {issues} Probleme gefunden.",
-    "noChange": "Keine Änderung seit dem letzten Scan",
-    "fewer": " · {count} Probleme weniger",
     "pagesChecked": "Geprüfte Seiten",
     "robotsBlocked": "{count} Seiten durch robots gesperrt",
     "indexable": "Bei Google indexierbar",
@@ -357,9 +349,10 @@ const doctor: typeof en = {
     "sitemapSlow": "Die Website hat nicht rechtzeitig geantwortet; beim nächsten Scan wird erneut geprüft",
     "real404": "Eine echte 404-Seite für falsche URLs",
     "unknownChecks": "Weiterleitungen konnten für diese Website nicht geprüft werden.",
-    "all": "🩺 Alle Probleme",
+    "all": "Alle Probleme",
     "inCategories": "in 5 Kategorien",
-    "noIssues": "Keine Probleme"
+    "noIssues": "Keine Probleme",
+    "details": "Vollständiger Bericht"
   },
   "category": {
     "technical": "Technik",
@@ -377,7 +370,7 @@ const doctor: typeof en = {
     "howMany": "Wie viele Seiten sollen geprüft werden?",
     "sizeAria": "Scan-Umfang",
     "last": "Letzter Scan",
-    "withPlan": "🔒 Mit einem Tarif",
+    "withPlan": "Mit einem Tarif",
     "custom": "Eigene Anzahl",
     "example": "z. B. {count}",
     "pagesWord": "Seiten",
@@ -418,7 +411,7 @@ const doctor: typeof en = {
     "noCredit": "Die Credits sind aufgebraucht und der Agent hat gestoppt",
     "failed": "Der Agent wurde mit einem Fehler gestoppt",
     "stopped": "Behandlung auf Ihren Wunsch gestoppt",
-    "done": "Die Behandlung Ihrer Website ist abgeschlossen 🎉",
+    "done": "Die Behandlung Ihrer Website ist abgeschlossen",
     "applied": {
       "one": "{count} Änderung angewendet",
       "other": "{count} Änderungen angewendet"
@@ -475,7 +468,7 @@ const doctor: typeof en = {
     "request": "KI-Anleitung für dieses Problem",
     "cost": "· etwa {credits} Credits",
     "generating": "Der Sevof-Doktor prüft diese Seite und schreibt eine Lösung…",
-    "title": "✨ KI-Anleitung",
+    "title": "KI-Anleitung",
     "code": "Fertiger Code",
     "copied": "Kopiert ✓",
     "copy": "Kopieren"

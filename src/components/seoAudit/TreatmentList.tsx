@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { fa } from "../dashboard/refreshLabels";
 import type { SeoAuditResponse, SeoIssueGroup } from "../../services/api";
+import { remainingOf } from "./remaining";
 import { t } from "../../i18n";
 
 const PLUGIN_URL = "/downloads/wordpress-plugin.zip";
@@ -49,13 +50,10 @@ const ICON: Record<string, LucideIcon> = {
 };
 
 const SEVERITY_CHIP: Record<string, { label: string; chip: string; icon: string }> = {
-  error: { get label() { return t("doctor.severity.error"); }, chip: "bg-rose-50 text-rose-600", icon: "bg-rose-50 text-rose-500" },
+  error: { get label() { return t("doctor.severity.error"); }, chip: "bg-brick-50 text-brick-600", icon: "bg-brick-50 text-brick-600" },
   warning: { get label() { return t("doctor.severity.warning"); }, chip: "bg-amber-100 text-amber-700", icon: "bg-amber-50 text-amber-600" },
-  notice: { get label() { return t("doctor.severity.notice"); }, chip: "bg-gray-100 text-gray-600", icon: "bg-gray-50 text-gray-500" },
+  notice: { get label() { return t("doctor.severity.notice"); }, chip: "bg-stone-100 text-stone-600", icon: "bg-stone-50 text-stone-500" },
 };
-
-/** How many are still unfixed and can be fixed by Sevof. */
-const remainingOf = (g: SeoIssueGroup) => Math.max(0, (g.could_fix ?? 0) - (g.fix_statuses.applied ?? 0));
 
 /** "20 images" / "3 pages" / "whole site" */
 const amountOf = (g: SeoIssueGroup): { value: string; unit: string } => {
@@ -116,44 +114,44 @@ const TreatmentList: React.FC<{
 
   if (groups.length === 0) {
     return (
-      <section className="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFEDFF] text-[#5B47FB]">
+      <section className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4 shadow-sm">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-moss-50 text-moss-700">
           <CheckCircle2 className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-black text-gray-900">{t("doctor.treat.allFixedTitle")}</h2>
-          <p className="mt-1 text-xs leading-6 text-gray-500">{fixedCount > 0 ? t("doctor.treat.allFixedCount", { count: fixedCount }) : ""}{t("doctor.treat.allFixedRest")}</p>
+          <h2 className="text-sm font-semibold text-ink">{t("doctor.treat.allFixedTitle")}</h2>
+          <p className="mt-1 text-sm leading-6 text-stone-500">{fixedCount > 0 ? t("doctor.treat.allFixedCount", { count: fixedCount }) : ""}{t("doctor.treat.allFixedRest")}</p>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <div className="flex items-start gap-3 border-b border-gray-100 px-4 py-4 sm:px-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFEDFF] text-[#5B47FB]">
+    <section className="rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="flex items-start gap-3 border-b border-line px-4 py-4 sm:px-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-signal-soft text-signal-text">
           <Sparkles className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-black text-gray-900">{t("doctor.treat.title")}</h2>
-          <p className="mt-1 text-xs leading-6 text-gray-500 sm:text-sm">
+          <h2 className="text-base font-semibold text-ink">{t("doctor.treat.title")}</h2>
+          <p className="mt-1 text-sm leading-6 text-stone-500 ">
             {t("doctor.treat.intro")}
-            {fixedCount > 0 && <span className="font-bold text-[#5B47FB]">{t("doctor.treat.fixedSoFar", { count: fixedCount })}</span>}
+            {fixedCount > 0 && <span className="font-medium text-accent">{t("doctor.treat.fixedSoFar", { count: fixedCount })}</span>}
           </p>
         </div>
       </div>
 
       {needsPlugin && (
-        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-[#5B47FB]/20 bg-[#EFEDFF]/60 px-4 py-4 sm:mx-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-accent/20 bg-accent-soft/60 px-4 py-4 sm:mx-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5B47FB]/10 text-[#5B47FB]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-text">
               <Package className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-black text-gray-900">
+              <div className="text-sm font-semibold text-ink">
                 {!data.connected ? (isShopify ? t("doctor.treat.connectShopify") : t("doctor.treat.connectWp")) : t("doctor.treat.update", { version: data.plugin.latest_version ?? data.plugin.min_version })}
               </div>
-              <p className="mt-1 text-xs leading-6 text-gray-600">
+              <p className="mt-1 text-sm leading-6 text-stone-600">
                 {isShopify ? t("doctor.treat.shopifyWhy") : t("doctor.treat.pluginWhy")}
                 {data.connected && data.plugin.version && t("doctor.treat.currentVersion", { version: data.plugin.version })}
               </p>
@@ -161,7 +159,7 @@ const TreatmentList: React.FC<{
           </div>
           <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto">
             {!data.connected && (
-              <button type="button" onClick={onConnect} className="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#5B47FB] px-4 py-2.5 text-xs font-black text-white transition-colors hover:bg-[#4935E0]">
+              <button type="button" onClick={onConnect} className="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover">
                 {isShopify ? t("doctor.treat.connectApp") : t("doctor.treat.installConnect")}
               </button>
             )}
@@ -169,10 +167,10 @@ const TreatmentList: React.FC<{
               href={PLUGIN_URL}
               download
               className={
-                data.connected
-                  ? "flex items-center justify-center whitespace-nowrap rounded-lg bg-[#5B47FB] px-4 py-2.5 text-xs font-black text-white transition-colors hover:bg-[#4935E0]"
-                  : "text-center text-xs font-bold text-[#5B47FB] hover:underline"
-              }
+ data.connected
+ ? "flex items-center justify-center whitespace-nowrap rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover"
+ : "text-center text-sm font-medium text-accent hover:underline"
+ }
             >
               {data.connected ? t("doctor.treat.downloadNew") : t("doctor.treat.downloadDirect")}
             </a>}
@@ -181,23 +179,23 @@ const TreatmentList: React.FC<{
       )}
 
       {(plan?.already_fixed ?? 0) > 0 && (
-        <p className="mx-4 mt-4 rounded-xl border border-[#5B47FB]/15 bg-[#EFEDFF]/40 px-4 py-3 text-xs leading-6 text-[#3B3F5C] sm:mx-5">
-          <b className="text-[#5B47FB]">{t("doctor.treat.alreadyFixed", { count: plan!.already_fixed! })}</b>{t("doctor.treat.notRedone")}
+        <p className="mx-4 mt-4 rounded-xl border border-accent/15 bg-accent-soft/40 px-4 py-3 text-sm leading-6 text-ink-soft sm:mx-5">
+          <b className="text-accent">{t("doctor.treat.alreadyFixed", { count: plan!.already_fixed! })}</b>{t("doctor.treat.notRedone")}
           {isShopify ? t("doctor.treat.stillShopify") : t("doctor.treat.stillWp")}
         </p>
       )}
 
       {(limited || (!needsPlugin && !data.can_fix)) && (
-        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-[#B08D57]/30 bg-[#EDE3CF]/50 px-4 py-4 sm:mx-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-amber-600/30 bg-amber-100/50 px-4 py-4 sm:mx-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#B08D57]/15 text-[#B08D57]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600/15 text-amber-600">
               <Crown className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-black text-gray-900">
+              <div className="text-sm font-semibold text-ink">
                 {!data.can_fix ? t("doctor.treat.needsPlan") : t("doctor.treat.limited", { count: plan?.total ?? 0 })}
               </div>
-              <p className="mt-1 text-xs leading-6 text-gray-600">
+              <p className="mt-1 text-sm leading-6 text-stone-600">
                 {!data.can_fix
                   ? t("doctor.treat.freeFind")
                   : t("doctor.treat.creditsLeft", { left: fa(plan?.remaining_credit ?? 0), total: fa(plan?.total_possible ?? 0), need: fa(Math.ceil(plan?.credit_all ?? 0)) })}
@@ -207,7 +205,7 @@ const TreatmentList: React.FC<{
           <button
             type="button"
             onClick={onPlans}
-            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-gradient-to-r rtl:bg-gradient-to-l from-[#8B3F63] to-[#6E2E4E] px-4 py-2.5 text-xs font-black text-white transition-colors hover:from-[#7A3656] hover:to-[#5E2842] sm:w-auto"
+            className="bg-brick-600 hover:bg-brick-600 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-colors sm:w-auto"
           >
             <Crown className="h-3.5 w-3.5" />
             {t("doctor.treat.upgrade")}
@@ -216,16 +214,16 @@ const TreatmentList: React.FC<{
       )}
 
       {/* Bulk selection bar */}
-      <div className="mt-4 flex flex-col gap-3 border-y border-gray-100 bg-[#EFEDFF]/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="mt-4 flex flex-col gap-3 border-y border-line bg-accent-soft/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <label className="flex cursor-pointer items-center gap-3">
           <input
             type="checkbox"
             checked={allSelected}
             onChange={() => setSelected(allSelected ? new Set() : new Set(groups.map((g) => g.code)))}
-            className="h-5 w-5 accent-[#5B47FB] sm:h-4 sm:w-4"
+            className="h-5 w-5 accent-signal sm:h-4 sm:w-4"
           />
-          <span className="text-sm font-black text-gray-900">{t("doctor.treat.selectAll")}</span>
-          <span className="whitespace-nowrap text-xs text-gray-500">
+          <span className="text-sm font-semibold text-ink">{t("doctor.treat.selectAll")}</span>
+          <span className="whitespace-nowrap text-xs text-stone-500">
             {t("doctor.treat.selectedOf", { selected: fa(chosen.length), total: fa(groups.length) })}
           </span>
         </label>
@@ -233,17 +231,17 @@ const TreatmentList: React.FC<{
           type="button"
           onClick={() => onTreat(chosen.map((g) => g.code), credit)}
           disabled={chosen.length === 0 || busy}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#5B47FB] px-5 py-3 text-sm font-black text-white shadow-sm transition-colors hover:bg-[#4935E0] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-signal px-5 py-3 text-sm font-semibold text-on-signal shadow-sm transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           <Sparkles className="h-4 w-4" />
           {t("doctor.treat.fixSelected")}
-          {credit > 0 && !needsPlugin && <span className="text-[11px] font-bold opacity-80">{t("doctor.treat.aboutCredits", { count: fa(Math.ceil(credit)) })}</span>}
+          {credit > 0 && !needsPlugin && <span className="text-xs font-medium opacity-90">{t("doctor.treat.aboutCredits", { count: fa(Math.ceil(credit)) })}</span>}
         </button>
       </div>
 
       {/* Long lists scroll inside the box */}
-      <div className="max-h-[26rem] overflow-y-auto overscroll-contain [scrollbar-color:#C9D6D1_transparent] [scrollbar-width:thin]">
-        <ul className="divide-y divide-gray-50">
+      <div className="max-h-[26rem] overflow-y-auto overscroll-contain [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]">
+        <ul className="divide-y divide-stone-50">
         {groups.map((g) => {
           const Icon = ICON[g.code] ?? Wrench;
           const sev = SEVERITY_CHIP[g.severity];
@@ -251,40 +249,42 @@ const TreatmentList: React.FC<{
           const checked = selected.has(g.code);
           return (
             <li key={g.code} className="flex items-start gap-3 px-4 py-3.5 sm:items-center sm:px-5">
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={() => toggle(g.code)}
-                aria-label={t("doctor.treat.select", { title: g.title })}
-                className="mt-2.5 h-5 w-5 shrink-0 cursor-pointer accent-[#5B47FB] sm:mt-0 sm:h-4 sm:w-4"
-              />
+              <label className="-m-2 flex shrink-0 cursor-pointer p-2">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggle(g.code)}
+                  aria-label={t("doctor.treat.select", { title: g.title })}
+                  className="mt-2.5 h-5 w-5 cursor-pointer accent-signal sm:mt-0 sm:h-4 sm:w-4"
+                />
+              </label>
               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${sev.icon}`}>
                 <Icon className="h-5 w-5" />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {amount.value && <span className="text-base font-black text-gray-900">{amount.value}</span>}
-                    <span className="text-xs font-bold text-gray-500">{amount.unit}</span>
-                    <span className="text-sm font-bold text-gray-900">{g.title}</span>
+                    {amount.value && <span className="text-base font-semibold text-ink">{amount.value}</span>}
+                    <span className="text-xs font-medium text-stone-500">{amount.unit}</span>
+                    <span className="text-sm font-medium text-ink">{g.title}</span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${sev.chip}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${sev.chip}`}>
                       <AlertTriangle className="h-3 w-3" />
                       {sev.label}
                     </span>
-                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${g.ai ? "bg-[#F3EFFB] text-[#4E3790]" : "bg-[#EFEDFF] text-[#5B47FB]"}`}>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${g.ai ? "bg-sunken text-ink-soft" : "bg-accent-soft text-accent"}`}>
                       {g.ai ? t("doctor.treat.aiWritten") : t("doctor.run.noAi")}
                     </span>
                     {(g.fix_statuses.applied ?? 0) > 0 && (
-                      <span className="rounded-md bg-[#EFEDFF] px-2 py-0.5 text-[10px] font-bold text-[#5B47FB]">{t("doctor.treat.fixedN", { count: fa(g.fix_statuses.applied ?? 0) })}</span>
+                      <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">{t("doctor.treat.fixedN", { count: fa(g.fix_statuses.applied ?? 0) })}</span>
                     )}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenGroup(g.code)}
-                  className="self-start whitespace-nowrap rounded-lg border border-[#5B47FB]/30 bg-[#EFEDFF] px-3 py-2 text-xs font-black text-[#5B47FB] transition-colors hover:bg-[#DCD7FF] sm:self-auto sm:py-1.5"
+                  className="self-start whitespace-nowrap rounded-lg border border-accent/30 bg-accent-soft px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent-line sm:self-auto sm:py-1.5"
                 >
                   {t("doctor.treat.view")}
                 </button>

@@ -1,5 +1,9 @@
+import plugin from 'tailwindcss/plugin'
+import { colors, darkVariables, lightVariables, textColors } from './src/theme/palette.js'
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -18,7 +22,6 @@ export default {
     'container-app',
     'section-eyebrow',
     'section-title',
-    'gradient-text',
     'no-scrollbar',
     // Safelist for dynamic classes
     { pattern: /grid-cols-\d/ },
@@ -27,8 +30,29 @@ export default {
     { pattern: /text-\w+-\d+/ },
   ],
   theme: {
+    // Only the Sevof palette exists here: Tailwind's default hues are left out on purpose,
+    // so a stray `bg-blue-500` produces nothing. Add colours in src/theme/palette.js.
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      inherit: 'inherit',
+      black: '#000000',
+      white: '#FFFFFF',
+      ...colors,
+    },
+    textColor: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      inherit: 'inherit',
+      black: '#000000',
+      white: '#FFFFFF',
+      ...textColors,
+    },
     extend: {
       fontFamily: {
+        sans: ['Archivo Variable', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        arabic: ['Vazirmatn', 'system-ui', '-apple-system', 'Segoe UI', 'Tahoma', 'sans-serif'],
         'iransans': ['iransans', 'sans-serif'],
         'iran': ['iransans', 'sans-serif'],
         'peyda': ['Peyda', 'iransans', 'sans-serif'],
@@ -52,7 +76,7 @@ export default {
         '128': '32rem',
       },
       fontSize: {
-        'xs': ['0.75rem', { lineHeight: '1rem' }],
+        'xs': ['0.8125rem', { lineHeight: '1.125rem' }],
         'sm': ['0.875rem', { lineHeight: '1.25rem' }],
         'base': ['1rem', { lineHeight: '1.5rem' }],
         'lg': ['1.125rem', { lineHeight: '1.75rem' }],
@@ -63,43 +87,14 @@ export default {
         '5xl': ['3rem', { lineHeight: '1' }],
         '6xl': ['3.75rem', { lineHeight: '1' }],
       },
-      // --- Added for Landing page only ---
-      colors: {
-        brand: {
-          50: "#f3f1ff",
-          100: "#efedff",
-          200: "#d9d4ff",
-          300: "#b3a8ff",
-          400: "#8a7bff",
-          500: "#5b47fb",
-          600: "#4935e0",
-          700: "#3a29b8",
-          800: "#2a1f7a",
-          900: "#1c1552",
-        },
-        // sevof.com: violet -> purple -> teal accents, deep ink text
-        accent: { purple: "#9b5cff", teal: "#10c99a" },
-        ink: {
-          700: "#3b3f5c",
-          800: "#1a1d38",
-          900: "#0d0f23",
-        },
-      },
+      // Neutral shadows: a resting card, and anything that floats above the page.
       boxShadow: {
-        card: "0 10px 30px -10px rgba(11, 18, 32, 0.15)",
-        soft: "0 4px 20px rgba(0,0,0,0.06)",
-        // sevof.com surfaces: resting card, floating card, violet call-to-action
-        sv: "0 1px 2px rgba(13,15,35,.06), 0 2px 8px rgba(13,15,35,.04)",
-        "sv-lg": "0 10px 30px -12px rgba(13,15,35,.18)",
-        "sv-cta": "0 10px 24px -10px rgba(91,71,251,.65)",
+        card: "var(--shadow-card)",
+        soft: "var(--shadow-card)",
+        float: "var(--shadow-float)",
       },
-      backgroundImage: {
-        "sv-gradient": "linear-gradient(120deg, #5b47fb 0%, #9b5cff 50%, #10c99a 100%)",
-        "sv-text": "linear-gradient(100deg, #5b47fb 0%, #9b5cff 55%, #10c99a 100%)",
-        "sv-dark":
-          "radial-gradient(620px 420px at 12% 8%, rgba(91,71,251,.55), transparent 62%), radial-gradient(520px 380px at 92% 18%, rgba(16,201,154,.28), transparent 62%), radial-gradient(760px 520px at 62% 112%, rgba(155,92,255,.45), transparent 62%)",
-        "sv-light":
-          "radial-gradient(700px 420px at 0% 0%, rgba(91,71,251,.08), transparent 60%), radial-gradient(600px 400px at 100% 100%, rgba(16,201,154,.07), transparent 60%)",
+      transitionTimingFunction: {
+        DEFAULT: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
       borderRadius: {
         xl2: "1.25rem",
@@ -153,5 +148,13 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) =>
+      addBase({
+        // `.theme-dark` / `.theme-light` pin one part of a page to a mode.
+        ':root, .theme-light, :root:not([data-theme="dark"]) .home-window': { ...lightVariables, 'color-scheme': 'light' },
+        ':root[data-theme="dark"], .theme-dark': { ...darkVariables, 'color-scheme': 'dark' },
+      }),
+    ),
+  ],
 }

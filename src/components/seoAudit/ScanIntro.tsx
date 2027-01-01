@@ -2,15 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Radar } from "./ScanLive";
 import { formatNumber, t } from "../../i18n";
 import { tx } from "../../i18n/rich";
+import { ListChecks, Stethoscope, TrendingUp, Wrench } from "lucide-react";
 
 /** What Sevof Doctor checks; they light up one by one for an "agent ready to work" feel. */
 const getChecks = () => Array.from({ length: 12 }, (_, i) => t(`doctor.checks.c${i + 1}`));
 
 const getJourney = () => [
-  { icon: "🩺", title: t("doctor.journey.examTitle"), text: t("doctor.journey.examText"), tag: t("doctor.journey.free"), free: true },
-  { icon: "🧠", title: t("doctor.journey.diagTitle"), text: t("doctor.journey.diagText"), tag: t("doctor.journey.free"), free: true },
-  { icon: "✨", title: t("doctor.journey.treatTitle"), text: t("doctor.journey.treatText"), tag: t("doctor.journey.plan"), free: false },
-  { icon: "📈", title: t("doctor.journey.verifyTitle"), text: t("doctor.journey.verifyText"), tag: t("doctor.journey.auto"), free: false },
+  { icon: Stethoscope, title: t("doctor.journey.examTitle"), text: t("doctor.journey.examText"), tag: t("doctor.journey.free"), free: true },
+  { icon: ListChecks, title: t("doctor.journey.diagTitle"), text: t("doctor.journey.diagText"), tag: t("doctor.journey.free"), free: true },
+  { icon: Wrench, title: t("doctor.journey.treatTitle"), text: t("doctor.journey.treatText"), tag: t("doctor.journey.plan"), free: false },
+  { icon: TrendingUp, title: t("doctor.journey.verifyTitle"), text: t("doctor.journey.verifyText"), tag: t("doctor.journey.auto"), free: false },
 ];
 
 /** Approximate scan time for a number of pages (every scan starts from the homepage and the closest pages). */
@@ -64,34 +65,25 @@ const ScanIntro: React.FC<{
   }, []);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#2A3633]/10 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-stone-900/10 bg-surface shadow-sm">
       <style>{`
         @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
         @keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
-        @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(107,79,179,.45)}50%{box-shadow:0 0 0 12px rgba(107,79,179,0)}}
         @media (prefers-reduced-motion: reduce){.intro-anim{animation:none!important}}
       `}</style>
 
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#0D0F23] via-[#1A1640] to-[#2A1F4D] p-6 text-white sm:p-8">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px)", backgroundSize: "18px 18px" }}
-          aria-hidden="true"
-        />
-        <div className="pointer-events-none absolute -start-16 -top-16 h-56 w-56 rounded-full bg-[#6B4FB3]/30 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-20 end-10 h-56 w-56 rounded-full bg-[#5B47FB]/40 blur-3xl" aria-hidden="true" />
+      <div className="bg-night theme-dark relative overflow-hidden p-6 text-white sm:p-8">
 
         <div className="relative flex flex-col items-center gap-6 text-center sm:flex-row sm:text-start">
           <Radar className="h-32 w-32 sm:h-40 sm:w-40" />
 
           <div className="min-w-0 flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#C9C2FF] motion-reduce:animate-none" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium">
               {t("doctor.intro.badge")}
             </span>
-            <h2 className="mt-3 text-xl font-black leading-9 sm:text-2xl">
+            <h2 className="mt-3 text-xl font-semibold leading-9 sm:text-2xl">
               {domain ? (
-                tx("doctor.intro.titleDomain", { domain: <span dir="ltr" className="text-[#C9C2FF]">{domain}</span> })
+                tx("doctor.intro.titleDomain", { domain: <span dir="ltr" className="text-signal-text">{domain}</span> })
               ) : (
                 t("doctor.intro.title")
               )}
@@ -100,7 +92,7 @@ const ScanIntro: React.FC<{
               {t("doctor.intro.body")}
             </p>
 
-            <p className="mt-3 h-6 overflow-hidden text-xs text-[#F0C27A]" aria-live="off">
+            <p className="mt-3 h-6 overflow-hidden text-sm text-amber-300" aria-live="off">
               <span className="text-white/50">{t("doctor.intro.ready")}</span>
               <span key={index} className="intro-anim inline-block" style={{ animation: "introIn .35s ease-out" }}>
                 {CHECKS[index]}
@@ -126,15 +118,15 @@ const ScanIntro: React.FC<{
                       setPages(size.pages);
                     }}
                     className={`relative rounded-2xl border p-2.5 text-start transition sm:p-3 ${
-                      selected ? "border-[#C9C2FF] bg-white/15 shadow-lg shadow-black/20" : "border-white/15 bg-white/5 hover:bg-white/10"
+                      selected ? "border-signal bg-white/15" : "border-white/15 bg-white/5 hover:bg-white/10"
                     }`}
                   >
                     {!size.allowed && (
-                      <span className="absolute -top-2 end-2 rounded-full bg-[#F0C27A] px-1.5 py-0.5 text-[9px] font-black text-[#2A1F4D]">{t("doctor.rescan.withPlan")}</span>
+                      <span className="absolute -top-2 end-2 rounded-full bg-signal px-1.5 py-0.5 text-xs font-semibold text-on-signal">{t("doctor.rescan.withPlan")}</span>
                     )}
-                    <span className="block text-xs font-black sm:text-sm">{info.title}</span>
-                    <span className="block text-[10px] text-white/75 sm:text-[11px]">{info.desc}</span>
-                    <span className="mt-1 block text-[9px] text-[#C9C2FF] sm:text-[10px]">{info.time}</span>
+                    <span className="block text-xs font-semibold sm:text-sm">{info.title}</span>
+                    <span className="block text-xs text-white/75 sm:text-xs">{info.desc}</span>
+                    <span className="mt-1 block text-xs text-signal-text sm:text-xs">{info.time}</span>
                   </button>
                 );
               })}
@@ -142,10 +134,10 @@ const ScanIntro: React.FC<{
               {/* last option: a custom number, up to the cap */}
               <label
                 className={`relative block cursor-text rounded-2xl border p-2.5 text-start transition sm:p-3 ${
-                  custom !== "" ? (customOk ? "border-[#C9C2FF] bg-white/15 shadow-lg shadow-black/20" : "border-[#F0C27A] bg-white/10") : "border-dashed border-white/25 bg-white/5 hover:bg-white/10"
+                  custom !== "" ? (customOk ? "border-signal bg-white/15" : "border-signal bg-white/10") : "border-dashed border-white/25 bg-white/5 hover:bg-white/10"
                 }`}
               >
-                <span className="block text-xs font-black sm:text-sm">{t("doctor.intro.custom")}</span>
+                <span className="block text-xs font-semibold sm:text-sm">{t("doctor.intro.custom")}</span>
                 <input
                   inputMode="numeric"
                   autoComplete="off"
@@ -153,14 +145,14 @@ const ScanIntro: React.FC<{
                   onChange={(e) => setCustom(e.target.value)}
                   placeholder={t("doctor.intro.rangePlaceholder", { min: fmt(minPages), max: fmt(top) })}
                   aria-invalid={!customOk}
-                  className="mt-1 w-full rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-center text-sm font-bold text-white placeholder:text-[11px] placeholder:font-normal placeholder:text-white/40 focus:border-[#C9C2FF] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-center text-sm font-medium text-white placeholder:text-sm placeholder:font-normal placeholder:text-white/40 focus:border-signal focus:outline-none"
                 />
-                <span className="mt-1 block text-[9px] text-[#C9C2FF] sm:text-[10px]">{custom !== "" && customOk ? scanTime(typed) : t("doctor.intro.maxPages", { count: fmt(top) })}</span>
+                <span className="mt-1 block text-xs text-signal-text sm:text-xs">{custom !== "" && customOk ? scanTime(typed) : t("doctor.intro.maxPages", { count: fmt(top) })}</span>
               </label>
             </div>
 
             {!customOk && (
-              <p role="alert" className="mt-2 text-center text-[11px] font-bold text-[#F0C27A] sm:text-start">
+              <p role="alert" className="mt-2 text-center text-sm font-medium text-amber-300 sm:text-start">
                 {typed > limit && typed <= top ? (
                   <>
                     {t("doctor.intro.needPlan", { count: fmt(limit) })}
@@ -179,54 +171,52 @@ const ScanIntro: React.FC<{
                 type="button"
                 disabled={busy || !customOk}
                 onClick={() => onStart(chosen)}
-                className="intro-anim group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-7 py-4 text-base font-black text-white transition hover:scale-[1.02] hover:brightness-110 disabled:opacity-60 sm:w-auto"
-                style={{ animation: "glow 2.4s ease-in-out infinite" }}
+                className="w-full rounded-lg bg-surface px-6 py-3 text-sm font-medium text-ink transition-colors hover:bg-stone-200 disabled:opacity-60 sm:w-auto"
               >
-                <span className="absolute inset-y-0 -end-full w-1/2 skew-x-12 bg-white/25 transition-all duration-700 group-hover:end-full motion-reduce:hidden" aria-hidden="true" />
                 {busy ? t("doctor.rescan.starting") : t("doctor.intro.start")}
               </button>
-              <span className="text-[11px] text-white/60">{t("doctor.intro.freeNote", { time: scanTime(chosen) })}</span>
+              <span className="text-xs text-white/60">{t("doctor.intro.freeNote", { time: scanTime(chosen) })}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <ol className="grid border-b border-[#F3F2FB] sm:grid-cols-4">
+      <ol className="grid border-b border-sunken sm:grid-cols-4">
         {getJourney().map((step, i) => (
-          <li key={step.title} className="relative flex gap-3 border-[#F3F2FB] p-4 sm:flex-col sm:gap-2 sm:border-s sm:last:border-s-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F3EFFB] text-lg" aria-hidden="true">
-              {step.icon}
+          <li key={step.title} className="relative flex gap-3 border-sunken p-4 sm:flex-col sm:gap-2 sm:border-s sm:last:border-s-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-signal-soft text-signal-text" aria-hidden="true">
+              <step.icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-2">
-                <span className="text-xs font-black text-[#0D0F23]">
+                <span className="text-xs font-semibold text-ink">
                   {fmt(i + 1)}. {step.title}
                 </span>
-                <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${step.free ? "bg-[#EFEDFF] text-[#4935E0]" : "bg-[#F3EFFB] text-[#4E3790]"}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${step.free ? "bg-accent-soft text-accent-hover" : "bg-sunken text-ink-soft"}`}>
                   {step.tag}
                 </span>
               </span>
-              <span className="mt-0.5 block text-[11px] leading-5 text-[#7D819F]">{step.text}</span>
+              <span className="mt-0.5 block text-xs leading-5 text-muted">{step.text}</span>
             </span>
           </li>
         ))}
       </ol>
 
-      <div className="bg-[#FAFAFE] p-4">
-        <p className="mb-2 text-[11px] font-black text-[#3B3F5C]">{t("doctor.intro.checksTitle")}</p>
+      <div className="bg-surface p-4">
+        <p className="mb-2 text-sm font-semibold text-ink-soft">{t("doctor.intro.checksTitle")}</p>
         <ul className="flex flex-wrap gap-1.5">
           {CHECKS.map((check, i) => (
             <li
               key={check}
-              className={`rounded-full border px-2.5 py-1 text-[11px] transition-all duration-500 ${
-                i === index ? "scale-105 border-[#6B4FB3]/40 bg-[#F3EFFB] font-bold text-[#4E3790] shadow-sm" : "border-[#E4E5F0] bg-white text-[#7D819F]"
+              className={`rounded-full border px-2.5 py-1 text-xs transition duration-500 ${
+                i === index ? "border-signal/30 bg-signal-soft font-medium text-signal-text shadow-sm" : "border-line bg-surface text-muted"
               }`}
             >
               {check}
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[10px] leading-5 text-[#9A9DB8]">
+        <p className="mt-3 text-sm leading-5 text-muted">
           {t("doctor.intro.polite")}
         </p>
       </div>

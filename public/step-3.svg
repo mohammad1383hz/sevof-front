@@ -31,15 +31,15 @@
 <rect x="269.1" y="181.8" width="10.8" height="7.2" rx="3.6" fill="#F2F3F4"/>
 <rect x="130.5" y="63.9" width="36" height="7.2" rx="3.6" fill="#F2F3F4"/>
 <rect x="196.2" y="63.9" width="38.7" height="7.2" rx="3.6" fill="#F2F3F4"/>
-<rect x="78.2993" y="89.9999" width="17.1" height="7.2" rx="3.6" fill="#00AA61"/>
-<path d="M74.9995 93.975V92.1H73.1245" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M74.999 92.1L73.124 93.975C72.793 94.306 72.6276 94.4714 72.4245 94.4897C72.3909 94.4927 72.3571 94.4927 72.3235 94.4897C72.1204 94.4714 71.955 94.306 71.624 93.975C71.293 93.644 71.1276 93.4786 70.9245 93.4603C70.8909 93.4572 70.8571 93.4572 70.8236 93.4603C70.6205 93.4786 70.455 93.644 70.124 93.975L68.999 95.1" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="141.299" y="90" width="17.1" height="7.2" rx="3.6" fill="#00AA61"/>
-<path d="M138 93.975V92.1H136.125" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M137.999 92.1L136.124 93.975C135.793 94.306 135.628 94.4714 135.424 94.4897C135.391 94.4927 135.357 94.4927 135.324 94.4897C135.12 94.4714 134.955 94.306 134.624 93.975C134.293 93.644 134.128 93.4786 133.924 93.4603C133.891 93.4572 133.857 93.4572 133.824 93.4603C133.62 93.4786 133.455 93.644 133.124 93.975L131.999 95.1" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="207" y="90" width="17.1" height="7.2" rx="3.6" fill="#00AA61"/>
-<path d="M203.701 93.975V92.1H201.826" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M203.7 92.1L201.825 93.975C201.494 94.306 201.328 94.4714 201.125 94.4897C201.092 94.4927 201.058 94.4927 201.024 94.4897C200.821 94.4714 200.656 94.306 200.325 93.975C199.994 93.644 199.828 93.4786 199.625 93.4603C199.592 93.4572 199.558 93.4572 199.524 93.4603C199.321 93.4786 199.156 93.644 198.825 93.975L197.7 95.1" stroke="#00AA61" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="78.2993" y="89.9999" width="17.1" height="7.2" rx="3.6" fill="#0E5A43"/>
+<path d="M74.9995 93.975V92.1H73.1245" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74.999 92.1L73.124 93.975C72.793 94.306 72.6276 94.4714 72.4245 94.4897C72.3909 94.4927 72.3571 94.4927 72.3235 94.4897C72.1204 94.4714 71.955 94.306 71.624 93.975C71.293 93.644 71.1276 93.4786 70.9245 93.4603C70.8909 93.4572 70.8571 93.4572 70.8236 93.4603C70.6205 93.4786 70.455 93.644 70.124 93.975L68.999 95.1" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="141.299" y="90" width="17.1" height="7.2" rx="3.6" fill="#0E5A43"/>
+<path d="M138 93.975V92.1H136.125" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M137.999 92.1L136.124 93.975C135.793 94.306 135.628 94.4714 135.424 94.4897C135.391 94.4927 135.357 94.4927 135.324 94.4897C135.12 94.4714 134.955 94.306 134.624 93.975C134.293 93.644 134.128 93.4786 133.924 93.4603C133.891 93.4572 133.857 93.4572 133.824 93.4603C133.62 93.4786 133.455 93.644 133.124 93.975L131.999 95.1" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="207" y="90" width="17.1" height="7.2" rx="3.6" fill="#0E5A43"/>
+<path d="M203.701 93.975V92.1H201.826" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M203.7 92.1L201.825 93.975C201.494 94.306 201.328 94.4714 201.125 94.4897C201.092 94.4927 201.058 94.4927 201.024 94.4897C200.821 94.4714 200.656 94.306 200.325 93.975C199.994 93.644 199.828 93.4786 199.625 93.4603C199.592 93.4572 199.558 93.4572 199.524 93.4603C199.321 93.4786 199.156 93.644 198.825 93.975L197.7 95.1" stroke="#0E5A43" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="50.3994" y="99.9" width="256.5" height="0.9" fill="#F2F3F4"/>
 <rect x="50.3994" y="119.7" width="256.5" height="0.9" fill="#F2F3F4"/>
 <rect x="50.3994" y="139.5" width="256.5" height="0.9" fill="#F2F3F4"/>
@@ -60,8 +60,8 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_90_836" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_90_836" x1="54.0005" y1="139.95" x2="295.65" y2="139.95" gradientUnits="userSpaceOnUse">
-<stop stop-color="#00AA61" stop-opacity="0"/>
-<stop offset="1" stop-color="#00AA61"/>
+<stop stop-color="#0E5A43" stop-opacity="0"/>
+<stop offset="1" stop-color="#0E5A43"/>
 </linearGradient>
 </defs>
 </svg>

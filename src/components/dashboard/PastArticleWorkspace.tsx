@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm";
 import DOMPurify from "dompurify";
 import {
   pastArticlesService,
@@ -42,39 +43,39 @@ const renderHtml = (html: string) =>
 const css = (text: string) => JSON.stringify(text);
 
 const READER_STYLE = () => `
-.yx-reader{color:#0D0F23;font-size:15px;line-height:2.05}
-.yx-reader h2{font-size:1.25rem;font-weight:900;margin:2rem 0 .75rem;line-height:1.7}
-.yx-reader h3{font-size:1.05rem;font-weight:800;margin:1.5rem 0 .5rem}
+.yx-reader{color:var(--color-ink);font-size:15px;line-height:2.05}
+.yx-reader h2{font-size:1.25rem;font-weight:600;margin:2rem 0 .75rem;line-height:1.7}
+.yx-reader h3{font-size:1.05rem;font-weight:600;margin:1.5rem 0 .5rem}
 .yx-reader p{margin:0 0 1rem}
 .yx-reader ul,.yx-reader ol{margin:0 0 1rem;padding-inline-start:1.4rem}
 .yx-reader ul{list-style:disc}.yx-reader ol{list-style:decimal}
 .yx-reader li{margin:.25rem 0}
-.yx-reader a{color:#5B47FB;text-decoration:underline;text-underline-offset:3px}
+.yx-reader a{color:var(--color-accent);text-decoration:underline;text-underline-offset:3px}
 .yx-reader img{max-width:100%;height:auto;border-radius:14px;margin:1rem auto}
 .yx-reader figure{margin:1rem 0}
-.yx-reader blockquote{border-inline-start:3px solid #E4E5F0;padding-inline-start:1rem;color:#3B3F5C}
+.yx-reader blockquote{border-inline-start:3px solid var(--color-line);padding-inline-start:1rem;color:var(--color-ink-soft)}
 .yx-reader table{width:100%;font-size:13px;border-collapse:collapse;margin:1rem 0;display:block;overflow-x:auto}
-.yx-reader td,.yx-reader th{border:1px solid #E4E5F0;padding:.4rem .6rem}
+.yx-reader td,.yx-reader th{border:1px solid var(--color-line);padding:.4rem .6rem}
 .yx-reader iframe{max-width:100%}
-.yx-reader [data-yx-edit]{position:relative;background:rgba(239, 237, 255,.6);border-inline-start:3px solid #5B47FB;border-radius:12px;padding:1.6rem 1rem .4rem;margin:1.25rem 0;scroll-margin-top:120px;transition:box-shadow .3s}
-.yx-reader [data-yx-edit]::before{position:absolute;top:.4rem;inset-inline-start:.9rem;font-size:11px;font-weight:800;color:#4935E0}
+.yx-reader [data-yx-edit]{position:relative;background:rgb(var(--rgb-accent-soft) / .7);border-inline-start:3px solid var(--color-accent);border-radius:12px;padding:1.6rem 1rem .4rem;margin:1.25rem 0;scroll-margin-top:120px;transition:box-shadow .3s}
+.yx-reader [data-yx-edit]::before{position:absolute;top:.4rem;inset-inline-start:.9rem;font-size:12px;font-weight:600;color:var(--color-accent-hover)}
 .yx-reader [data-yx-edit="replace"]::before{content:${css(t("growth.workspace.changeN"))} attr(data-yx-n) ${css(t("growth.workspace.rewritten"))}}
-.yx-reader [data-yx-edit="insert_after"]{background:rgba(255,244,214,.7);border-inline-start-color:#C99A2E}
-.yx-reader [data-yx-edit="insert_after"]::before{content:${css(t("growth.workspace.changeN"))} attr(data-yx-n) ${css(t("growth.workspace.newParagraph"))};color:#8A6100}
-.yx-reader [data-yx-edit].yx-flash{box-shadow:0 0 0 3px rgba(91, 71, 251,.35)}
-.yx-reader a[data-yx-link]{background:rgba(91, 71, 251,.12);border-radius:6px;padding:0 .2rem;font-weight:700}
+.yx-reader [data-yx-edit="insert_after"]{background:rgb(var(--rgb-signal-soft) / .7);border-inline-start-color:var(--color-signal)}
+.yx-reader [data-yx-edit="insert_after"]::before{content:${css(t("growth.workspace.changeN"))} attr(data-yx-n) ${css(t("growth.workspace.newParagraph"))};color:var(--color-signal-text)}
+.yx-reader [data-yx-edit].yx-flash{box-shadow:0 0 0 3px rgb(var(--rgb-accent) / .35)}
+.yx-reader a[data-yx-link]{background:rgb(var(--rgb-accent) / .12);border-radius:6px;padding:0 .2rem;font-weight:600}
 @keyframes yx-scan{0%{top:-15%}100%{top:105%}}
-.yx-scan{position:absolute;inset-inline:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(91, 71, 251,.14),transparent);animation:yx-scan 2.8s ease-in-out infinite;pointer-events:none}
+.yx-scan{position:absolute;inset-inline:0;height:120px;background:linear-gradient(to bottom,transparent,rgb(var(--rgb-accent) / .14),transparent);animation:yx-scan 2.8s ease-in-out infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.yx-scan{animation:none;display:none}}
 `;
 
 const Snippet: React.FC<{ title: string; description: string; url: string; muted?: boolean }> = ({ title, description, url, muted }) => (
-  <div className={`rounded-xl border border-[#E4E5F0] bg-white p-3 ${muted ? "opacity-60" : ""}`}>
-    <p className="truncate text-[11px] text-[#1E7A3C]" dir="ltr">
+  <div className={`theme-light rounded-xl border border-line bg-surface p-3 ${muted ? "opacity-60" : ""}`}>
+    <p className="truncate text-sm text-[#1E7A3C]" dir="ltr">
       {url}
     </p>
     <p className="mt-0.5 text-[15px] leading-6 text-[#1A0DAB]">{title || "—"}</p>
-    <p className="mt-0.5 text-xs leading-5 text-[#4D5156]">{description || t("growth.workspace.noDescription")}</p>
+    <p className="mt-0.5 text-sm leading-5 text-[#4D5156]">{description || t("growth.workspace.noDescription")}</p>
   </div>
 );
 
@@ -168,9 +169,10 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
     onChanged();
   };
 
+  const [ask, confirmDialog] = useConfirm();
   const act = async (action: "apply" | "discard" | "revert") => {
     if (!refreshId) return;
-    if (action === "revert" && !window.confirm(t("growth.gsc.confirmRevert"))) return;
+    if (action === "revert" && !(await ask({ title: t("growth.gsc.confirmRevert"), confirmLabel: t("growth.gsc.revert") }))) return;
     setBusy(action);
     setError(null);
     const res =
@@ -226,13 +228,14 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
   const title = content?.title ?? article.title;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#F6F6FB]" role="dialog" aria-modal="true" aria-labelledby="yx-workspace-title">
+    <div className="fixed inset-0 z-50 flex flex-col bg-canvas" role="dialog" aria-modal="true" aria-labelledby="yx-workspace-title">
+      {confirmDialog}
       <style>{READER_STYLE()}</style>
 
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E4E5F0] bg-white px-3 py-2.5 sm:px-5">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] text-[#9A9DB8]">{t("growth.workspace.kicker")}</p>
-          <h2 id="yx-workspace-title" className="truncate text-sm font-black text-[#0D0F23] sm:text-base">
+          <p className="text-sm text-muted">{t("growth.workspace.kicker")}</p>
+          <h2 id="yx-workspace-title" className="truncate text-sm font-semibold text-ink sm:text-base">
             {title}
           </h2>
         </div>
@@ -241,11 +244,11 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
             href={content?.url ?? article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] sm:inline-block"
+            className="hidden rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken sm:inline-block"
           >
             {t("growth.workspace.viewOnSite")}
           </a>
-          <button type="button" onClick={onClose} disabled={!!busy} aria-label={t("growth.preview.close")} className="rounded-lg p-1.5 text-[#6C7193] hover:bg-[#F3F2FB] disabled:opacity-50">
+          <button type="button" onClick={onClose} disabled={!!busy} aria-label={t("growth.preview.close")} className="rounded-lg p-1.5 text-muted hover:bg-sunken disabled:opacity-50">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -258,15 +261,15 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
           {/* ── ستون کنار: وضعیت، کارها و نتیجه ── */}
           <aside className="space-y-3 lg:sticky lg:top-0 lg:order-2 lg:self-start">
             {error && (
-              <div role="alert" className="rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-3 text-xs leading-6 text-[#B3453A]">
+              <div role="alert" className="rounded-xl border border-brick-200 bg-brick-50 p-3 text-sm leading-6 text-brick-600">
                 {error}
               </div>
             )}
 
             {phase === "idle" && (
               <>
-                <div className="rounded-2xl border border-[#E4E5F0] bg-white p-4">
-                  <h3 className="text-sm font-black text-[#0D0F23]">{t("growth.workspace.onGoogle")}</h3>
+                <div className="rounded-2xl border border-line bg-surface p-4">
+                  <h3 className="text-sm font-semibold text-ink">{t("growth.workspace.onGoogle")}</h3>
                   {article.gsc ? (
                     <>
                       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -275,30 +278,30 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                           [t("growth.workspace.impressions"), fa(article.gsc.impressions)],
                           [t("growth.workspace.position"), faPos(article.gsc.position)],
                         ].map(([label, value]) => (
-                          <div key={label} className="rounded-xl bg-[#F3F2FB]/70 py-2">
-                            <p className="text-base font-black text-[#0D0F23]">{value}</p>
-                            <p className="text-[10px] text-[#6C7193]">{label}</p>
+                          <div key={label} className="rounded-xl bg-sunken/70 py-2">
+                            <p className="text-base font-semibold text-ink">{value}</p>
+                            <p className="text-sm text-muted">{label}</p>
                           </div>
                         ))}
                       </div>
-                      {article.gsc.top_query && <p className="mt-2 text-[11px] text-[#6C7193]">{t("growth.gsc.topQuery", { query: article.gsc.top_query })}</p>}
+                      {article.gsc.top_query && <p className="mt-2 text-sm text-muted">{t("growth.gsc.topQuery", { query: article.gsc.top_query })}</p>}
                       {article.reason && (
-                        <p className="mt-2 text-[11px] leading-5 text-[#3B3F5C]">
-                          <span className="me-1 rounded-full bg-[#FFF4D6] px-2 py-0.5 font-bold text-[#8A6100]">{REASON_LABEL[article.reason]}</span> {REASON_HINT[article.reason]}
+                        <p className="mt-2 text-sm leading-5 text-ink-soft">
+                          <span className="me-1 rounded-full bg-sunken px-2 py-0.5 font-medium text-ink-soft">{REASON_LABEL[article.reason]}</span> {REASON_HINT[article.reason]}
                           {article.potential_clicks ? ` ${t("growth.gsc.potential", { clicks: article.potential_clicks })}` : ""}
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="mt-2 text-xs leading-6 text-[#6C7193]">{t("growth.workspace.noGsc")}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted">{t("growth.workspace.noGsc")}</p>
                   )}
                 </div>
 
                 {/* بعد از خواندن متن از سایت، نتیجه‌ی بررسی تازه است؛ تا آن موقع نتیجه‌ی فهرست */}
-                <div className="rounded-2xl border border-[#E4E5F0] bg-white p-4">
+                <div className="rounded-2xl border border-line bg-surface p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-black text-[#0D0F23]">{t("growth.workspace.seoCheck")}</h3>
-                    <span className="text-[11px]">
+                    <h3 className="text-sm font-semibold text-ink">{t("growth.workspace.seoCheck")}</h3>
+                    <span className="text-xs">
                       <InternalLinksBadge audit={content ?? article} />
                     </span>
                   </div>
@@ -307,13 +310,13 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
 
                 {content?.seo.plugin && (
                   <div>
-                    <p className="mb-1.5 text-[11px] font-bold text-[#6C7193]">{t("growth.workspace.currentSnippet")}</p>
+                    <p className="mb-1.5 text-sm font-medium text-muted">{t("growth.workspace.currentSnippet")}</p>
                     <Snippet title={content.seo.meta_title || title} description={content.seo.meta_description || ""} url={snippetUrl} />
                   </div>
                 )}
 
-                <div className="rounded-2xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/60 p-4 text-[11px] leading-6 text-[#3B3F5C]">
-                  <p className="mb-1 font-bold text-[#0D0F23]">{t("growth.workspace.whatHappens")}</p>
+                <div className="rounded-2xl border border-line/70 bg-sunken/60 p-4 text-sm leading-6 text-ink-soft">
+                  <p className="mb-1 font-medium text-ink">{t("growth.workspace.whatHappens")}</p>
                   <p>• {t("growth.workspace.how1")}</p>
                   <p>• {t("growth.workspace.how2")}</p>
                   <p>• {t("growth.workspace.how3")}</p>
@@ -322,10 +325,10 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                 </div>
 
                 {content && !content.editable ? (
-                  <p className="rounded-xl border border-[#E4E5F0] bg-white p-3 text-xs leading-6 text-[#6C7193]">{content.not_editable_message}</p>
+                  <p className="rounded-xl border border-line bg-surface p-3 text-sm leading-6 text-muted">{content.not_editable_message}</p>
                 ) : (
                   <>
-                  <label className="mt-3 block text-xs font-bold text-[#3B3F5C]">
+                  <label className="mt-3 block text-sm font-medium text-ink-soft">
                     {t("growth.workspace.instructionsLabel")}
                     <textarea
                       value={instructions}
@@ -333,9 +336,9 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                       rows={3}
                       maxLength={1000}
                       placeholder={t("growth.workspace.instructionsPlaceholder")}
-                      className="mt-1.5 w-full rounded-xl border border-[#E4E5F0] bg-white p-2.5 text-xs leading-6 font-normal text-[#3B3F5C] placeholder:text-[#9A9DB8] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+                      className="mt-1.5 w-full rounded-xl border border-line bg-surface p-2.5 text-sm leading-6 font-normal text-ink-soft placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/30"
                     />
-                    <span className="mt-1 block text-[10px] font-normal text-[#9A9DB8]">
+                    <span className="mt-1 block text-xs font-normal text-muted">
                       {t("growth.workspace.instructionsHint")}
                     </span>
                   </label>
@@ -343,11 +346,11 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                     type="button"
                     onClick={start}
                     disabled={!content || busy === "start"}
-                    className="w-full rounded-xl bg-[#5B47FB] px-4 py-3 text-sm font-black text-white shadow-sm shadow-[#5B47FB]/25 hover:bg-[#4935E0] disabled:opacity-60"
+                    className="w-full rounded-xl bg-signal px-4 py-3 text-sm font-semibold text-on-signal shadow-sm hover:bg-signal-hover disabled:opacity-60"
                   >
                     {busy === "start" ? t("growth.gsc.starting") : t("growth.workspace.start")}
                     {article.estimate && (
-                      <span className="mt-0.5 block text-[11px] font-normal opacity-85">
+                      <span className="mt-0.5 block text-xs font-normal opacity-85">
                         {t("growth.gsc.creditEstimate", { credits: article.estimate.min === article.estimate.max ? fa(article.estimate.max) : `${fa(article.estimate.min)}–${fa(article.estimate.max)}` })}
                       </span>
                     )}
@@ -358,9 +361,9 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
             )}
 
             {(phase === "working" || phase === "publishing") && (
-              <div className="rounded-2xl border border-[#E4E5F0] bg-white p-4">
-                <h3 className="text-sm font-black text-[#0D0F23]">{phase === "publishing" ? t("growth.workspace.publishingTitle") : t("growth.workspace.rewritingTitle")}</h3>
-                <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <h3 className="text-sm font-semibold text-ink">{phase === "publishing" ? t("growth.workspace.publishingTitle") : t("growth.workspace.rewritingTitle")}</h3>
+                <p className="mt-1 text-sm leading-5 text-muted">
                   {phase === "publishing" ? t("growth.workspace.publishingBody") : t("growth.workspace.rewritingBody")}
                 </p>
                 <RefreshProgress
@@ -374,10 +377,10 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
 
             {(phase === "ready" || phase === "applied") && detail && (
               <>
-                <div className={`rounded-2xl border p-4 ${phase === "applied" ? "border-[#5B47FB]/30 bg-[#EFEDFF]/60" : "border-[#E4E5F0] bg-white"}`}>
-                  <h3 className="text-sm font-black text-[#0D0F23]">{phase === "applied" ? t("growth.status.applied") : t("growth.workspace.readyTitle")}</h3>
-                  {detail.summary && <p className="mt-1.5 text-xs leading-6 text-[#3B3F5C]">{detail.summary}</p>}
-                  <p className="mt-2 text-[11px] text-[#6C7193]">
+                <div className={`rounded-2xl border p-4 ${phase === "applied" ? "border-accent/30 bg-accent-soft/60" : "border-line bg-surface"}`}>
+                  <h3 className="text-sm font-semibold text-ink">{phase === "applied" ? t("growth.status.applied") : t("growth.workspace.readyTitle")}</h3>
+                  {detail.summary && <p className="mt-1.5 text-sm leading-6 text-ink-soft">{detail.summary}</p>}
+                  <p className="mt-2 text-sm text-muted">
                     {[
                       edits.length ? t("growth.workspace.edits", { count: edits.length }) : null,
                       detail.links?.length ? t("growth.workspace.newLinks", { count: detail.links.length }) : null,
@@ -388,7 +391,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                       .join(" · ")}
                   </p>
 
-                  <div role="tablist" aria-label={t("growth.workspace.version")} className="mt-3 flex gap-1 rounded-xl bg-[#F3F2FB] p-1">
+                  <div role="tablist" aria-label={t("growth.workspace.version")} className="mt-3 flex gap-1 rounded-xl bg-sunken p-1">
                     {(["new", "old"] as const).map((v) => (
                       <button
                         key={v}
@@ -396,7 +399,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         role="tab"
                         aria-selected={view === v}
                         onClick={() => setView(v)}
-                        className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-bold ${view === v ? "bg-white text-[#0D0F23] shadow-sm" : "text-[#6C7193]"}`}
+                        className={`flex-1 rounded-lg px-2 py-1.5 text-sm font-medium ${view === v ? "bg-surface text-ink shadow-sm" : "text-muted"}`}
                       >
                         {v === "new" ? t("growth.preview.new") : t("growth.workspace.previous")}
                       </button>
@@ -404,13 +407,13 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                   </div>
 
                   {phase === "ready" && metaChanged && (
-                    <label className="mt-3 flex items-center gap-2 text-[11px] font-bold text-[#3B3F5C]">
+                    <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink-soft">
                       <input
                         type="checkbox"
                         checked={keepMeta}
                         onChange={(e) => setKeepMeta(e.target.checked)}
                         disabled={!!busy}
-                        className="h-3.5 w-3.5 accent-[#5B47FB]"
+                        className="h-3.5 w-3.5 accent-signal"
                       />
                       {t("growth.preview.keepMeta")}
                     </label>
@@ -422,7 +425,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         type="button"
                         onClick={() => act("apply")}
                         disabled={!!busy}
-                        className="flex-1 rounded-xl bg-[#5B47FB] px-3 py-2.5 text-xs font-black text-white hover:bg-[#4935E0] disabled:opacity-60"
+                        className="flex-1 rounded-xl bg-signal px-3 py-2.5 text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:opacity-60"
                       >
                         {busy === "apply" ? t("growth.preview.sending") : t("growth.preview.publish")}
                       </button>
@@ -430,7 +433,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         type="button"
                         onClick={() => act("discard")}
                         disabled={!!busy}
-                        className="rounded-xl border border-[#E4E5F0] bg-white px-3 py-2.5 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-60"
+                        className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-60"
                       >
                         {t("growth.preview.discard")}
                       </button>
@@ -441,7 +444,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         href={content?.url ?? article.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 rounded-xl bg-[#5B47FB] px-3 py-2.5 text-center text-xs font-black text-white hover:bg-[#4935E0]"
+                        className="flex-1 rounded-xl bg-signal px-3 py-2.5 text-center text-sm font-semibold text-on-signal hover:bg-signal-hover"
                       >
                         {t("growth.workspace.viewOnSite")}
                       </a>
@@ -449,7 +452,7 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                         type="button"
                         onClick={() => act("revert")}
                         disabled={!!busy}
-                        className="rounded-xl border border-[#E4E5F0] bg-white px-3 py-2.5 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-60"
+                        className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-60"
                       >
                         {busy === "revert" ? "…" : t("growth.gsc.revert")}
                       </button>
@@ -461,11 +464,11 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                       type="button"
                       onClick={start}
                       disabled={!!busy}
-                      className="mt-2 w-full rounded-xl border border-[#5B47FB]/40 bg-white px-3 py-2.5 text-xs font-bold text-[#4935E0] hover:bg-[#EFEDFF] disabled:opacity-60"
+                      className="mt-2 w-full rounded-xl border border-accent/40 bg-surface px-3 py-2.5 text-sm font-medium text-accent-hover hover:bg-accent-soft disabled:opacity-60"
                     >
                       {t("growth.workspace.updateAgain")}
                       {article.estimate && (
-                        <span className="block text-[10px] font-normal opacity-80">
+                        <span className="block text-xs font-normal opacity-80">
                           {article.estimate.min === article.estimate.max ? t("growth.gsc.creditEstimate", { credits: fa(article.estimate.max) }) : t("growth.workspace.creditRange", { min: fa(article.estimate.min), max: fa(article.estimate.max) })}
                         </span>
                       )}
@@ -474,25 +477,25 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
                 </div>
 
                 {edits.length > 0 && (
-                  <div className="rounded-2xl border border-[#E4E5F0] bg-white p-4">
-                    <h3 className="mb-2 text-xs font-black text-[#0D0F23]">{t("growth.workspace.changes")}</h3>
+                  <div className="rounded-2xl border border-line bg-surface p-4">
+                    <h3 className="mb-2 text-sm font-semibold text-ink">{t("growth.workspace.changes")}</h3>
                     <ol className="space-y-2">
                       {edits.map((e) => (
-                        <li key={e.n} className="rounded-xl border border-[#E4E5F0]/70 p-2.5">
+                        <li key={e.n} className="rounded-xl border border-line/70 p-2.5">
                           <button type="button" onClick={() => scrollToEdit(e.n)} className="w-full text-start">
-                            <span className="flex items-center gap-1.5 text-[11px]">
-                              <span className={`rounded-full px-2 py-0.5 font-bold ${e.action === "replace" ? "bg-[#EFEDFF] text-[#4935E0]" : "bg-[#FFF4D6] text-[#8A6100]"}`}>
+                            <span className="flex items-center gap-1.5 text-xs">
+                              <span className={`rounded-full px-2 py-0.5 font-medium ${e.action === "replace" ? "bg-accent-soft text-accent-hover" : "bg-signal-soft text-signal-text"}`}>
                                 {fa(e.n)} · {e.action === "replace" ? t("growth.workspace.rewrite") : t("growth.workspace.new")}
                               </span>
-                              <span className="truncate text-[#9A9DB8]">{e.section}</span>
+                              <span className="truncate text-muted">{e.section}</span>
                             </span>
-                            <span className="mt-1 block text-xs leading-6 text-[#3B3F5C]">{e.why}</span>
+                            <span className="mt-1 block text-xs leading-6 text-ink-soft">{e.why}</span>
                           </button>
                           {e.before && (
                             <details className="mt-1">
-                              <summary className="cursor-pointer text-[11px] text-[#6C7193]">{t("growth.workspace.previousText")}</summary>
+                              <summary className="cursor-pointer text-sm text-muted">{t("growth.workspace.previousText")}</summary>
                               <div
-                                className="yx-reader mt-1 rounded-lg bg-[#F3F2FB]/60 p-2 text-[12px] leading-6 text-[#6C7193]"
+                                className="yx-reader mt-1 rounded-lg bg-sunken/60 p-2 text-sm leading-6 text-muted"
                                 dangerouslySetInnerHTML={{ __html: renderHtml(e.before) }}
                               />
                             </details>
@@ -507,9 +510,9 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
 
                 {metaChanged && (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-[#6C7193]">{t("growth.workspace.snippet")}</p>
+                    <p className="text-sm font-medium text-muted">{t("growth.workspace.snippet")}</p>
                     <Snippet title={metaAfter.meta_title || metaBefore.meta_title || title} description={metaAfter.meta_description || metaBefore.meta_description || ""} url={snippetUrl} />
-                    <p className="text-[10px] text-[#9A9DB8]">{t("growth.workspace.before")}</p>
+                    <p className="text-sm text-muted">{t("growth.workspace.before")}</p>
                     <Snippet title={metaBefore.meta_title || title} description={metaBefore.meta_description || ""} url={snippetUrl} muted />
                   </div>
                 )}
@@ -517,11 +520,11 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
             )}
 
             {phase === "failed" && detail && (
-              <div className="rounded-2xl border border-[#E3C4BC] bg-[#F7EEEA] p-4">
-                <h3 className="text-sm font-black text-[#7A2F27]">{t("growth.workspace.failedTitle")}</h3>
-                <p className="mt-1 text-xs leading-6 text-[#7A2F27]">{detail.error}</p>
+              <div className="rounded-2xl border border-brick-200 bg-brick-50 p-4">
+                <h3 className="text-sm font-semibold text-brick-800">{t("growth.workspace.failedTitle")}</h3>
+                <p className="mt-1 text-sm leading-6 text-brick-800">{detail.error}</p>
                 {content?.editable !== false && (
-                  <button type="button" onClick={start} disabled={!!busy} className="mt-3 w-full rounded-xl bg-[#5B47FB] px-4 py-2.5 text-xs font-black text-white hover:bg-[#4935E0] disabled:opacity-60">
+                  <button type="button" onClick={start} disabled={!!busy} className="mt-3 w-full rounded-xl bg-signal px-4 py-2.5 text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:opacity-60">
                     {t("growth.gsc.retry")}
                   </button>
                 )}
@@ -530,21 +533,21 @@ const PastArticleWorkspace: React.FC<PastArticleWorkspaceProps> = ({ siteId, art
           </aside>
 
           {/* ── خود مقاله ── */}
-          <article className="relative min-w-0 overflow-hidden rounded-2xl border border-[#E4E5F0] bg-white p-4 sm:p-8 lg:order-1">
+          <article className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-4 sm:p-8 lg:order-1">
             {!content && !contentError && !showResult && (
               <div className="space-y-3" aria-busy="true" aria-label={t("growth.workspace.reading")}>
-                <div className="h-7 w-3/4 animate-pulse rounded-lg bg-[#F3F2FB] motion-reduce:animate-none" />
+                <div className="h-7 w-3/4 animate-pulse rounded-lg bg-sunken motion-reduce:animate-none" />
                 {Array.from({ length: 7 }).map((_, i) => (
-                  <div key={i} className="h-4 animate-pulse rounded bg-[#F3F2FB] motion-reduce:animate-none" style={{ width: `${95 - (i % 3) * 12}%` }} />
+                  <div key={i} className="h-4 animate-pulse rounded bg-sunken motion-reduce:animate-none" style={{ width: `${95 - (i % 3) * 12}%` }} />
                 ))}
               </div>
             )}
-            {contentError && !showResult && <p className="text-sm text-[#B3453A]">{contentError}</p>}
+            {contentError && !showResult && <p className="text-sm text-brick-600">{contentError}</p>}
 
             {(content || showResult) && (
               <>
-                <h1 className="mb-4 text-xl font-black leading-9 text-[#0D0F23] sm:text-2xl">{title}</h1>
-                {showResult && view === "old" && <p className="mb-4 rounded-lg bg-[#F3F2FB] px-3 py-1.5 text-[11px] text-[#6C7193]">{t("growth.workspace.showingPrevious")}</p>}
+                <h1 className="mb-4 text-xl font-semibold leading-9 text-ink sm:text-2xl">{title}</h1>
+                {showResult && view === "old" && <p className="mb-4 rounded-lg bg-sunken px-3 py-1.5 text-sm text-muted">{t("growth.workspace.showingPrevious")}</p>}
                 <div
                   ref={readerRef}
                   className={`yx-reader transition-opacity duration-500 ${phase === "working" ? "opacity-60" : ""}`}

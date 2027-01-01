@@ -322,7 +322,7 @@ const article: typeof en = {
     "rank": "{count}. sıra",
     "notOnPageOne": "Henüz ilk sayfada değil",
     "result": "Bunun makaleniz için anlamı:",
-    "references": "📚 Makalede alıntılanacak güvenilir kaynaklar",
+    "references": "Makalede alıntılanacak güvenilir kaynaklar",
     "headings": {
       "one": " · {count} başlık",
       "other": " · {count} başlık"

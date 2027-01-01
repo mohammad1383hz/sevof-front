@@ -1,7 +1,19 @@
 import type en from "../en/auth";
 
 const auth: typeof en = {
+  "signup": {
+    "title": "Hesabınızı oluşturun",
+    "subtitle": "Gmail, Yahoo, Outlook veya iCloud adresinizle ücretsiz başlayın.",
+    "submit": "Hesap oluştur",
+    "button": "Kaydol",
+    "google": "Google ile kaydol",
+    "passwordHint": "En az 8 karakter",
+    "haveAccount": "Zaten hesabınız var mı?"
+  },
   "login": {
+    "submit": "Giriş yap",
+    "google": "Google ile giriş yap",
+    "noAccount": "Sevof'ta yeni misiniz?",
     "trustedBy": "{count} müşteri bize güveniyor",
     "trustedCount": "1.000+",
     "googleSigningIn": "Google ile giriş yapılıyor…",
@@ -21,6 +33,8 @@ const auth: typeof en = {
     "digitAria": "{total} haneden {index}. hane"
   },
   "email": {
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
     "eyebrow": "// E-posta ile devam edin",
     "title": "Şifrenizi girin",
     "forAccount": "Hesap: {email}",
@@ -57,7 +71,10 @@ const auth: typeof en = {
     "emailCodeIncomplete": "Lütfen kodun 6 hanesinin tamamını girin.",
     "codeWrong": "Bu kod doğru değil.",
     "resendFailed": "Kod tekrar gönderilemedi. Lütfen tekrar deneyin.",
-    "passwordShort": "Şifreniz en az 6 karakter olmalı."
+    "passwordShort": "Şifreniz en az 8 karakter olmalı.",
+    "accountExists": "Bu e-postayla zaten bir hesap var. Şifrenizle veya Google ile giriş yapın.",
+    "accountMissing": "Bu e-postayla bir hesap bulamadık. Adresi kontrol edin veya kaydolun.",
+    "googleUnavailable": "Google girişi yüklenmedi. Bağlantınızı veya reklam engelleyicinizi kontrol edip düğmeye yeniden basın."
   },
   "profile": {
     "title": "Hesabınız",

@@ -67,22 +67,22 @@ function ConversationMessage({
         className="flex justify-end mb-4 animate-in fade-in slide-in-from-bottom-2 duration-300"
       >
         <div className="max-w-2xl">
-          <div className="rounded-3xl rounded-se-lg bg-gradient-to-br rtl:bg-gradient-to-bl from-[#5B47FB] to-[#9B5CFF] px-5 py-4 text-white shadow-lg shadow-[#5B47FB]/20">
+          <div className="bg-night theme-dark rounded-2xl rounded-se-lg px-5 py-4 text-white shadow-card">
             <div className="flex items-center gap-2">
               <UserIcon />
-              <span className="text-xs font-bold text-[#EFEDFF]">{message.label || t("analyze.chat.yourRequest")}</span>
+              <span className="text-xs font-medium text-teal-100">{message.label || t("analyze.chat.yourRequest")}</span>
             </div>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-7">{message.message}</p>
             {message.pending && (
               <div
                 role="status"
                 aria-live="polite"
-                className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-[#F1EFFF]"
+                className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-sm font-medium text-teal-100"
               >
                 <span className="inline-flex items-center gap-1" aria-hidden="true">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EFEDFF] [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EFEDFF] [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#EFEDFF]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent-soft [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent-soft [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent-soft" />
                 </span>
                 <span>{t("analyze.chat.preparingIdeas")}</span>
               </div>
@@ -105,15 +105,15 @@ function ConversationMessage({
       data-entity-request={isSelection && !disabled ? "true" : undefined}
       className="scroll-mt-4 mb-5 flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br rtl:bg-gradient-to-bl from-[#5B47FB] to-[#9B5CFF] text-white shadow-md shadow-[#5B47FB]/20">
+      <div className="bg-action mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-on-action shadow-card">
         <AssistantIcon />
       </div>
-      <div className={`min-w-0 max-w-3xl flex-1 overflow-hidden rounded-3xl rounded-ss-lg border shadow-sm ${isError ? "border-[#E3C4BC] bg-[#F7EEEA]" : isArticle ? "border-[#C8C0FF] bg-gradient-to-br rtl:bg-gradient-to-bl from-[#F7FCFA] to-[#F1EFFF]" : "border-[#E4E5F0]/80 bg-[#FAFAFE]"}`}>
-        <div className="border-b border-[#E4E5F0]/70 px-5 py-3">
-          <p className={`text-xs font-black ${isError ? "text-[#B3453A]" : isArticle ? "text-[#5B47FB]" : "text-[#4935E0]"}`}>{isArticle ? t("analyze.chat.articleHeader") : t("analyze.chat.assistant")}</p>
+      <div className={`min-w-0 max-w-3xl flex-1 overflow-hidden rounded-2xl rounded-ss-lg border shadow-sm ${isError ? "border-brick-200 bg-brick-50" : isArticle ? "bg-surface border-accent-line" : "border-line/80 bg-surface"}`}>
+        <div className="border-b border-line/70 px-5 py-3">
+          <p className={`text-sm font-semibold ${isError ? "text-brick-600" : isArticle ? "text-accent" : "text-accent-hover"}`}>{isArticle ? t("analyze.chat.articleHeader") : t("analyze.chat.assistant")}</p>
         </div>
         <div className="p-5">
-          <p className={`whitespace-pre-wrap text-sm leading-7 ${isError ? "text-[#8C332B]" : "text-[#3B3F5C]"}`}>{message.message}</p>
+          <p className={`whitespace-pre-wrap text-sm leading-7 ${isError ? "text-brick-700" : "text-ink-soft"}`}>{message.message}</p>
 
           {isSelection && message.options && message.options.length > 0 && (
             <div className={`mt-4 grid gap-2.5 sm:grid-cols-2 ${disabled ? "opacity-60" : ""}`}>
@@ -127,20 +127,20 @@ function ConversationMessage({
                     disabled={disabled}
                     onClick={() => !disabled && onEntitySelect(option)}
                     aria-pressed={active}
-                    className={`text-start rounded-2xl border px-4 py-3 transition-all ${disabled ? "cursor-not-allowed" : ""} ${
+                    className={`text-start rounded-2xl border px-4 py-3 transition ${disabled ? "cursor-not-allowed" : ""} ${
                       active
-                        ? "border-[#5B47FB] bg-[#EFEDFF] text-[#4935E0] shadow-md shadow-[#5B47FB]/10"
-                        : "border-[#E4E5F0] bg-white text-[#3B3F5C] hover:border-[#5B47FB]/70 hover:bg-[#F7F6FF]"
+                        ? "border-signal bg-accent-soft text-accent-hover shadow-card "
+                        : "border-line bg-surface text-ink-soft hover:border-accent/70 hover:bg-accent-soft"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-black">{option.name}</span>
+                      <span className="text-sm font-semibold">{option.name}</span>
                       {active && (
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#5B47FB] bg-[#5B47FB] text-[11px] text-white">✓</span>
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-signal bg-signal text-xs text-on-signal">✓</span>
                       )}
                     </div>
                     {option.description && (
-                      <p className="mt-1 line-clamp-1 text-xs leading-5 text-[#7D819F]">{option.description}</p>
+                      <p className="mt-1 line-clamp-1 text-sm leading-5 text-muted">{option.description}</p>
                     )}
                   </button>
                 );
@@ -149,10 +149,10 @@ function ConversationMessage({
           )}
 
           {message.kind === "confirmation" && message.entity && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#C8C0FF] bg-[#F5F4FF] px-3 py-2">
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-accent-line bg-sunken px-3 py-2">
               <CheckIcon />
-              <p className="text-xs font-bold text-[#4935E0]">
-                {tx("analyze.chat.selectedEntity", { name: <span className="font-black text-[#5B47FB]">{message.entity.name}</span> })}
+              <p className="text-sm font-medium text-accent-hover">
+                {tx("analyze.chat.selectedEntity", { name: <span className="font-semibold text-accent">{message.entity.name}</span> })}
               </p>
             </div>
           )}
@@ -163,7 +163,7 @@ function ConversationMessage({
 }
 
 function UserIcon() {
-  return <svg className="h-4 w-4 shrink-0 text-[#EFEDFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M15.75 6.75a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>;
+  return <svg className="h-4 w-4 shrink-0 text-teal-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M15.75 6.75a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0" /></svg>;
 }
 
 function AssistantIcon() {
@@ -171,5 +171,5 @@ function AssistantIcon() {
 }
 
 function CheckIcon() {
-  return <svg className="h-4 w-4 shrink-0 text-[#5B47FB]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 12.75l4.25 4.25L19 7.25" /></svg>;
+  return <svg className="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 12.75l4.25 4.25L19 7.25" /></svg>;
 }

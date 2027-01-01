@@ -47,7 +47,7 @@ const category = {
     "sending": "Sending to your site."
   },
   "page": {
-    "title": "Category and brand SEO",
+    "title": "Category and brand pages",
     "intro": "For each category, collection or brand page, Sevof writes SEO text, a Google title and meta description, and FAQs — based on the products in it and the searches Google already shows the page for. Nothing goes live without your approval.",
     "freeTrial": "On the free plan you can try this on {count} categories",
     "freeLeft": " ({count} left)",

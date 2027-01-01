@@ -66,12 +66,12 @@ const ComboBox: React.FC<ComboBoxProps> = ({
           onFocus={() => setIsOpen(true)}
           placeholder={placeholder}
           className={`
-            w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-500
-            focus:border-transparent bg-white text-start ps-10
-            ${hasError ? 'border-red-400' : 'border-gray-200'}
+            w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-accent
+            focus:border-transparent bg-surface text-start ps-10
+            ${hasError ? 'border-brick-400' : 'border-line'}
           `}
         />
-        <span className="absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+        <span className="absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
           <svg
             className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
             fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -81,7 +81,7 @@ const ComboBox: React.FC<ComboBoxProps> = ({
         </span>
       </div>
 {isOpen && (
-  <ul className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-52 overflow-y-auto">
+  <ul className="absolute z-50 w-full mt-1 bg-surface border border-line rounded-xl shadow-card max-h-52 overflow-y-auto">
     {filtered.length > 0 ? (
       <>
         {filtered.map(option => (
@@ -90,8 +90,8 @@ const ComboBox: React.FC<ComboBoxProps> = ({
             onMouseDown={() => handleSelect(option.name)}
             className={`
               px-4 py-2.5 text-sm text-start cursor-pointer transition-colors
-              hover:bg-blue-50 hover:text-blue-700
-              ${value === option.name ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'}
+              hover:bg-accent-soft hover:text-accent-hover
+              ${value === option.name ? 'bg-accent-soft text-accent-hover font-medium' : 'text-stone-700'}
             `}
           >
             {option.name}
@@ -100,16 +100,16 @@ const ComboBox: React.FC<ComboBoxProps> = ({
         <li
           onMouseDown={() => handleSelect('Other')}
           className={`
-            px-4 py-2.5 text-sm text-start cursor-pointer transition-colors border-t border-gray-100
-            hover:bg-blue-50 hover:text-blue-700
-            ${value === 'Other' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-500 italic'}
+            px-4 py-2.5 text-sm text-start cursor-pointer transition-colors border-t border-line
+            hover:bg-accent-soft hover:text-accent-hover
+            ${value === 'Other' ? 'bg-accent-soft text-accent-hover font-medium' : 'text-stone-500 italic'}
           `}
         >
           Other
         </li>
       </>
     ) : (
-      <li className="px-4 py-3 text-sm text-gray-400 text-center">No results found</li>
+      <li className="px-4 py-3 text-sm text-muted text-center">No results found</li>
     )}
   </ul>
 )}

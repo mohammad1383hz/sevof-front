@@ -1,32 +1,46 @@
 // src/App.tsx
-import React, { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 
-import LoginPage from "./pages/LoginPage";
-import AnalyzePage from "./pages/AnalyzePage";
-import KeywordAnalysisPage from "./pages/KeywordAnalysisPage";
-import ArticlesDashboardPage from "./pages/ArticlesDashboardPage";
-import PastArticlesPage from "./pages/PastArticlesPage";
-import SeoAuditPage from "./pages/SeoAuditPage";
-import ReferralPage from "./pages/ReferralPage";
-import ProfilePage from "./pages/ProfilePage";
+import HomePage from "./pages/HomePage";
+import PrivacyPage from "./pages/PrivacyPage";
 import { authService } from "./services/api";
-import SubscriptionPage from "./pages/SubscriptionPage";
-import PaymentResultPage from "./pages/PaymentResultPage";
-import KeywordsPage from "./pages/KeywordsPage";
-import OpportunitiesPage from "./pages/OpportunitiesPage";
-import ArticlesWrittenPage from "./pages/ArticlesWrittenPage";
-import ArticlesPublishedPage from "./pages/ArticlesPublishedPage";
-import AdminLoginPage from "./pages/AdminLoginPage";
-import TicketsPage from "./pages/TicketsPage"; // ⬅️ جدید
-import TicketDetailPage from "./pages/TicketDetailPage"; // ⬅️ جدید
-import ApiKeysPage from "./pages/ApiKeysPage"; // ⬅️ جدید: مدیریت کلیدهای API
-import ApiDocsPage from "./pages/ApiDocsPage"; // ⬅️ جدید: مستندات API برای توسعه‌دهنده
-import ImpersonatePage from "./pages/ImpersonatePage";
-import ProductSeoPage from "./pages/ProductSeoPage"; // ⬅️ جدید: سئوی محصولات
-import PageProductSeoPage from "./pages/PageProductSeoPage"; // ⬅️ جدید: بهینه‌سازی سئوی صفحه‌ی محصول
-import CategorySeoPage from "./pages/CategorySeoPage"; // Category and brand SEO
-import EduWordpressPage from "./pages/EduWordpressPage"; // ⬅️ جدید: ویدیوی آموزش اتصال وردپرس
+import { readPendingSite } from "./utils/pendingSite";
+import PageMeta from "./components/PageMeta";
+import { hasThemeChoice, isThemeChoice, setTheme } from "./theme/theme";
+
+// Everything behind the sign-in is loaded when it is needed, so a visitor to the landing page doesn't download the account.
+const loadLogin = () => import("./pages/LoginPage");
+const LoginPage = lazy(loadLogin);
+const AnalyzePage = lazy(() => import("./pages/AnalyzePage"));
+const KeywordAnalysisPage = lazy(() => import("./pages/KeywordAnalysisPage"));
+const ArticlesDashboardPage = lazy(() => import("./pages/ArticlesDashboardPage"));
+const PastArticlesPage = lazy(() => import("./pages/PastArticlesPage"));
+const SeoAuditPage = lazy(() => import("./pages/SeoAuditPage"));
+const ReferralPage = lazy(() => import("./pages/ReferralPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const SubscriptionPage = lazy(() => import("./pages/SubscriptionPage"));
+const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage"));
+const KeywordsPage = lazy(() => import("./pages/KeywordsPage"));
+const OpportunitiesPage = lazy(() => import("./pages/OpportunitiesPage"));
+const ArticlesWrittenPage = lazy(() => import("./pages/ArticlesWrittenPage"));
+const ArticlesPublishedPage = lazy(() => import("./pages/ArticlesPublishedPage"));
+const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage"));
+const TicketsPage = lazy(() => import("./pages/TicketsPage"));
+const TicketDetailPage = lazy(() => import("./pages/TicketDetailPage"));
+const ApiKeysPage = lazy(() => import("./pages/ApiKeysPage"));
+const ApiDocsPage = lazy(() => import("./pages/ApiDocsPage"));
+const ImpersonatePage = lazy(() => import("./pages/ImpersonatePage"));
+const ProductSeoPage = lazy(() => import("./pages/ProductSeoPage"));
+const PageProductSeoPage = lazy(() => import("./pages/PageProductSeoPage"));
+const CategorySeoPage = lazy(() => import("./pages/CategorySeoPage"));
+const EduWordpressPage = lazy(() => import("./pages/EduWordpressPage"));
+
+const PageLoader: React.FC = () => (
+  <div className="flex min-h-screen items-center justify-center bg-canvas" aria-busy="true">
+    <span className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-signal motion-reduce:animate-none" />
+  </div>
+);
 
 /** لینک‌های قدیمی مقاله را به صفحه‌ی واحد Chat Session منتقل می‌کند. */
 const LegacyArticleRoute: React.FC = () => {
@@ -36,8 +50,42 @@ const LegacyArticleRoute: React.FC = () => {
   return <Navigate to={`/dashboard?site=${siteId}&${query}`} replace state={{ openArticle: true }} />;
 };
 
-const App: React.FC = () => {
-  const [isAuth, setIsAuth] = useState(authService.isAuthenticated());
+/**
+ * Signed-out visitors get the landing page; everyone else goes straight to work, unless they
+ * followed a link to a part of the landing page ("/#pricing").
+ */
+const HomeRoute: React.FC<{ isAuth: boolean }> = ({ isAuth }) => {
+  const { hash } = useLocation();
+  return isAuth && !hash ? <Navigate to="/dashboard" replace /> : <HomePage />;
+};
+
+// Read once per page load. Switching language re-mounts the app, and a sign-in made in another tab
+// must not pull a visitor off the landing page at that moment.
+let signedIn = authService.isAuthenticated();
+
+/** The build draws the public pages with a router of its own (src/prerender.tsx). */
+const App: React.FC<{ Router?: React.ComponentType<{ children: React.ReactNode }> }> = ({ Router = BrowserRouter }) => {
+  const [isAuth, setAuthState] = useState(signedIn);
+  const setIsAuth = (value: boolean) => {
+    signedIn = value;
+    setAuthState(value);
+  };
+
+  // On a new browser, start in the mode saved on the account.
+  useEffect(() => {
+    if (!isAuth || hasThemeChoice()) return;
+    void authService.me().then((res) => {
+      const saved = res.data?.user?.theme;
+      if (!hasThemeChoice() && isThemeChoice(saved)) setTheme(saved);
+    });
+  }, [isAuth]);
+
+  // Signing in is the visitor's most likely next page.
+  useEffect(() => {
+    if (isAuth) return;
+    const id = window.setTimeout(() => void loadLogin().catch(() => undefined), 3000);
+    return () => window.clearTimeout(id);
+  }, [isAuth]);
 
   const handleLogin = (_token: string) => {
     setIsAuth(true);
@@ -49,20 +97,23 @@ const App: React.FC = () => {
   };
 
   return (
-    <BrowserRouter>
+    <Router>
+      <PageMeta />
+      <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* ورود اصلی سایت: اگر لاگین نکرده بره login، اگر لاگین کرده بره داشبورد */}
-        <Route
-          path="/"
-          element={<Navigate to={isAuth ? "/dashboard" : "/login"} replace />}
-        />
+        <Route path="/" element={<HomeRoute isAuth={isAuth} />} />
 
-        <Route
-          path="/login"
-          element={
-            isAuth ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={handleLogin} />
-          }
-        />
+        <Route path="/privacy" element={<PrivacyPage />} />
+
+        {(["login", "signup"] as const).map((mode) => (
+          <Route
+            key={mode}
+            path={`/${mode}`}
+            element={
+              isAuth ? <Navigate to={readPendingSite() ? "/dashboard?new=1" : "/dashboard"} replace /> : <LoginPage mode={mode} onLogin={handleLogin} />
+            }
+          />
+        ))}
         <Route
           path="/dashboard"
           element={
@@ -202,7 +253,8 @@ const App: React.FC = () => {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+      </Suspense>
+    </Router>
   );
 };
 

@@ -10,8 +10,8 @@ const whatWeDo = (fix: string | null | undefined) => (fix && FIX_TYPES.includes(
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div>
-    <p className="mb-1 text-[11px] font-black text-[#0D0F23]">{title}</p>
-    <div className="text-xs leading-6 text-[#3B3F5C]">{children}</div>
+    <p className="mb-1 text-sm font-semibold text-ink">{title}</p>
+    <div className="text-sm leading-6 text-ink-soft">{children}</div>
   </div>
 );
 
@@ -37,19 +37,19 @@ const FixExplainModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="fix-explain-title" className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="border-b border-[#F3F2FB] p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="fix-explain-title" className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-surface shadow-float" onClick={(e) => e.stopPropagation()}>
+        <div className="border-b border-sunken p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${s.badge}`}>{s.label}</span>
-              <p id="fix-explain-title" className="mt-1.5 text-sm font-black text-[#0D0F23]">
+              <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${s.badge}`}>{s.label}</span>
+              <p id="fix-explain-title" className="mt-1.5 text-sm font-semibold text-ink">
                 {group.title}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#9A9DB8]">
+              <p className="mt-0.5 text-sm text-muted">
                 {issue ? (issue.url ? <span dir="ltr">{shortUrl(issue.url)}</span> : t("doctor.wholeSite")) : t("doctor.fix.affected", { count: fa(count), unit: group.site_level ? t("doctor.fix.items") : t("doctor.fix.pagesUnit") })}
               </p>
             </div>
-            <button type="button" onClick={onClose} className="text-xl leading-none text-[#9A9DB8] hover:text-[#0D0F23]" aria-label={t("doctor.fix.close")}>
+            <button type="button" onClick={onClose} className="text-xl leading-none text-muted hover:text-ink" aria-label={t("doctor.fix.close")}>
               ×
             </button>
           </div>
@@ -60,13 +60,13 @@ const FixExplainModal: React.FC<{
 
           {issue && details && (
             <Section title={t("doctor.fix.seen")}>
-              <div className="rounded-xl bg-[#FAFAFE] p-2.5">{details}</div>
+              <div className="rounded-xl bg-surface p-2.5">{details}</div>
             </Section>
           )}
 
           <Section title={group.ai ? t("doctor.fix.weDoAi") : t("doctor.fix.weDo")}>{whatWeDo(group.fix) ?? group.how}</Section>
 
-          <div className="rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF]/40 p-3 text-[11px] leading-6 text-[#4935E0]">
+          <div className="rounded-xl border border-accent/20 bg-accent-soft/40 p-3 text-sm leading-6 text-accent-hover">
             {issue || siteWide ? (
               <>{t("doctor.fix.reviewSingle")}</>
             ) : (
@@ -75,17 +75,17 @@ const FixExplainModal: React.FC<{
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-[#F3F2FB] p-4">
+        <div className="flex items-center gap-2 border-t border-sunken p-4">
           <button
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="flex-1 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-4 py-3 text-sm font-black text-white shadow-lg shadow-[#6B4FB3]/20 transition hover:brightness-110 disabled:opacity-60"
+            className="bg-signal flex-1 rounded-lg px-4 py-3 text-sm font-semibold text-on-signal shadow-card transition hover:bg-signal-hover disabled:opacity-60"
           >
             {busy ? t("doctor.fix.starting") : group.ai ? t("doctor.fix.buildAi") : t("doctor.fix.start")}
-            {credit > 0 && <span className="block text-[10px] font-normal opacity-85">{t("doctor.fix.cost", { credits: fa(credit) })}</span>}
+            {credit > 0 && <span className="block text-xs font-normal opacity-85">{t("doctor.fix.cost", { credits: fa(credit) })}</span>}
           </button>
-          <button type="button" onClick={onClose} className="rounded-2xl border border-[#E4E5F0] px-4 py-3 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]">
+          <button type="button" onClick={onClose} className="rounded-2xl border border-line px-4 py-3 text-sm font-medium text-ink-soft hover:bg-sunken">
             {t("doctor.fix.cancel")}
           </button>
         </div>

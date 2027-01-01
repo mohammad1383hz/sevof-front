@@ -30,9 +30,9 @@ const toOpportunityRow = (idea: ArticleIdea): OpportunityRow => ({
 });
 
 const gapStyles: Record<OpportunityRow["competitor_gap"], string> = {
-  uncovered: "bg-[#EFEDFF] text-[#5B47FB]",
-  covered: "bg-[#EDE3CF] text-[#B08D57]",
-  reviewing: "bg-gray-100 text-gray-500",
+  uncovered: "bg-accent-soft text-accent",
+  covered: "bg-amber-100 text-amber-600",
+  reviewing: "bg-stone-100 text-stone-500",
 };
 
 const OpportunitiesPage: React.FC = () => {
@@ -96,7 +96,7 @@ const OpportunitiesPage: React.FC = () => {
       align: "center",
       render: (value) => (
         <span
-          className={`text-[11px] font-black rounded-full px-2.5 py-1 ${gapStyles[value as OpportunityRow["competitor_gap"]]}`}
+          className={`text-xs font-semibold rounded-full px-2.5 py-1 ${gapStyles[value as OpportunityRow["competitor_gap"]]}`}
         >
           {tMaybe(`dashboard.gap.${value as string}`, value as string)}
         </span>
@@ -107,19 +107,19 @@ const OpportunitiesPage: React.FC = () => {
   return (
     <Layout activeView="info" onChangeView={() => {}} siteId={siteId}>
       {error && (
-        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-rose-600">
+        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-brick-600">
           {error}
         </div>
       )}
       <div className="max-w-6xl mx-auto px-4 pt-4">
         <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("dashboard.opportunitiesPage.search")}
-            className="w-full text-sm rounded-lg border border-gray-200 bg-white ps-9 pe-3 py-2 text-start focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB]/40"
+            className="w-full text-sm rounded-lg border border-line bg-surface ps-9 pe-3 py-2 text-start focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/40"
           />
         </div>
       </div>

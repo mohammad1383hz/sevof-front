@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Spinner } from "./UiBits";
 import { t, getLocale } from "../../i18n";
+import { Lock } from "lucide-react";
 
 export interface ImageModelOption {
   id: string;
@@ -120,7 +121,7 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
   const renderModelIcon = (model: ImageModelOption, opts?: { dim?: boolean }) => {
     if (imgFailed[model.id]) {
       return (
-        <span className="h-4 w-4 rounded-sm bg-slate-200 flex items-center justify-center text-[8px] font-bold text-slate-500">
+        <span className="h-4 w-4 rounded-sm bg-stone-200 flex items-center justify-center text-xs font-medium text-stone-500">
           {model.label[0]}
         </span>
       );
@@ -140,8 +141,8 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
     if (cost === undefined) return null;
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
-          opts?.dim ? "text-slate-400 bg-slate-100" : "text-slate-500 bg-slate-100"
+        className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium ${
+          opts?.dim ? "text-muted bg-stone-100" : "text-stone-500 bg-stone-100"
         }`}
       >
         <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -158,10 +159,9 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
   };
 
   return (
-    <div className="mt-2 w-full rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center gap-2">
-        <span className="text-sm">🤖</span>
-        <p className="text-[11px] font-bold text-slate-600">
+    <div className="mt-2 w-full rounded-2xl border border-line bg-surface shadow-sm overflow-hidden">
+      <div className="px-4 py-3 border-b border-line bg-stone-50/60 flex items-center gap-2">
+        <p className="text-sm font-medium text-stone-600">
           {t("article.image.assistant")}
         </p>
       </div>
@@ -169,31 +169,31 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
       <div className="p-4 space-y-3 max-h-[340px] overflow-y-auto">
         {!isProUser && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 flex items-start gap-2">
-            <span className="text-xs">🔒</span>
-            <p className="text-[11px] text-amber-700 leading-6">
+            <Lock className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-sm text-amber-700 leading-6">
               {t("article.image.proOnly")}
             </p>
           </div>
         )}
 
         <div className="relative" ref={modelMenuRef}>
-          <p className="text-[10px] font-bold text-slate-400 mb-1.5">{t("dashboard.settings.imageModel")}</p>
+          <p className="text-sm font-medium text-muted mb-1.5">{t("dashboard.settings.imageModel")}</p>
           <button
             type="button"
             onClick={() => setIsModelMenuOpen((v) => !v)}
             disabled={isSubmitting}
-            className="w-full flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="w-full flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-60"
           >
             <span className="flex items-center gap-2">
               {selectedModelOption && renderModelIcon(selectedModelOption)}
               {selectedModelLabel}
               {renderCreditBadge(selectedModelCost)}
             </span>
-            <span className={`text-[10px] transition-transform ${isModelMenuOpen ? "rotate-180" : ""}`}>▾</span>
+            <span className={`text-xs transition-transform ${isModelMenuOpen ? "rotate-180" : ""}`}>▾</span>
           </button>
 
           {isModelMenuOpen && (
-            <div className="absolute z-50 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+            <div className="absolute z-50 mt-1 w-full rounded-xl border border-line bg-surface shadow-card overflow-hidden">
               {IMAGE_MODELS.map((model) => {
                 const enabled = isModelEnabled(model);
                 const cost = IMAGE_CREDIT_COST[model.id];
@@ -202,29 +202,29 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
                     key={model.id}
                     type="button"
                     onClick={() => handleSelectModel(model)}
-                    className={`w-full flex items-center justify-between px-3 py-2 text-xs text-start transition ${
-                      enabled ? "text-slate-700 hover:bg-slate-50" : "text-slate-400 hover:bg-slate-50"
-                    } ${selectedModel === model.id ? "bg-slate-50 font-bold" : ""}`}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-sm text-start transition ${
+ enabled ? "text-stone-700 hover:bg-stone-50" : "text-muted hover:bg-stone-50"
+ } ${selectedModel === model.id ? "bg-stone-50 font-medium" : ""}`}
                   >
                     <span className="flex items-center gap-1.5">
-                      {!enabled && <span className="text-[10px]">🔒</span>}
+                      {!enabled && <Lock className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={1.5} aria-hidden="true" />}
                       {renderModelIcon(model, { dim: !enabled })}
                       {model.label}
                     </span>
                     <span className="flex items-center gap-1.5 shrink-0">
                       {renderCreditBadge(cost, { dim: !enabled })}
                       {model.isPro && enabled && (
-                        <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                        <span className="text-xs font-medium text-moss-600 bg-moss-50 px-1.5 py-0.5 rounded-md">
                           {model.badge}
                         </span>
                       )}
                       {model.isPro && !enabled && (
-                        <span className="text-[9px] font-bold text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-md">
+                        <span className="text-xs font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">
                           {model.badge}
                         </span>
                       )}
                       {enabled && selectedModel === model.id && (
-                        <span className="text-[10px] text-emerald-500">✓</span>
+                        <span className="text-xs text-accent">✓</span>
                       )}
                     </span>
                   </button>
@@ -236,16 +236,16 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
 
         {lockedModelMessage && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 flex items-start gap-2">
-            <span className="text-xs">🔒</span>
-            <p className="text-[11px] text-amber-700 leading-6">{lockedModelMessage}</p>
+            <Lock className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-sm text-amber-700 leading-6">{lockedModelMessage}</p>
           </div>
         )}
 
         <div className="flex gap-2 items-start">
-          <div className="shrink-0 h-6 w-6 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center">
+          <div className="shrink-0 h-6 w-6 rounded-full bg-action text-on-action text-xs flex items-center justify-center">
             AI
           </div>
-          <div className="rounded-2xl rounded-se-sm bg-slate-100 px-3 py-2 text-[11px] text-slate-600 leading-6">
+          <div className="rounded-2xl rounded-se-sm bg-stone-100 px-3 py-2 text-sm text-stone-600 leading-6">
             {introText ??
               (initialPrompt
                 ? t("article.image.introExisting")
@@ -259,18 +259,18 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
           rows={4}
           disabled={isSubmitting}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-700 leading-6 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-60"
+          className="w-full rounded-xl border border-line p-3 text-sm text-stone-700 leading-6 focus:outline-none focus:ring-2 focus:ring-stone-300 disabled:opacity-60"
         />
 
-        {(localError || error) && <p className="text-[11px] text-rose-500">{localError || error}</p>}
+        {(localError || error) && <p className="text-sm text-brick-600">{localError || error}</p>}
       </div>
 
-      <div className="px-4 py-3 border-t border-slate-100 flex gap-2">
+      <div className="px-4 py-3 border-t border-line flex gap-2">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="flex-1 rounded-xl border border-slate-200 py-2 text-[11px] font-bold text-slate-500 hover:bg-slate-50 disabled:opacity-50"
+          className="flex-1 rounded-xl border border-line py-2 text-sm font-medium text-stone-500 hover:bg-stone-50 disabled:opacity-50"
         >
           {t("common.actions.cancel")}
         </button>
@@ -278,10 +278,10 @@ export const ImageEditPanel: React.FC<ImageEditPanelProps> = ({
           type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="flex-[2] rounded-xl bg-slate-900 py-2 text-[11px] font-bold text-white hover:bg-slate-800 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-[2] rounded-xl bg-action py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {isSubmitting && <Spinner />}
-          {isSubmitting ? t("article.image.generatingShort") : isProUser ? `${t("article.image.submit")} ✨` : `🔒 ${t("article.image.proOnlyShort")}`}
+          {isSubmitting ? t("article.image.generatingShort") : isProUser ? t("article.image.submit") : t("article.image.proOnlyShort")}
         </button>
       </div>
     </div>

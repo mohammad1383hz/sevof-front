@@ -95,24 +95,24 @@ export function ArticleImageCard<T extends ImageCardArticle>({
     : isOpen
     ? t("article.image.closeEditor")
     : withoutImage
-    ? `🖼️ ${t("article.image.createWithPrompt")}`
+    ? t("article.image.createWithPrompt")
     : status === "failed"
     ? t("article.image.retryPrompt")
-    : `✏️ ${t("article.image.editPrompt")}`;
+    : t("article.image.editPrompt");
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-black text-slate-900">🖼️ {t("article.image.featured")}</h3>
+        <h3 className="text-sm font-semibold text-ink">{t("article.image.featured")}</h3>
         {!withoutImage && (status === "pending" || status === "generating") && <Spinner />}
       </div>
 
       {withoutImage ? (
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-xs text-slate-500 leading-6">{t("article.image.noImageIntro")}</p>
+        <div className="rounded-xl bg-stone-50 p-4">
+          <p className="text-sm text-stone-500 leading-6">{t("article.image.noImageIntro")}</p>
         </div>
       ) : status === "generated" && imageUrl ? (
-        <div className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+        <div className="overflow-hidden rounded-xl border border-line bg-stone-50">
           <div className="flex justify-center">
             <img
               src={imageUrl}
@@ -122,30 +122,29 @@ export function ArticleImageCard<T extends ImageCardArticle>({
             />
           </div>
           {article.image_alt && (
-            <div className="px-4 py-2.5 bg-slate-50 text-[11px] text-slate-500 leading-5">
+            <div className="px-4 py-2.5 bg-stone-50 text-sm text-stone-500 leading-5">
               {article.image_alt}
             </div>
           )}
         </div>
       ) : status === "failed" ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-          <p className="text-xs font-bold text-rose-600 mb-1">{t("article.image.failed")}</p>
-          <p className="text-[11px] text-rose-500 leading-6">
+        <div className="rounded-xl border border-brick-200 bg-brick-50 p-4">
+          <p className="text-sm font-medium text-brick-600 mb-1">{t("article.image.failed")}</p>
+          <p className="text-sm text-brick-600 leading-6">
             {article.image_error ?? t("common.errors.generic")}
           </p>
-          <p className="text-[11px] text-rose-400 mt-1">
+          <p className="text-sm text-brick-600 mt-1">
             {t("article.image.noBlock")}
           </p>
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
+        <div className="flex items-center gap-3 rounded-xl bg-stone-50 p-4">
           <Spinner />
-          <p className="text-xs text-slate-400">{t("article.image.creating")}</p>
+          <p className="text-sm text-muted">{t("article.image.creating")}</p>
         </div>
       )}
 
-      <p className="mt-3 flex items-center gap-1 text-[11px] font-bold text-rose-600">
-        <span>⭐</span>
+      <p className="mt-3 flex items-center gap-1 text-sm text-muted">
         {t("article.image.tip")}
       </p>
 
@@ -155,16 +154,16 @@ export function ArticleImageCard<T extends ImageCardArticle>({
             type="button"
             onClick={handleToggle}
             disabled={isRegenerating}
-            className={`w-full rounded-xl border py-2.5 text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 ${
-              status === "failed"
-                ? "border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
-                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-            }`}
+            className={`w-full rounded-xl border py-2.5 text-sm font-medium transition flex items-center justify-center gap-2 disabled:opacity-60 ${
+ status === "failed"
+ ? "border-brick-200 bg-surface text-brick-600 hover:bg-brick-50"
+ : "border-line bg-stone-50 text-stone-600 hover:bg-stone-100"
+ }`}
           >
             {isRegenerating && <Spinner />}
             {toggleButtonLabel}
             {!isRegenerating && (
-              <span className={`transition-transform text-[10px] ${isOpen ? "rotate-180" : ""}`}>▾</span>
+              <span className={`transition-transform text-xs ${isOpen ? "rotate-180" : ""}`}>▾</span>
             )}
           </button>
 

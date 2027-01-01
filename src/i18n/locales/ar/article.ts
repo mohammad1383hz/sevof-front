@@ -330,7 +330,7 @@ const article: typeof en = {
     "rank": "الترتيب {count}",
     "notOnPageOne": "ليس في الصفحة الأولى بعد",
     "result": "ماذا يعني هذا لمقالتك:",
-    "references": "📚 مصادر موثوقة للاستشهاد بها في المقالة",
+    "references": "مصادر موثوقة للاستشهاد بها في المقالة",
     "headings": {
       "one": " · {count} عنوان",
       "other": " · {count} عناوين"

@@ -10,7 +10,7 @@ interface ShopifySettingsFormProps {
 }
 
 const controlClass =
-  "w-full rounded-xl border border-[#E4E5F0] bg-white px-3.5 py-2.5 text-sm text-[#0D0F23] placeholder:text-[#9A9DB8] focus:border-[#5B47FB] focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 disabled:opacity-60";
+  "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-60";
 
 /** The last setup step: which blog new articles go to, under whose name, and whether they go live by themselves. */
 const ShopifySettingsForm: React.FC<ShopifySettingsFormProps> = ({ siteId, connection, onSaved }) => {
@@ -58,15 +58,15 @@ const ShopifySettingsForm: React.FC<ShopifySettingsFormProps> = ({ siteId, conne
   };
 
   return (
-    <form onSubmit={save} className="rounded-[14px] border border-[#E4E5F0] bg-[#F6F6FB] p-4">
-      <h3 className="text-sm font-bold text-[#0D0F23]">{t("dashboard.shopify.settings.title")}</h3>
+    <form onSubmit={save} className="rounded-xl border border-line bg-canvas p-4">
+      <h3 className="text-sm font-medium text-ink">{t("dashboard.shopify.settings.title")}</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={`${id}-blog`} className="mb-1.5 block text-xs font-bold text-[#0D0F23]">{t("dashboard.shopify.settings.blog")}</label>
+          <label htmlFor={`${id}-blog`} className="mb-1.5 block text-sm font-medium text-ink">{t("dashboard.shopify.settings.blog")}</label>
           {blogsError ? (
-            <p role="alert" className="text-xs leading-relaxed text-rose-600">
+            <p role="alert" className="text-sm leading-relaxed text-brick-600">
               {blogsError}{" "}
-              <button type="button" onClick={loadBlogs} className="font-bold underline underline-offset-2">{t("growth.gsc.retry")}</button>
+              <button type="button" onClick={loadBlogs} className="font-medium underline underline-offset-2">{t("growth.gsc.retry")}</button>
             </p>
           ) : (
             <select id={`${id}-blog`} value={blogMissing ? "" : blogId} disabled={blogs === null || saving} onChange={(e) => setBlogId(e.target.value)} className={controlClass}>
@@ -79,29 +79,29 @@ const ShopifySettingsForm: React.FC<ShopifySettingsFormProps> = ({ siteId, conne
           )}
         </div>
         <div>
-          <label htmlFor={`${id}-author`} className="mb-1.5 block text-xs font-bold text-[#0D0F23]">{t("dashboard.shopify.settings.author")}</label>
+          <label htmlFor={`${id}-author`} className="mb-1.5 block text-sm font-medium text-ink">{t("dashboard.shopify.settings.author")}</label>
           <input id={`${id}-author`} type="text" maxLength={100} value={author} disabled={saving} onChange={(e) => setAuthor(e.target.value)} placeholder={connection.default_author} className={controlClass} />
         </div>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-[#6C7193]">{t("dashboard.shopify.settings.hint")}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{t("dashboard.shopify.settings.hint")}</p>
       <label className="mt-4 flex cursor-pointer items-start gap-2.5">
         <input
           type="checkbox"
           checked={autoPublish}
           disabled={saving}
           onChange={(e) => setAutoPublish(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[#5B47FB]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-signal"
         />
         <span className="min-w-0">
-          <span className="block text-[13px] font-bold text-[#0D0F23]">{t("dashboard.shopify.settings.autoPublish")}</span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-[#6C7193]">{t("dashboard.shopify.settings.autoPublishHint")}</span>
+          <span className="block text-[13px] font-medium text-ink">{t("dashboard.shopify.settings.autoPublish")}</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t("dashboard.shopify.settings.autoPublishHint")}</span>
         </span>
       </label>
-      {error && <p role="alert" className="mt-2 text-xs text-rose-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-brick-600">{error}</p>}
       <button
         type="submit"
         disabled={saving || !changed}
-        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#4733E6] disabled:opacity-50"
+        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-action px-4 py-2 text-sm font-medium text-on-action transition-colors hover:bg-action-hover disabled:opacity-50"
       >
         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}
         {t("dashboard.shopify.settings.save")}

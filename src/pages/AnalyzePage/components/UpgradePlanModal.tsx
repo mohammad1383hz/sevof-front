@@ -59,33 +59,33 @@ export function UpgradePlanModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl"
+        className="w-full max-w-sm rounded-2xl bg-surface p-6 shadow-float"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#B3453A]/10 text-[#B3453A]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brick-600/10 text-brick-600">
           <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
 
-        <h2 className="text-center text-base font-black text-[#0D0F23] mb-2">{resolvedTitle}</h2>
-        <p className="text-center text-sm text-[#3B3F5C] leading-7 mb-4">{resolvedMessage}</p>
+        <h2 className="text-center text-base font-semibold text-ink mb-2">{resolvedTitle}</h2>
+        <p className="text-center text-sm text-ink-soft leading-7 mb-4">{resolvedMessage}</p>
 
         {features.length > 0 && (
           <div className="mb-6">
-            <p className="text-center text-xs font-bold text-emerald-600 mb-3">
+            <p className="text-center text-sm font-medium text-signal-text mb-3">
               {t("billing.upgrade.unlockTitle")}
             </p>
-            <ul className="space-y-2 rounded-xl bg-[#FAFAFE] border border-[#E4E5F0] p-4">
+            <ul className="space-y-2 rounded-xl bg-surface border border-line p-4">
               {features.map((f, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-[#0D0F23]">
-                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <li key={i} className="flex items-start gap-2 text-sm text-ink">
+                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-signal-soft text-signal-text">
                     <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
@@ -101,14 +101,14 @@ export function UpgradePlanModal({
           <button
             type="button"
             onClick={onUpgrade}
-            className="w-full rounded-xl bg-[#B3453A] text-white text-sm font-bold py-2.5 hover:bg-[#9C3B31] transition-all"
+            className="w-full rounded-xl bg-brick-600 text-white text-sm font-medium py-2.5 hover:bg-brick-600 transition"
           >
             {isFreePlan ? t("billing.upgrade.subscribe") : t("billing.upgrade.addCredits")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl border border-[#E4E5F0] text-[#3B3F5C] text-sm font-bold py-2.5 hover:bg-[#FAFAFE] transition-all"
+            className="w-full rounded-xl border border-line text-ink-soft text-sm font-medium py-2.5 hover:bg-surface transition"
           >
             {t("billing.upgrade.later")}
           </button>

@@ -1,8 +1,9 @@
 // src/components/ValueProposition.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { PencilLine, Search, type LucideIcon } from "lucide-react";
 import { t } from "../i18n";
 
-/* Large copy that lights up word by word on scroll (with inline video and animated SVGs) */
+/* Large copy that lights up word by word on scroll (with inline icons and animated SVGs) */
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
@@ -12,8 +13,7 @@ const prefersReducedMotion = () =>
 
 type MediaKey = "glass" | "pencil" | "google" | "chatgpt";
 
-// still: static frame for users with reduced motion
-type MediaItem = { src: string; still?: string; className: string };
+type MediaItem = { src: string; className: string } | { icon: LucideIcon };
 
 // {glass} {pencil} {google} {chatgpt} are media tokens; each one stays a standalone word in every language
 const getValueLines = () => [
@@ -22,19 +22,10 @@ const getValueLines = () => [
   t("landing.value.line3"),
 ];
 
-// Files live directly in public/
-// Animated WebP instead of webm video: iPhone Safari doesn't support webm transparency (renders a black background)
+// Google and ChatGPT marks live in public/
 const MEDIA: Record<MediaKey, MediaItem> = {
-  glass: {
-    src: "/glass-final.webp",
-    still: "/glass-still.webp",
-    className: "inline-block w-14 h-14 md:w-20 md:h-20",
-  },
-  pencil: {
-    src: "/pencil-final.webp",
-    still: "/pencil-still.webp",
-    className: "inline-block w-14 h-14 md:w-20 md:h-20 me-2",
-  },
+  glass: { icon: Search },
+  pencil: { icon: PencilLine },
   google: {
     src: "/google-animated.svg",
     className: "inline-block w-12 h-12 md:w-16 md:h-16 p-2 mb-2",
@@ -45,10 +36,14 @@ const MEDIA: Record<MediaKey, MediaItem> = {
   },
 };
 
-const InlineMedia: React.FC<{ name: MediaKey; reduced: boolean }> = ({ name, reduced }) => {
+const InlineMedia: React.FC<{ name: MediaKey }> = ({ name }) => {
   const m = MEDIA[name];
   if (!m) return null;
-  return <img src={reduced && m.still ? m.still : m.src} alt="" className={m.className} />;
+  if ("icon" in m) {
+    const Icon = m.icon;
+    return <Icon className="inline-block h-8 w-8 text-accent md:h-11 md:w-11" strokeWidth={1.5} aria-hidden="true" />;
+  }
+  return <img src={m.src} alt="" className={m.className} />;
 };
 
 const useScrollProgress = (ref: React.RefObject<HTMLElement | null>) => {
@@ -95,7 +90,6 @@ const useScrollProgress = (ref: React.RefObject<HTMLElement | null>) => {
 const ValueProposition: React.FC = () => {
   const ref = useRef<HTMLElement>(null);
   const scrubProgress = useScrollProgress(ref);
-  const reduced = useMemo(() => prefersReducedMotion(), []);
 
   // Safety net: once the last line is on screen, every word is fully lit,
   // regardless of page height or scroll behaviour.
@@ -130,7 +124,7 @@ const ValueProposition: React.FC = () => {
           <h2
             key={li}
             ref={li === lines.length - 1 ? lastLineRef : undefined}
-            className="text-[24px] md:text-[44px] leading-[40px] md:leading-[56px] font-bold text-[#0D0F23]"
+            className="text-[24px] md:text-[44px] leading-[40px] md:leading-[56px] font-medium text-ink"
           >
             {words.map((w, wi) => {
               const i = counter++;
@@ -142,7 +136,7 @@ const ValueProposition: React.FC = () => {
                 <React.Fragment key={wi}>
                   {mediaMatch ? (
                     <span className="inline-block align-middle mx-1" style={style}>
-                      <InlineMedia name={mediaMatch[1] as MediaKey} reduced={reduced} />
+                      <InlineMedia name={mediaMatch[1] as MediaKey} />
                     </span>
                   ) : (
                     <span style={style}>{w}</span>

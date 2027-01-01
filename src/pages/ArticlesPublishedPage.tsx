@@ -20,9 +20,9 @@ interface PublishedArticleRow {
 }
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  published: { label: "dashboard.publishStatus.published", className: "text-emerald-700 bg-emerald-50" },
-  draft: { label: "dashboard.publishStatus.draft", className: "text-amber-700 bg-amber-50" },
-  failed: { label: "dashboard.publishStatus.failed", className: "text-rose-700 bg-rose-50" },
+  published: { label: "dashboard.publishStatus.published", className: "text-moss-700 bg-moss-50" },
+  draft: { label: "dashboard.publishStatus.draft", className: "text-ink-soft bg-sunken" },
+  failed: { label: "dashboard.publishStatus.failed", className: "text-brick-700 bg-brick-50" },
 };
 
 const toPublishedRow = (article: ArticleListItem): PublishedArticleRow => ({
@@ -38,10 +38,10 @@ const toPublishedRow = (article: ArticleListItem): PublishedArticleRow => ({
 
 const StatusBadge: React.FC<{ status: string | null }> = ({ status }) => {
   const info = status ? STATUS_LABELS[status] : null;
-  if (!info) return <span className="text-xs text-gray-400">—</span>;
+  if (!info) return <span className="text-xs text-muted">—</span>;
   return (
     <span
-      className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${info.className}`}
+      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${info.className}`}
     >
       {t(info.label)}
     </span>
@@ -66,13 +66,13 @@ const ErrorIndicator: React.FC<{
       className="inline-flex items-center justify-center"
       aria-label={t("dashboard.published.errorDetails")}
     >
-      <AlertCircle size={15} className="text-rose-500 cursor-pointer" />
+      <AlertCircle size={15} className="text-brick-600 cursor-pointer" />
     </button>
 
     {isOpen && (
       <div
         onClick={(event) => event.stopPropagation()}
-        className="absolute z-20 top-full mt-1.5 start-0 w-64 rounded-lg border border-rose-200 bg-white p-2.5 text-[11px] leading-5 text-rose-700 shadow-lg text-start"
+        className="absolute z-20 top-full mt-1.5 start-0 w-64 rounded-lg border border-brick-200 bg-surface p-2.5 text-sm leading-5 text-brick-700 shadow-card text-start"
       >
         {message}
       </div>
@@ -83,25 +83,25 @@ const ErrorIndicator: React.FC<{
 // کارت موبایل: عنوان با line-clamp کوتاه می‌شود (بدون اسکرول افقی).
 // اینجا نیازی به popover نیست؛ چون جا هست، پیام خطا مستقیم و کامل نمایش داده می‌شود.
 const MobileArticleCard: React.FC<{ row: PublishedArticleRow }> = ({ row }) => (
-  <div className="rounded-xl border border-gray-200 bg-white p-3 flex flex-col gap-2">
+  <div className="rounded-xl border border-line bg-surface p-3 flex flex-col gap-2">
     <div className="flex items-start justify-between gap-2">
-      <h3 className="text-sm font-bold text-gray-800 leading-5 line-clamp-2 flex-1">
+      <h3 className="text-sm font-medium text-ink leading-5 line-clamp-2 flex-1">
         {row.title}
       </h3>
       <StatusBadge status={row.publish_status} />
     </div>
 
-    <p className="text-xs text-gray-500 truncate">{row.target_keyword}</p>
+    <p className="text-sm text-stone-500 truncate">{row.target_keyword}</p>
 
     {row.publish_status === "failed" && row.publish_error && (
-      <div className="flex items-start gap-1.5 rounded-lg bg-rose-50 border border-rose-100 px-2 py-1.5">
-        <AlertCircle size={13} className="text-rose-500 mt-0.5 shrink-0" />
-        <p className="text-[11px] text-rose-700 leading-4">{row.publish_error}</p>
+      <div className="flex items-start gap-1.5 rounded-lg bg-brick-50 border border-brick-100 px-2 py-1.5">
+        <AlertCircle size={13} className="text-brick-600 mt-0.5 shrink-0" />
+        <p className="text-sm text-brick-700 leading-5">{row.publish_error}</p>
       </div>
     )}
 
-    <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-      <span className="text-[11px] text-gray-400">
+    <div className="flex items-center justify-between pt-1 border-t border-line">
+      <span className="text-xs text-muted">
         {new Date(row.published_at).toLocaleDateString(getLocale())}
       </span>
       {row.url ? (
@@ -109,13 +109,13 @@ const MobileArticleCard: React.FC<{ row: PublishedArticleRow }> = ({ row }) => (
           href={row.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#5B47FB]"
+          className="inline-flex items-center gap-1 text-sm font-medium text-accent"
           onClick={(event) => event.stopPropagation()}
         >
           {t("dashboard.view")} <ExternalLink size={12} />
         </a>
       ) : (
-        <span className="text-[11px] text-gray-300">—</span>
+        <span className="text-xs text-muted">—</span>
       )}
     </div>
   </div>
@@ -230,7 +230,7 @@ setRows(
             href={value as string}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#5B47FB] hover:underline"
+            className="inline-flex items-center gap-1 text-accent hover:underline"
             onClick={(event) => event.stopPropagation()}
           >
             {t("dashboard.view")} <ExternalLink size={13} />
@@ -244,7 +244,7 @@ setRows(
   return (
     <Layout activeView="articles" onChangeView={() => {}} siteId={siteId}>
       {error && (
-        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-rose-600">
+        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-brick-600">
           {error}
         </div>
       )}
@@ -253,11 +253,11 @@ setRows(
       <div className="sm:hidden max-w-6xl mx-auto px-4 pt-4">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h1 className="text-sm font-black text-gray-800 flex items-center gap-1.5">
-              <Send size={16} className="text-[#5B47FB]" />
+            <h1 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+              <Send size={16} className="text-accent" />
               {t("dashboard.published.title")}
             </h1>
-            <p className="text-[11px] text-gray-500 mt-0.5">
+            <p className="text-sm text-stone-500 mt-0.5">
               {t("dashboard.published.subtitleShort")}
             </p>
           </div>
@@ -267,11 +267,11 @@ setRows(
         {loading ? (
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-20 rounded-xl bg-gray-100 animate-pulse" />
+              <div key={i} className="h-20 rounded-xl bg-stone-100 animate-pulse" />
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <p className="text-xs text-gray-400 text-center py-10">
+          <p className="text-sm text-muted text-center py-10">
             {t("dashboard.published.empty")}
           </p>
         ) : (

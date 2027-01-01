@@ -11,7 +11,7 @@ function renderInline(text: string): React.ReactNode[] {
 
     if (p.startsWith("`") && p.endsWith("`") && p.length > 1) {
       return (
-        <code key={i} dir="ltr" className="rounded bg-[#F3F3FA] px-1.5 py-0.5 text-[0.85em] font-mono text-[#B3453A]">
+        <code key={i} dir="ltr" className="rounded bg-sunken px-1.5 py-0.5 text-[0.85em] font-mono text-brick-600">
           {p.slice(1, -1)}
         </code>
       );
@@ -19,7 +19,7 @@ function renderInline(text: string): React.ReactNode[] {
 
     if (p.startsWith("**") && p.endsWith("**")) {
       return (
-        <strong key={i} className="font-bold text-[#0D0F23]">
+        <strong key={i} className="font-medium text-ink">
           {p.slice(2, -2)}
         </strong>
       );
@@ -27,7 +27,7 @@ function renderInline(text: string): React.ReactNode[] {
 
     if (p.startsWith("<u>") && p.endsWith("</u>")) {
       return (
-        <u key={i} className="underline decoration-[#5B47FB] underline-offset-2">
+        <u key={i} className="underline decoration-accent underline-offset-2">
           {p.slice(3, -4)}
         </u>
       );
@@ -35,7 +35,7 @@ function renderInline(text: string): React.ReactNode[] {
 
     if ((p.startsWith("*") && p.endsWith("*") && !p.startsWith("**")) || (p.startsWith("_") && p.endsWith("_"))) {
       return (
-        <em key={i} className="italic text-[#0D0F23]">
+        <em key={i} className="italic text-ink">
           {p.slice(1, -1)}
         </em>
       );
@@ -49,7 +49,7 @@ function renderInline(text: string): React.ReactNode[] {
           href={link[2]}
           target="_blank"
           rel="noreferrer"
-          className="text-[#5B47FB] hover:text-[#4935E0] underline decoration-[#EFEDFF] underline-offset-4"
+          className="text-accent hover:text-accent-hover underline decoration-accent-soft underline-offset-4"
         >
           {link[1]}
         </a>
@@ -79,10 +79,10 @@ export const MarkdownView: React.FC<{ text: string }> = ({ text }) => {
         const level = h[1].length;
         const cls =
           level === 1
-            ? "text-base sm:text-xl font-black text-[#0D0F23] mt-4 mb-2 sm:mt-6 sm:mb-3"
+            ? "text-base sm:text-xl font-semibold text-ink mt-4 mb-2 sm:mt-6 sm:mb-3"
             : level === 2
-            ? "text-sm sm:text-base font-black text-[#0D0F23] mt-4 mb-1.5 sm:mt-6 sm:mb-2 flex items-center gap-1.5 sm:gap-2 before:content-[''] before:w-1 before:h-4 sm:before:w-1.5 sm:before:h-5 before:rounded-full before:bg-gradient-to-b before:from-[#5B47FB] before:to-[#4935E0]"
-            : "text-xs sm:text-sm font-black text-[#0D0F23] mt-3 mb-1.5 sm:mt-4 sm:mb-2";
+            ? "text-sm sm:text-base font-semibold text-ink mt-4 mb-1.5 sm:mt-6 sm:mb-2 flex items-center gap-1.5 sm:gap-2 before:content-[''] before:w-1 before:h-4 sm:before:w-1.5 sm:before:h-5 before:rounded-full before:bg-signal"
+            : "text-xs sm:text-sm font-semibold text-ink mt-3 mb-1.5 sm:mt-4 sm:mb-2";
         out.push(
           <p key={key++} className={cls}>
             {renderInline(h[2])}
@@ -102,7 +102,7 @@ export const MarkdownView: React.FC<{ text: string }> = ({ text }) => {
         out.push(
           <blockquote
             key={key++}
-            className="my-2 sm:my-3 border-s-4 border-[#E4E5F0] bg-[#FAFAFE] py-2 ps-3 sm:ps-4 text-xs sm:text-sm italic text-[#494D6B] leading-6 sm:leading-7"
+            className="my-2 sm:my-3 border-s-4 border-line bg-surface py-2 ps-3 sm:ps-4 text-xs sm:text-sm italic text-ink-soft leading-6 sm:leading-7"
           >
             {quoteLines.map((ql, qi) => (
               <p key={qi}>{renderInline(ql)}</p>
@@ -123,13 +123,13 @@ export const MarkdownView: React.FC<{ text: string }> = ({ text }) => {
         out.push(
           <ListTag key={key++} className="my-1.5 sm:my-2 space-y-1 sm:space-y-1.5">
             {items.map((it, ii) => (
-              <li key={ii} className="flex items-start gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium text-[#0D0F23] leading-6 sm:leading-7">
+              <li key={ii} className="flex items-start gap-1.5 sm:gap-2 text-sm font-medium text-ink leading-6 sm:leading-7">
                 {isOrdered ? (
-                  <span className="mt-0.5 shrink-0 text-[#5B47FB] font-black text-[11px] sm:text-xs">
+                  <span className="mt-0.5 shrink-0 text-accent font-semibold text-xs">
                     {(ii + 1).toLocaleString(getLocale())}.
                   </span>
                 ) : (
-                  <span className="mt-2 sm:mt-2.5 h-1.5 w-1.5 rounded-full bg-[#5B47FB] shrink-0" />
+                  <span className="mt-2 sm:mt-2.5 h-1.5 w-1.5 rounded-full bg-signal shrink-0" />
                 )}
                 <span>{renderInline(it)}</span>
               </li>
@@ -140,13 +140,13 @@ export const MarkdownView: React.FC<{ text: string }> = ({ text }) => {
       }
 
       if (/^-{3,}$/.test(trimmed)) {
-        out.push(<hr key={key++} className="my-3 sm:my-4 border-[#E4E5F0]" />);
+        out.push(<hr key={key++} className="my-3 sm:my-4 border-line" />);
         i++;
         continue;
       }
 
       out.push(
-        <p key={key++} className="text-xs sm:text-sm font-medium text-[#0D0F23] leading-6 sm:leading-7 my-1.5 sm:my-2">
+        <p key={key++} className="text-sm font-medium text-ink leading-6 sm:leading-7 my-1.5 sm:my-2">
           {renderInline(trimmed)}
         </p>,
       );

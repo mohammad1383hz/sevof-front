@@ -25,22 +25,18 @@ const API_DOCS_PATH = "/developer/api-docs";
 const ApiDocsLinkCard: React.FC<{ siteId: number | string }> = ({ siteId }) => (
   <Link
     to={`${API_DOCS_PATH}?site=${siteId}`}
-    className="group relative flex items-center gap-3 sm:gap-4 rounded-[20px] border border-[#E4E5F0] bg-white px-4 sm:px-5 py-4 shadow-sv transition-all hover:border-[#5B47FB]/40 hover:shadow-sv-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B47FB]/40"
+    className="group relative flex items-center gap-3 sm:gap-4 rounded-2xl border border-line bg-surface px-4 sm:px-5 py-4 shadow-card transition hover:border-accent/40 hover:shadow-float focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
   >
-    <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D0F23] text-white transition-colors group-hover:bg-[#5B47FB]">
+    <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-action text-on-action transition-colors group-hover:bg-signal">
       <BookOpen className="h-5 w-5" />
-      <span className="absolute -top-1 -end-1 flex h-3 w-3">
-        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping motion-reduce:hidden" />
-        <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
-      </span>
     </span>
 
     <div className="min-w-0 flex-1">
-      <p className="text-sm font-bold text-[#0D0F23]">{t("dashboard.connection.apiTitle")}</p>
-      <p className="mt-0.5 text-xs leading-relaxed text-[#9A9DB8]">{t("dashboard.connection.apiBody")}</p>
+      <p className="text-sm font-medium text-ink">{t("dashboard.connection.apiTitle")}</p>
+      <p className="mt-0.5 text-sm leading-relaxed text-muted">{t("dashboard.connection.apiBody")}</p>
     </div>
 
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#EFEDFF] px-3 py-2 text-xs font-medium text-[#5B47FB] transition-colors group-hover:bg-[#5B47FB] group-hover:text-white">
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-soft px-3 py-2 text-xs font-medium text-accent transition-colors group-hover:bg-signal group-hover:text-on-signal">
       <span className="hidden sm:inline">{t("developer.docs.title")}</span>
       <span className="sm:hidden">{t("dashboard.connection.docs")}</span>
       <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
@@ -103,7 +99,7 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[#E4E5F0] bg-white px-5 py-4 text-sm text-[#9A9DB8]">
+      <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-muted">
         <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
         {t("dashboard.connection.checking")}
       </div>
@@ -120,15 +116,15 @@ const SiteConnectionPanel: React.FC<SiteConnectionPanelProps> = ({ siteId }) => 
             role="tab"
             aria-selected={platform === p.key}
             onClick={() => setPlatform(p.key)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-              platform === p.key ? "bg-[#5B47FB] text-white" : "border border-[#E4E5F0] bg-white text-[#3B3F5C] hover:border-[#5B47FB]/50"
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              platform === p.key ? "bg-action text-on-action" : "border border-line bg-surface text-ink-soft hover:border-accent/50"
             }`}
           >
             {p.label}
           </button>
         ))}
         {COMING_SOON.map((name) => (
-          <span key={name} className="rounded-full border border-dashed border-[#E4E5F0] px-3 py-1.5 text-xs text-[#9A9DB8]" title={t("dashboard.connection.comingSoon")}>
+          <span key={name} className="rounded-full border border-dashed border-line px-3 py-1.5 text-xs text-muted" title={t("dashboard.connection.comingSoon")}>
             {name} · {t("dashboard.connection.soon")}
           </span>
         ))}

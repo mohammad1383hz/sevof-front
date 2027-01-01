@@ -1,7 +1,7 @@
 import type en from "../en/pps";
 
 const pps: typeof en = {
-  "title": "سيو صفحات المنتجات",
+  "title": "صفحات المنتجات",
   "subtitle": "اختر المنتجات وسنكتشف ما ينقصها ونكمله. أنت تراجع كل شيء وتعدّله وتعتمده قبل حفظ أي تغيير.",
   "fields": {
     "short_description": "الوصف المختصر",

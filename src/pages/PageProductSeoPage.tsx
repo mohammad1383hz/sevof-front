@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useConfirm } from "../hooks/useConfirm";
 import { formatMoney } from "../utils/priceUnit";
 import DOMPurify from "dompurify";
 import { useNavigate, useParams } from "react-router-dom";
@@ -39,10 +40,10 @@ import { tx } from "../i18n/rich";
 
 /** تب‌های فیلتر انتخاب محصول؛ کلیدها با فیلترهای PageProductSeoController::products یکی‌اند */
 const PICKER_FILTERS: { key: PageProductSeoPickerFilter; label: string; dot: string }[] = [
-  { key: "not_optimized", get label() { return t("pps.filter.not_optimized"); }, dot: "bg-gray-400" },
-  { key: "optimized", get label() { return t("pps.filter.optimized"); }, dot: "bg-[#5B47FB]" },
-  { key: "in_progress", get label() { return t("pps.filter.in_progress"); }, dot: "bg-amber-500" },
-  { key: "all", get label() { return t("pps.filter.all"); }, dot: "bg-gray-300" },
+  { key: "not_optimized", get label() { return t("pps.filter.not_optimized"); }, dot: "bg-stone-400" },
+  { key: "optimized", get label() { return t("pps.filter.optimized"); }, dot: "bg-moss-500" },
+  { key: "in_progress", get label() { return t("pps.filter.in_progress"); }, dot: "bg-signal" },
+  { key: "all", get label() { return t("pps.filter.all"); }, dot: "bg-stone-300" },
 ];
 
 const PICKER_SORTS: { key: PageProductSeoPickerSort; label: string }[] = [
@@ -101,19 +102,19 @@ const FIELD_LABELS: Record<PageProductSeoField, string> = {
 const labelOf = (f: string): string => (FIELD_LABELS as Record<string, string>)[f] ?? f;
 
 const STATUS_META: Record<PageProductSeoStatus, { label: string; style: string }> = {
-  pending: { get label() { return t("pps.status.pending"); }, style: "bg-gray-100 text-gray-500" },
-  analyzing: { get label() { return t("pps.status.analyzing"); }, style: "bg-[#EDE3CF] text-[#B08D57]" },
-  ready: { get label() { return t("pps.status.ready"); }, style: "bg-rose-50 text-rose-600" },
-  skipped: { get label() { return t("pps.status.skipped"); }, style: "bg-gray-100 text-gray-500" },
-  approved: { get label() { return t("pps.status.approved"); }, style: "bg-[#EDE3CF] text-[#B08D57]" },
-  published: { get label() { return t("pps.status.published"); }, style: "bg-[#5B47FB] text-white" },
-  failed: { get label() { return t("pps.status.failed"); }, style: "bg-rose-50 text-rose-600" },
+  pending: { get label() { return t("pps.status.pending"); }, style: "bg-stone-100 text-stone-500" },
+  analyzing: { get label() { return t("pps.status.analyzing"); }, style: "bg-signal-soft text-signal-text" },
+  ready: { get label() { return t("pps.status.ready"); }, style: "bg-brick-50 text-brick-600" },
+  skipped: { get label() { return t("pps.status.skipped"); }, style: "bg-stone-100 text-stone-500" },
+  approved: { get label() { return t("pps.status.approved"); }, style: "bg-amber-100 text-amber-600" },
+  published: { get label() { return t("pps.status.published"); }, style: "bg-moss-50 text-moss-700" },
+  failed: { get label() { return t("pps.status.failed"); }, style: "bg-brick-50 text-brick-600" },
 };
 
 const sendFailed = (i: { status: PageProductSeoStatus; wp_sync_status: string }) =>
   i.status === "approved" && i.wp_sync_status === "failed";
 
-const SEND_FAILED_META = { get label() { return t("pps.sendFailed"); }, style: "bg-rose-50 text-rose-600" };
+const SEND_FAILED_META = { get label() { return t("pps.sendFailed"); }, style: "bg-brick-50 text-brick-600" };
 
 const ATTR_SOURCE_LABELS: Record<string, string> = {
   get seller_data() { return t("pps.source.seller"); },
@@ -528,6 +529,7 @@ const PageProductSeoPage: React.FC = () => {
   /** پلن رایگان و سهمیه کاملاً تمام شده — دیگر هیچ محصولی قابل انتخاب نیست */
   const quotaExhausted = isFree && maxSelectable === 0;
 
+  const [ask, confirmDialog] = useConfirm();
   const goToPlans = () => navigate("/subscription");
 
   const syncCountNum = Number(syncCount);
@@ -853,8 +855,8 @@ const PageProductSeoPage: React.FC = () => {
     [detail]
   );
 
-  const closeDetail = () => {
-    if (dirtyFields.length > 0 && !window.confirm(t("pps.confirmDiscard"))) {
+  const closeDetail = async () => {
+    if (dirtyFields.length > 0 && !(await ask({ title: t("pps.confirmDiscard"), confirmLabel: t("growth.preview.discard"), danger: true }))) {
       return;
     }
     setDetail(null);
@@ -1092,7 +1094,7 @@ const PageProductSeoPage: React.FC = () => {
   /* ───────── نمایش و ویرایش هر فیلد ───────── */
 
   const inputCls =
-    "min-w-0 text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30";
+    "min-w-0 text-base sm:text-sm rounded-lg border border-line bg-surface px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30";
 
   const renderEditor = (field: PageProductSeoField): React.ReactNode => {
     if (!draft || field === "category_link") return null;
@@ -1100,7 +1102,7 @@ const PageProductSeoPage: React.FC = () => {
     if (field === "attributes") {
       return (
         <div className="space-y-2">
-          {draft.attributes.length === 0 && <div className="text-xs text-gray-400">{t("pps.noAttributes")}</div>}
+          {draft.attributes.length === 0 && <div className="text-sm text-muted">{t("pps.noAttributes")}</div>}
           {draft.attributes.map((row, i) => (
             <div key={i} className="flex items-center gap-2">
               <input
@@ -1125,7 +1127,7 @@ const PageProductSeoPage: React.FC = () => {
                 type="button"
                 onClick={() => removeAttrRow(i)}
                 aria-label={t("pps.removeAttr")}
-                className="shrink-0 p-2 text-rose-500 hover:bg-rose-50 rounded-lg"
+                className="shrink-0 p-2 text-brick-600 hover:bg-brick-50 rounded-lg"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -1135,7 +1137,7 @@ const PageProductSeoPage: React.FC = () => {
             <button
               type="button"
               onClick={addAttrRow}
-              className="flex items-center gap-1.5 text-xs font-black text-[#5B47FB] hover:underline"
+              className="flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
             >
               <Plus className="w-3.5 h-3.5" />
               {t("pps.addAttr")}
@@ -1157,9 +1159,9 @@ const PageProductSeoPage: React.FC = () => {
             aria-label={labelOf(field)}
             className={`${inputCls} w-full`}
           />
-          <div className="flex items-start justify-between gap-3 text-[11px] text-gray-400">
+          <div className="flex items-start justify-between gap-3 text-sm text-muted">
             <span className="leading-5">{t("pps.tagsHint")}</span>
-            <span className={`whitespace-nowrap ${count > EXTRA_LIMIT.tags ? "text-rose-500 font-bold" : ""}`}>
+            <span className={`whitespace-nowrap ${count > EXTRA_LIMIT.tags ? "text-brick-600 font-medium" : ""}`}>
               {fa(count)} / {fa(EXTRA_LIMIT.tags)}
             </span>
           </div>
@@ -1170,9 +1172,9 @@ const PageProductSeoPage: React.FC = () => {
     if (field === "faq") {
       return (
         <div className="space-y-3">
-          {draft.faq.length === 0 && <div className="text-xs text-gray-400">{t("common.empty.nothingYet")}</div>}
+          {draft.faq.length === 0 && <div className="text-sm text-muted">{t("common.empty.nothingYet")}</div>}
           {draft.faq.map((row, i) => (
-            <div key={i} className="rounded-lg border border-gray-100 p-2.5 space-y-2">
+            <div key={i} className="rounded-lg border border-line p-2.5 space-y-2">
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -1187,7 +1189,7 @@ const PageProductSeoPage: React.FC = () => {
                   type="button"
                   onClick={() => removeFaqRow(i)}
                   aria-label={t("pps.removeQuestion")}
-                  className="shrink-0 p-2 text-rose-500 hover:bg-rose-50 rounded-lg"
+                  className="shrink-0 p-2 text-brick-600 hover:bg-brick-50 rounded-lg"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -1207,7 +1209,7 @@ const PageProductSeoPage: React.FC = () => {
             <button
               type="button"
               onClick={addFaqRow}
-              className="flex items-center gap-1.5 text-xs font-black text-[#5B47FB] hover:underline"
+              className="flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
             >
               <Plus className="w-3.5 h-3.5" />
               {t("pps.addQuestion")}
@@ -1224,8 +1226,8 @@ const PageProductSeoPage: React.FC = () => {
             const src = imageSrcOf(row.id);
             return (
               <div key={row.id} className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg bg-gray-50 overflow-hidden flex items-center justify-center shrink-0">
-                  {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-gray-300" />}
+                <div className="w-12 h-12 rounded-lg bg-stone-50 overflow-hidden flex items-center justify-center shrink-0">
+                  {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-muted" />}
                 </div>
                 <input
                   type="text"
@@ -1238,7 +1240,7 @@ const PageProductSeoPage: React.FC = () => {
               </div>
             );
           })}
-          <div className="text-[11px] text-gray-400 leading-5">
+          <div className="text-sm text-muted leading-5">
             {t("pps.altHint")}
           </div>
         </div>
@@ -1256,7 +1258,7 @@ const PageProductSeoPage: React.FC = () => {
           aria-label={labelOf(field)}
           className={`${inputCls} w-full leading-7`}
         />
-        <div className="flex items-start justify-between gap-3 text-[11px] text-gray-400">
+        <div className="flex items-start justify-between gap-3 text-sm text-muted">
           <span className="leading-5">
             {field === "description"
               ? t("pps.formatHint")
@@ -1275,17 +1277,17 @@ const PageProductSeoPage: React.FC = () => {
       const attrs = proposed.attributes ?? [];
       return (
         <ul className="space-y-2">
-          {attrs.length === 0 && <li className="text-xs text-gray-400">{t("pps.noAttributes")}</li>}
+          {attrs.length === 0 && <li className="text-sm text-muted">{t("pps.noAttributes")}</li>}
           {attrs.map((a, i) => (
             <li
               key={`${a.name}-${i}`}
-              className="flex flex-col gap-1.5 rounded-lg bg-[#EFEDFF]/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+              className="flex flex-col gap-1.5 rounded-lg bg-accent-soft/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
               <div className="text-sm min-w-0 break-words">
-                <span className="font-bold text-gray-900">{a.name}</span>
-                <span className="text-gray-600"> · {a.value}</span>
+                <span className="font-medium text-ink">{a.name}</span>
+                <span className="text-stone-600"> · {a.value}</span>
               </div>
-              <span className="text-[11px] font-bold text-gray-500 sm:whitespace-nowrap">
+              <span className="text-xs font-medium text-stone-500 sm:whitespace-nowrap">
                 {ATTR_SOURCE_LABELS[a.source] ?? ATTR_SOURCE_LABELS.ai}
               </span>
             </li>
@@ -1298,7 +1300,7 @@ const PageProductSeoPage: React.FC = () => {
       return (
         <div className="flex flex-wrap gap-2">
           {(proposed.tags ?? []).map((t) => (
-            <span key={t} className="text-xs font-bold bg-[#EFEDFF]/70 text-[#5B47FB] rounded-full px-3 py-1 break-words">
+            <span key={t} className="text-xs font-medium bg-accent-soft/70 text-accent rounded-full px-3 py-1 break-words">
               {t}
             </span>
           ))}
@@ -1309,10 +1311,10 @@ const PageProductSeoPage: React.FC = () => {
     if (field === "category_link" && proposed.category_link) {
       const { name, url } = proposed.category_link;
       return (
-        <div className="rounded-lg bg-[#EFEDFF]/50 p-3 text-sm text-gray-800 leading-7 break-words">
+        <div className="rounded-lg bg-accent-soft/50 p-3 text-sm text-ink leading-7 break-words">
           {tx("growth.pps.categoryLink", {
             link: (
-              <a href={url} target="_blank" rel="noopener noreferrer" className="font-black text-[#5B47FB] underline">
+              <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline">
                 {name}
               </a>
             ),
@@ -1325,9 +1327,9 @@ const PageProductSeoPage: React.FC = () => {
       return (
         <ul className="space-y-2">
           {(proposed.faq ?? []).map((r, i) => (
-            <li key={i} className="rounded-lg bg-[#EFEDFF]/50 px-3 py-2.5">
-              <div className="text-sm font-bold text-gray-900 break-words">{r.question}</div>
-              <p className="text-sm text-gray-700 leading-7 mt-1 break-words">{r.answer}</p>
+            <li key={i} className="rounded-lg bg-accent-soft/50 px-3 py-2.5">
+              <div className="text-sm font-medium text-ink break-words">{r.question}</div>
+              <p className="text-sm text-stone-700 leading-7 mt-1 break-words">{r.answer}</p>
             </li>
           ))}
         </ul>
@@ -1340,11 +1342,11 @@ const PageProductSeoPage: React.FC = () => {
           {(proposed.image_alts ?? []).map((r) => {
             const src = imageSrcOf(r.id);
             return (
-              <li key={r.id} className="flex items-center gap-3 rounded-lg bg-[#EFEDFF]/50 px-3 py-2">
-                <div className="w-12 h-12 rounded-lg bg-white overflow-hidden flex items-center justify-center shrink-0">
-                  {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-gray-300" />}
+              <li key={r.id} className="flex items-center gap-3 rounded-lg bg-accent-soft/50 px-3 py-2">
+                <div className="w-12 h-12 rounded-lg bg-surface overflow-hidden flex items-center justify-center shrink-0">
+                  {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <Package className="w-5 h-5 text-muted" />}
                 </div>
-                <span className="text-sm text-gray-800 break-words min-w-0">{r.alt}</span>
+                <span className="text-sm text-ink break-words min-w-0">{r.alt}</span>
               </li>
             );
           })}
@@ -1354,10 +1356,10 @@ const PageProductSeoPage: React.FC = () => {
 
     if (field === "description") {
       return (
-        <div className="rounded-lg bg-[#EFEDFF]/50 p-3">
-          {hasCurrent && <div className="text-[11px] font-black text-[#5B47FB] mb-1.5">{t("growth.pps.proposed")}</div>}
+        <div className="rounded-lg bg-accent-soft/50 p-3">
+          {hasCurrent && <div className="text-sm font-semibold text-accent mb-1.5">{t("growth.pps.proposed")}</div>}
           <div
-            className="text-sm text-gray-800 leading-7 break-words [&_p]:mb-2 [&_h2]:font-black [&_h2]:mt-3 [&_h2]:mb-1 [&_h3]:font-bold [&_h3]:mt-2 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_a]:font-black [&_a]:text-[#5B47FB] [&_a]:underline"
+            className="text-sm text-ink leading-7 break-words [&_p]:mb-2 [&_h2]:font-semibold [&_h2]:mt-3 [&_h2]:mb-1 [&_h3]:font-medium [&_h3]:mt-2 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_a]:font-semibold [&_a]:text-accent [&_a]:underline"
             dangerouslySetInnerHTML={{ __html: safeDescriptionHtml(proposed.description) }}
           />
         </div>
@@ -1365,9 +1367,9 @@ const PageProductSeoPage: React.FC = () => {
     }
 
     return (
-      <div className="rounded-lg bg-[#EFEDFF]/50 p-3">
-        {hasCurrent && <div className="text-[11px] font-black text-[#5B47FB] mb-1.5">{t("pps.suggested")}</div>}
-        <p className="text-sm text-gray-800 whitespace-pre-wrap leading-7 break-words">
+      <div className="rounded-lg bg-accent-soft/50 p-3">
+        {hasCurrent && <div className="text-sm font-semibold text-accent mb-1.5">{t("pps.suggested")}</div>}
+        <p className="text-sm text-ink whitespace-pre-wrap leading-7 break-words">
           {plain(proposed[field] as string)}
         </p>
       </div>
@@ -1377,15 +1379,16 @@ const PageProductSeoPage: React.FC = () => {
   // activeView همین صفحه است، نه "info"؛ وگرنه «سئوی محتوایی» هم در سایدبار فعال نشان داده می‌شود
   return (
     <Layout activeView="page-product-seo" onChangeView={() => {}} siteId={siteId}>
+      {confirmDialog}
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* هدر */}
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#EFEDFF] text-[#5B47FB] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-signal-soft text-signal-text flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-black text-gray-900">{t("pps.title")}</h1>
-            <p className="text-sm text-gray-500 mt-1 leading-6">
+            <h1 className="page-title">{t("pps.title")}</h1>
+            <p className="text-sm text-stone-500 mt-1 leading-6">
               {t("pps.subtitle")}
             </p>
           </div>
@@ -1396,24 +1399,24 @@ const PageProductSeoPage: React.FC = () => {
           <div
             role="status"
             className={`flex flex-col gap-3 rounded-2xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between ${
-              quotaExhausted ? "border-rose-200 bg-rose-50" : "border-[#B08D57]/30 bg-[#EDE3CF]/50"
+              quotaExhausted ? "border-brick-200 bg-brick-50" : "border-amber-600/30 bg-amber-100/50"
             }`}
           >
             <div className="flex items-start gap-3 min-w-0">
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                  quotaExhausted ? "bg-rose-100 text-rose-600" : "bg-[#B08D57]/15 text-[#B08D57]"
+                  quotaExhausted ? "bg-brick-100 text-brick-600" : "bg-amber-600/15 text-amber-600"
                 }`}
               >
                 <Crown className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className={`text-sm font-black ${quotaExhausted ? "text-rose-700" : "text-gray-900"}`}>
+                <div className={`text-sm font-semibold ${quotaExhausted ? "text-brick-700" : "text-ink"}`}>
                   {quotaExhausted
                     ? t("pps.quota.exhausted")
                     : t("pps.quota.freePlan", { count: limits.free_limit ?? 0 })}
                 </div>
-                <p className="text-xs text-gray-600 mt-1 leading-6">
+                <p className="text-sm text-stone-600 mt-1 leading-6">
                   {t("pps.quota.used", { used: limits.used ?? 0, total: limits.free_limit ?? 0 })}
                   {!quotaExhausted && ` · ${t("pps.quota.remaining", { count: limits.remaining ?? 0 })}`}
                   {". "}
@@ -1424,7 +1427,7 @@ const PageProductSeoPage: React.FC = () => {
             <button
               type="button"
               onClick={goToPlans}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 text-xs font-black text-white bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] hover:from-[#4935E0] hover:to-[#8A4BF0] rounded-lg px-4 py-2.5 whitespace-nowrap transition-colors"
+              className="bg-signal hover:bg-signal-hover flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-semibold text-on-signal rounded-lg px-4 py-2.5 whitespace-nowrap transition-colors"
             >
               <Crown className="w-3.5 h-3.5" />
               {t("dashboard.agent.locked.cta")}
@@ -1436,20 +1439,20 @@ const PageProductSeoPage: React.FC = () => {
         {needsPlugin && (
           <div
             role="note"
-            className="flex flex-col gap-3 rounded-2xl border border-[#5B47FB]/20 bg-[#EFEDFF]/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-2xl border border-accent/20 bg-accent-soft/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#5B47FB]/10 text-[#5B47FB] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-signal-soft text-signal-text flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-black text-gray-900">
+                <div className="text-sm font-semibold text-ink">
                   {t("pps.plugin.title")}
                 </div>
-                <p className="text-xs text-gray-600 mt-1 leading-6">
+                <p className="text-sm text-stone-600 mt-1 leading-6">
                   {t("pps.plugin.body")}
                 </p>
-                <ul className="text-xs text-gray-600 mt-1 leading-6 list-disc ps-4 space-y-0.5">
+                <ul className="text-sm text-stone-600 mt-1 leading-6 list-disc ps-4 space-y-0.5">
                   <li>{t("pps.plugin.point1")}</li>
                   <li>{t("pps.plugin.point2")}</li>
                   <li>
@@ -1461,15 +1464,15 @@ const PageProductSeoPage: React.FC = () => {
             <div className="flex w-full sm:w-auto flex-col gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => navigate(`/sites/${siteId}/dashboard`)}
-                className="flex items-center justify-center gap-2 text-xs font-black text-white bg-[#5B47FB] hover:bg-[#4935E0] rounded-lg px-4 py-2.5 whitespace-nowrap transition-colors"
+                onClick={() => navigate(`/sites/${siteId}/dashboard?tab=connection`)}
+                className="flex items-center justify-center gap-2 text-sm font-semibold text-on-action bg-action hover:bg-action-hover rounded-lg px-4 py-2.5 whitespace-nowrap transition-colors"
               >
                 {t("pps.plugin.connect")}
               </button>
               <a
                 href="/downloads/wordpress-plugin.zip"
                 download
-                className="text-center text-xs font-bold text-[#5B47FB] hover:underline"
+                className="text-center text-sm font-medium text-accent hover:underline"
               >
                 {t("pps.plugin.download")}
               </a>
@@ -1478,7 +1481,7 @@ const PageProductSeoPage: React.FC = () => {
         )}
 
         {error && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-brick-100 bg-brick-50 px-4 py-3 text-sm text-brick-600">
             <span className="min-w-0 break-words">{error}</span>
             <button type="button" onClick={() => setError(null)} aria-label={t("common.actions.close")} className="shrink-0 mt-0.5">
               <X className="w-4 h-4" />
@@ -1487,7 +1490,7 @@ const PageProductSeoPage: React.FC = () => {
         )}
 
         {notice && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF] px-4 py-3 text-sm text-[#5B47FB]">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-accent/20 bg-accent-soft px-4 py-3 text-sm text-accent">
             <span className="min-w-0 break-words">{notice}</span>
             <button type="button" onClick={() => setNotice(null)} aria-label={t("growth.preview.close")} className="shrink-0 mt-0.5">
               <X className="w-4 h-4" />
@@ -1499,14 +1502,14 @@ const PageProductSeoPage: React.FC = () => {
         {items.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { label: t("pps.stats.total"), value: stats.total, style: "text-gray-900" },
-              { label: t("pps.stats.issues"), value: stats.ready, style: "text-rose-600" },
-              { label: t("dashboard.publishStatus.published"), value: stats.published, style: "text-[#5B47FB]" },
-              { label: t("dashboard.publishStatus.failed"), value: stats.failed, style: "text-rose-600" },
+              { label: t("pps.stats.total"), value: stats.total, style: "text-ink" },
+              { label: t("pps.stats.issues"), value: stats.ready, style: "text-brick-600" },
+              { label: t("dashboard.publishStatus.published"), value: stats.published, style: "text-accent" },
+              { label: t("dashboard.publishStatus.failed"), value: stats.failed, style: "text-brick-600" },
             ].filter((s) => s.value > 0).map((s) => (
-              <div key={s.label} className="rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-sm">
-                <div className={`text-2xl font-black ${s.style}`}>{fa(s.value)}</div>
-                <div className="text-xs text-gray-500 mt-1">{s.label}</div>
+              <div key={s.label} className="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm">
+                <div className={`text-2xl font-semibold ${s.style}`}>{fa(s.value)}</div>
+                <div className="text-sm text-stone-500 mt-1">{s.label}</div>
               </div>
             ))}
           </div>
@@ -1514,11 +1517,11 @@ const PageProductSeoPage: React.FC = () => {
 
         {/* نتایج */}
         {(listLoading || items.length > 0) && (
-          <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-gray-100">
-              <h2 className="text-sm font-black text-gray-900">{t("pps.results")}</h2>
+          <section className="rounded-2xl border border-line bg-surface shadow-sm">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-line">
+              <h2 className="text-sm font-semibold text-ink">{t("pps.results")}</h2>
               {hasActive && (
-                <span className="flex items-center gap-1.5 text-xs text-[#B08D57] font-bold">
+                <span className="flex items-center gap-1.5 text-xs text-signal-text font-medium">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   {t("pps.processing")}
                 </span>
@@ -1527,17 +1530,17 @@ const PageProductSeoPage: React.FC = () => {
 
             {/* نوار انتخاب گروهی */}
             {!listLoading && readyItems.length > 0 && (
-              <div className="flex flex-col gap-3 px-4 sm:px-5 py-3 border-b border-gray-100 bg-[#EFEDFF]/30 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 px-4 sm:px-5 py-3 border-b border-line bg-accent-soft/30 sm:flex-row sm:items-center sm:justify-between">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allReadySelected}
                     onChange={toggleAllReady}
                     disabled={bulkRunning}
-                    className="w-5 h-5 sm:w-4 sm:h-4 accent-[#5B47FB]"
+                    className="w-5 h-5 sm:w-4 sm:h-4 accent-signal"
                   />
-                  <span className="text-sm font-black text-gray-900">{t("pps.selectAllIssues")}</span>
-                  <span className="text-xs text-gray-500 whitespace-nowrap">
+                  <span className="text-sm font-semibold text-ink">{t("pps.selectAllIssues")}</span>
+                  <span className="text-xs text-stone-500 whitespace-nowrap">
                     {fa(bulkSelected.size)} of {fa(readyItems.length)}
                   </span>
                 </label>
@@ -1545,7 +1548,7 @@ const PageProductSeoPage: React.FC = () => {
                   type="button"
                   onClick={() => setBulkConfirm(true)}
                   disabled={bulkSelected.size === 0 || bulkRunning}
-                  className="flex w-full sm:w-auto items-center justify-center gap-2 text-xs font-black text-white bg-[#5B47FB] rounded-lg px-4 py-2.5 hover:bg-[#4935E0] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-semibold text-on-action bg-action rounded-lg px-4 py-2.5 hover:bg-action-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {bulkRunning ? (
                     <>
@@ -1566,11 +1569,11 @@ const PageProductSeoPage: React.FC = () => {
                 className={`mx-4 sm:mx-5 mt-3 rounded-xl border px-4 py-3 text-sm ${
                   bulkResult.failures.length > 0
                     ? "border-amber-200 bg-amber-50 text-amber-800"
-                    : "border-[#5B47FB]/20 bg-[#EFEDFF] text-[#5B47FB]"
+                    : "border-accent/20 bg-accent-soft text-accent"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="font-black leading-6">
+                  <div className="font-semibold leading-6">
                     {t("pps.bulk.done", { count: bulkResult.ok })}
                     {bulkResult.failures.length > 0 && ` · ${t("pps.bulk.failed", { count: bulkResult.failures.length })}`}
                   </div>
@@ -1579,10 +1582,10 @@ const PageProductSeoPage: React.FC = () => {
                   </button>
                 </div>
                 {bulkResult.failures.length > 0 && (
-                  <ul className="mt-2 space-y-1 text-xs list-disc ps-4 break-words">
+                  <ul className="mt-2 space-y-1 text-sm list-disc ps-4 break-words">
                     {bulkResult.failures.slice(0, 5).map((f, idx) => (
                       <li key={idx}>
-                        <span className="font-bold">{f.name}</span>:  {f.message}
+                        <span className="font-medium">{f.name}</span>:  {f.message}
                       </li>
                     ))}
                     {bulkResult.failures.length > 5 && (
@@ -1594,23 +1597,24 @@ const PageProductSeoPage: React.FC = () => {
             )}
 
             {listLoading ? (
-              <div className="p-8 flex justify-center text-gray-400">
+              <div className="p-8 flex justify-center text-muted">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             ) : (
-              <ul className="divide-y divide-gray-50">
+              <ul className="divide-y divide-stone-50">
                 {items.map((item) => {
                   const meta = sendFailed(item) ? SEND_FAILED_META : STATUS_META[item.status];
                   const message = item.error || item.publish_error;
                   // روی محصول منتشرشده، publish_error هشدار «فیلد ذخیره‌نشده» است، نه خطا
-                  const messageStyle = item.status === "published" ? "text-amber-700" : "text-rose-600";
+                  const messageStyle = item.status === "published" ? "text-amber-700" : "text-brick-600";
                   const issues = item.missing_fields ?? [];
                   const isReady = item.status === "ready";
                   const hasAction = isReady || item.status === "approved" || item.status === "published";
                   return (
                     <li key={item.id} className="flex items-start gap-3 px-4 sm:px-5 py-3.5 sm:items-center">
                       {readyItems.length > 0 && (
-                        <span className="w-5 sm:w-4 shrink-0 flex justify-center pt-0.5 sm:pt-0">
+                        <label className="-m-2 flex shrink-0 cursor-pointer justify-center p-2">
+                          {!(isReady || sendFailed(item)) && <span className="w-5 sm:w-4" />}
                           {(isReady || sendFailed(item)) && (
                             <input
                               type="checkbox"
@@ -1618,20 +1622,20 @@ const PageProductSeoPage: React.FC = () => {
                               onChange={() => toggleReady(item.id)}
                               disabled={bulkRunning}
                               aria-label={t("pps.selectProduct", { name: item.product.name ?? t("product.body.product") })}
-                              className="w-5 h-5 sm:w-4 sm:h-4 accent-[#5B47FB] cursor-pointer"
+                              className="w-5 h-5 sm:w-4 sm:h-4 accent-signal cursor-pointer"
                             />
                           )}
-                        </span>
+                        </label>
                       )}
 
                       <div className="min-w-0 flex-1 flex flex-col gap-3 sm:flex-row sm:items-center">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                            <span className="text-sm font-bold text-gray-900 truncate max-w-full">
+                            <span className="text-sm font-medium text-ink truncate max-w-full">
                               {item.product.name ?? t("pps.deletedProduct")}
                             </span>
                             {issues.length > 0 && (
-                              <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-black bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">
+                              <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">
                                 <AlertTriangle className="w-3 h-3" />
                                 {fa(issues.length)} issues
                               </span>
@@ -1640,19 +1644,19 @@ const PageProductSeoPage: React.FC = () => {
                           {issues.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 mt-1.5">
                               {issues.map((f) => (
-                                <span key={f} className="text-[10px] font-bold bg-rose-50 text-rose-600 rounded-md px-2 py-0.5">
+                                <span key={f} className="text-xs font-medium bg-brick-50 text-brick-600 rounded-md px-2 py-0.5">
                                   {t("pps.notFound", { field: labelOf(f) })}
                                 </span>
                               ))}
                             </div>
                           )}
-                          {message && <div className={`text-xs mt-1 break-words ${messageStyle}`}>{message}</div>}
+                          {message && <div className={`text-sm mt-1 break-words ${messageStyle}`}>{message}</div>}
                         </div>
 
                         {(!isReady || hasAction) && (
                           <div className="flex items-center justify-between gap-2 sm:justify-end sm:shrink-0">
                             {!isReady && (
-                              <span className={`text-[11px] font-black rounded-full px-2.5 py-1 whitespace-nowrap ${meta.style}`}>
+                              <span className={`text-xs font-semibold rounded-full px-2.5 py-1 whitespace-nowrap ${meta.style}`}>
                                 {meta.label}
                               </span>
                             )}
@@ -1661,7 +1665,7 @@ const PageProductSeoPage: React.FC = () => {
                                 type="button"
                                 onClick={() => openDetail(item.id)}
                                 disabled={bulkRunning}
-                                className="text-xs font-black text-[#5B47FB] border border-[#5B47FB]/30 bg-[#EFEDFF] rounded-lg px-3 py-2 sm:py-1.5 hover:bg-[#DDD8FF] transition-colors whitespace-nowrap disabled:opacity-40"
+                                className="text-sm font-semibold text-accent border border-accent/30 bg-accent-soft rounded-lg px-3 py-2 sm:py-1.5 hover:bg-accent-line transition-colors whitespace-nowrap disabled:opacity-40"
                               >
                                 {isReady ? t("pps.review") : t("dashboard.view")}
                               </button>
@@ -1671,7 +1675,7 @@ const PageProductSeoPage: React.FC = () => {
                                 type="button"
                                 onClick={() => retry(item.id)}
                                 disabled={bulkRunning || retryingId !== null}
-                                className="inline-flex items-center gap-1 text-xs font-black text-rose-600 border border-rose-200 bg-rose-50 rounded-lg px-3 py-2 sm:py-1.5 hover:bg-rose-100 transition-colors whitespace-nowrap disabled:opacity-40"
+                                className="inline-flex items-center gap-1 text-sm font-semibold text-brick-600 border border-brick-200 bg-brick-50 rounded-lg px-3 py-2 sm:py-1.5 hover:bg-brick-100 transition-colors whitespace-nowrap disabled:opacity-40"
                               >
                                 {retryingId === item.id ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1693,38 +1697,38 @@ const PageProductSeoPage: React.FC = () => {
         )}
 
         {/* انتخاب محصول */}
-        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 px-4 sm:px-5 py-4 border-b border-gray-100 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-sm font-black text-gray-900">
+        <section className="rounded-2xl border border-line bg-surface shadow-sm">
+          <div className="flex flex-col gap-3 px-4 sm:px-5 py-4 border-b border-line sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-sm font-semibold text-ink">
               {t("pps.chooseProducts")}
-              {counts && <span className="ms-2 text-xs font-bold text-gray-400">{t("pps.productCount", { count: counts.all })}</span>}
+              {counts && <span className="ms-2 text-xs font-medium text-muted">{t("pps.productCount", { count: counts.all })}</span>}
             </h2>
             {/* سقف «در هر نوبت» است، نه تعداد کل محصولات */}
-            <span className={`text-xs ${limitReached ? "text-amber-700 font-bold" : "text-gray-500"}`}>
+            <span className={`text-xs ${limitReached ? "text-amber-700 font-medium" : "text-stone-500"}`}>
               {t("pps.maxPerRun", { count: fa(maxSelectable) })}
             </span>
           </div>
 
           <div className="px-4 sm:px-5 pt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={t("product.picker.searchPlaceholder")}
-                className="w-full text-base sm:text-sm rounded-lg border border-gray-200 bg-white ps-9 pe-3 py-2 text-start focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB]/40"
+                className="w-full text-base sm:text-sm rounded-lg border border-line bg-surface ps-9 pe-3 py-2 text-start focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/40"
               />
             </div>
 
             {/* مرتب‌سازی */}
-            <label className="flex items-center gap-2 text-xs text-gray-500">
-              <ArrowUpDown className="w-4 h-4 shrink-0 text-gray-400" />
+            <label className="flex items-center gap-2 text-sm text-stone-500">
+              <ArrowUpDown className="w-4 h-4 shrink-0 text-muted" />
               <span className="sr-only sm:not-sr-only whitespace-nowrap">{t("pps.sortLabel")}</span>
               <select
                 value={sort}
                 onChange={(e) => onSortChange(e.target.value as PageProductSeoPickerSort)}
-                className="flex-1 sm:flex-none text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30"
+                className="flex-1 sm:flex-none text-base sm:text-sm rounded-lg border border-line bg-surface px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
               >
                 {PICKER_SORTS.map((s) => (
                   <option key={s.key} value={s.key}>
@@ -1740,15 +1744,15 @@ const PageProductSeoPage: React.FC = () => {
               onClick={toggleAllProducts}
               disabled={selectable.length === 0 || quotaExhausted}
               aria-pressed={allVisibleSelected}
-              className={`flex items-center justify-center gap-2 text-xs font-black rounded-lg border px-4 py-2.5 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                allVisibleSelected
-                  ? "border-[#5B47FB] bg-[#EFEDFF] text-[#5B47FB]"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-[#5B47FB]/40"
-              }`}
+              className={`flex items-center justify-center gap-2 text-sm font-semibold rounded-lg border px-4 py-2.5 whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+ allVisibleSelected
+ ? "border-signal bg-accent-soft text-accent"
+ : "border-line bg-surface text-stone-700 hover:border-accent/40"
+ }`}
             >
               <span
                 className={`w-4 h-4 rounded border flex items-center justify-center ${
-                  allVisibleSelected ? "bg-[#5B47FB] border-[#5B47FB] text-white" : "border-gray-300 bg-white"
+                  allVisibleSelected ? "bg-signal border-signal text-on-signal" : "border-stone-300 bg-surface"
                 }`}
               >
                 {allVisibleSelected && <Check className="w-3 h-3" strokeWidth={3} />}
@@ -1772,18 +1776,18 @@ const PageProductSeoPage: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => onFilterChange(f.key)}
-                  className={`flex items-center gap-1.5 shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`flex items-center gap-1.5 shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[#5B47FB] bg-[#5B47FB] text-white"
-                      : "border-gray-200 bg-white text-gray-600 hover:border-[#5B47FB]/40"
+                      ? "border-action bg-action text-on-action"
+                      : "border-line bg-surface text-stone-600 hover:border-accent/40"
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-white" : f.dot}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-surface" : f.dot}`} />
                   {f.label}
                   {counts && (
                     <span
                       className={`rounded-full px-1.5 min-w-[1.25rem] text-center ${
-                        active ? "bg-white/20" : "bg-gray-100 text-gray-500"
+                        active ? "bg-white/20" : "bg-stone-100 text-stone-500"
                       }`}
                     >
                       {fa(counts[f.key])}
@@ -1796,25 +1800,25 @@ const PageProductSeoPage: React.FC = () => {
 
           {/* افزودن محصولات بیشتر از سایت (فقط پلن پولی) */}
           {syncRunning && syncStatus ? (
-            <div role="status" className="mx-4 sm:mx-5 mt-3 rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF]/50 px-3 py-3">
-              <div className="flex items-center gap-2 text-sm font-black text-[#5B47FB]">
+            <div role="status" className="mx-4 sm:mx-5 mt-3 rounded-xl border border-accent/20 bg-accent-soft/50 px-3 py-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-accent">
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 {syncStatus.mode === "refresh"
                   ? t("pps.sync.refreshing")
                   : t("pps.sync.adding")}
               </div>
               {syncStatus.mode === "refresh" ? (
-                <p className="text-xs text-gray-600 mt-1.5 leading-6">
+                <p className="text-sm text-stone-600 mt-1.5 leading-6">
                   {t("pps.sync.refreshingBody")}
                 </p>
               ) : (
                 <>
-                  <p className="text-xs text-gray-600 mt-1.5 leading-6">
+                  <p className="text-sm text-stone-600 mt-1.5 leading-6">
                     {t("pps.sync.progress", { count: fa(syncStatus.count), total: fa(syncStatus.products_limit ?? 100), minutes: fa(syncStatus.remaining_minutes) })}
                   </p>
-                  <div className="mt-2 h-1.5 rounded-full bg-white overflow-hidden">
+                  <div className="mt-2 h-1.5 rounded-full bg-surface overflow-hidden">
                     <div
-                      className="h-full bg-[#5B47FB] transition-all"
+                      className="h-full bg-signal transition"
                       style={{
                         width: `${Math.min(100, Math.round((syncStatus.count / (syncStatus.products_limit || 100)) * 100))}%`,
                       }}
@@ -1825,13 +1829,13 @@ const PageProductSeoPage: React.FC = () => {
             </div>
           ) : (
           // کار ثانویه: ظاهر روشن و حاشیه‌دار، تا با «شروع بهینه‌سازی» (دکمه‌ی اصلی) اشتباه نشود
-          <div className="mx-4 sm:mx-5 mt-3 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center">
-            <label htmlFor="sync-count" className="text-xs text-gray-600 leading-6 sm:flex-1">
-              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.missingTitle")}</span>
+          <div className="mx-4 sm:mx-5 mt-3 flex flex-col gap-2 rounded-xl border border-dashed border-stone-300 bg-surface px-3 py-3 sm:flex-row sm:items-center">
+            <label htmlFor="sync-count" className="text-sm text-stone-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-semibold text-ink">{t("pps.sync.missingTitle")}</span>
               {t("pps.sync.missingBody", { min: fa(100), max: fa(syncMax) })}
-              {isFree && <span className="font-bold text-[#8B3F63]">{t("pps.sync.proOnly")}</span>}
+              {isFree && <span className="font-medium text-brick-700">{t("pps.sync.proOnly")}</span>}
               {!isFree && !syncCountValid && (
-                <span className="block font-bold text-rose-600">
+                <span className="block font-medium text-brick-600">
                   {t("pps.sync.countRange", { min: fa(100), max: fa(syncMax) })}
                 </span>
               )}
@@ -1850,17 +1854,17 @@ const PageProductSeoPage: React.FC = () => {
                 onBlur={() => setSyncCount(String(Math.min(syncMax, Math.max(100, Number(syncCount) || 100))))}
                 disabled={isFree || syncing}
                 aria-invalid={!isFree && !syncCountValid}
-                className="w-24 text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 disabled:opacity-50"
+                className="w-24 text-base sm:text-sm rounded-lg border border-line bg-surface px-2 py-2 text-center focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={requestSync}
                 disabled={syncing || (!isFree && !syncCountValid)}
-                className={`flex flex-1 sm:flex-none items-center justify-center gap-2 text-xs font-black rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
-                  isFree
-                    ? "border-[#8B3F63]/30 bg-white text-[#8B3F63] hover:bg-[#8B3F63]/5"
-                    : "border-[#5B47FB]/40 bg-white text-[#5B47FB] hover:bg-[#EFEDFF]"
-                }`}
+                className={`flex flex-1 sm:flex-none items-center justify-center gap-2 text-sm font-semibold rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
+ isFree
+ ? "border-brick-700/30 bg-surface text-brick-700 hover:bg-brick-700/5"
+ : "border-accent/40 bg-surface text-accent hover:bg-accent-soft"
+ }`}
               >
                 {syncing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1876,16 +1880,16 @@ const PageProductSeoPage: React.FC = () => {
           )}
 
           {/* نام محصول در سایت عوض شده: اطلاعات محصولات ذخیره‌شده را دوباره بخوان */}
-          <div className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center">
-            <p className="text-xs text-gray-600 leading-6 sm:flex-1">
-              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.changedTitle")}</span>
+          <div className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-stone-300 bg-surface px-3 py-3 sm:flex-row sm:items-center">
+            <p className="text-sm text-stone-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-semibold text-ink">{t("pps.sync.changedTitle")}</span>
               {t("pps.sync.changedBody")}
             </p>
             <button
               type="button"
               onClick={requestProductsRefresh}
               disabled={refreshingProducts || syncRunning}
-              className="flex items-center justify-center gap-2 text-xs font-black rounded-lg border border-[#5B47FB]/40 bg-white px-4 py-2.5 text-[#5B47FB] hover:bg-[#EFEDFF] disabled:opacity-40 whitespace-nowrap transition-colors"
+              className="flex items-center justify-center gap-2 text-sm font-semibold rounded-lg border border-accent/40 bg-surface px-4 py-2.5 text-accent hover:bg-accent-soft disabled:opacity-40 whitespace-nowrap transition-colors"
             >
               {refreshingProducts ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1902,12 +1906,12 @@ const PageProductSeoPage: React.FC = () => {
               e.preventDefault();
               importCategory();
             }}
-            className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-gray-300 bg-white px-3 py-3 sm:flex-row sm:items-center"
+            className="mx-4 sm:mx-5 mt-2 flex flex-col gap-2 rounded-xl border border-dashed border-stone-300 bg-surface px-3 py-3 sm:flex-row sm:items-center"
           >
-            <label htmlFor="category-url" className="text-xs text-gray-600 leading-6 sm:flex-1">
-              <span className="block text-[13px] font-black text-gray-800">{t("pps.sync.categoryTitle")}</span>
+            <label htmlFor="category-url" className="text-sm text-stone-600 leading-6 sm:flex-1">
+              <span className="block text-[13px] font-semibold text-ink">{t("pps.sync.categoryTitle")}</span>
               {t("pps.sync.categoryBody", { max: fa(syncMax) })}
-              {isFree && <span className="font-bold text-[#8B3F63]">{t("pps.sync.proOnly")}</span>}
+              {isFree && <span className="font-medium text-brick-700">{t("pps.sync.proOnly")}</span>}
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -1918,17 +1922,17 @@ const PageProductSeoPage: React.FC = () => {
                 value={categoryUrl}
                 onChange={(e) => setCategoryUrl(e.target.value)}
                 disabled={isFree || importingCategory}
-                className="w-full sm:w-72 text-base sm:text-sm rounded-lg border border-gray-200 bg-white px-2 py-2 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 disabled:opacity-50"
+                className="w-full sm:w-72 text-base sm:text-sm rounded-lg border border-line bg-surface px-2 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-50"
               />
               <button
                 type={isFree ? "button" : "submit"}
                 onClick={isFree ? goToPlans : undefined}
                 disabled={importingCategory || (!isFree && !categoryUrl.trim())}
-                className={`flex items-center justify-center gap-2 text-xs font-black rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
-                  isFree
-                    ? "border-[#8B3F63]/30 bg-white text-[#8B3F63] hover:bg-[#8B3F63]/5"
-                    : "border-[#5B47FB]/40 bg-white text-[#5B47FB] hover:bg-[#EFEDFF]"
-                }`}
+                className={`flex items-center justify-center gap-2 text-sm font-semibold rounded-lg border px-4 py-2.5 disabled:opacity-40 whitespace-nowrap transition-colors ${
+ isFree
+ ? "border-brick-700/30 bg-surface text-brick-700 hover:bg-brick-700/5"
+ : "border-accent/40 bg-surface text-accent hover:bg-accent-soft"
+ }`}
               >
                 {importingCategory ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1944,7 +1948,7 @@ const PageProductSeoPage: React.FC = () => {
 
           {/* پیام سقف انتخاب */}
           {limitReached && !allVisibleSelected && (
-            <div className="px-4 sm:px-5 pt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-700">
+            <div className="px-4 sm:px-5 pt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-amber-700">
               {isFree ? (
                 <>
                   <span>
@@ -1952,7 +1956,7 @@ const PageProductSeoPage: React.FC = () => {
                       ? t("pps.quota.selectionsUsed")
                       : t("pps.quota.selectMore", { count: maxSelectable })}
                   </span>
-                  <button type="button" onClick={goToPlans} className="font-black text-[#5B47FB] hover:underline">
+                  <button type="button" onClick={goToPlans} className="font-semibold text-accent hover:underline">
                     {t("pps.quota.upgradeMore")}
                   </button>
                 </>
@@ -1964,7 +1968,7 @@ const PageProductSeoPage: React.FC = () => {
 
           <div className="p-4 sm:p-5">
             {products.length === 0 && !productsLoading ? (
-              <div className="text-center text-sm text-gray-400 py-8">
+              <div className="text-center text-sm text-muted py-8">
                 {search ? (
                   t("pps.noMatches")
                 ) : counts && counts.all > 0 && filter !== "all" ? (
@@ -1975,7 +1979,7 @@ const PageProductSeoPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => onFilterChange("all")}
-                      className="font-black text-[#5B47FB] hover:underline"
+                      className="font-semibold text-accent hover:underline"
                     >
                       {t("pps.showAll")}
                     </button>
@@ -1998,29 +2002,29 @@ const PageProductSeoPage: React.FC = () => {
                       disabled={inList}
                       aria-pressed={on}
                       className={`flex items-center gap-3 rounded-xl border p-3 text-start transition-colors ${
-                        on ? "border-[#5B47FB] bg-[#EFEDFF]/60" : "border-gray-100 bg-white hover:border-[#5B47FB]/30"
+                        on ? "border-signal bg-accent-soft/60" : "border-line bg-surface hover:border-accent/30"
                       } ${locked ? "opacity-60" : ""}`}
                     >
-                      <div className="w-12 h-12 rounded-lg bg-gray-50 overflow-hidden flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-stone-50 overflow-hidden flex items-center justify-center shrink-0">
                         {p.image ? (
                           <img src={p.image} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <Package className="w-5 h-5 text-gray-300" />
+                          <Package className="w-5 h-5 text-muted" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-bold text-gray-900 truncate">{p.name}</div>
+                        <div className="text-sm font-medium text-ink truncate">{p.name}</div>
                         {p.price !== null && (
-                          <div className="text-xs text-gray-500 mt-0.5">{formatMoney(p.price, p.currency) ?? fa(p.price)}</div>
+                          <div className="text-sm text-stone-500 mt-0.5">{formatMoney(p.price, p.currency) ?? fa(p.price)}</div>
                         )}
                         {inList || p.seo_status === "in_progress" ? (
-                          <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+                          <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                             <Loader2 className="w-3 h-3" />
                             {t("pps.inReview")}
                           </span>
                         ) : (
                           p.seo_status === "optimized" && (
-                            <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[11px] font-bold text-[#5B47FB]">
+                            <span className="inline-flex items-center gap-1 mt-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                               <CheckCircle2 className="w-3 h-3" />
                               {t("pps.optimized")}
                               {p.optimized_at && ` · ${formatDate(p.optimized_at)}`}
@@ -2030,7 +2034,7 @@ const PageProductSeoPage: React.FC = () => {
                       </div>
                       <span
                         className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                          on ? "bg-[#5B47FB] border-[#5B47FB] text-white" : "border-gray-300"
+                          on ? "bg-signal border-signal text-on-signal" : "border-stone-300"
                         }`}
                       >
                         {on && <CheckCircle2 className="w-4 h-4" />}
@@ -2042,7 +2046,7 @@ const PageProductSeoPage: React.FC = () => {
             )}
 
             {productsLoading && (
-              <div className="py-4 flex justify-center text-gray-400">
+              <div className="py-4 flex justify-center text-muted">
                 <Loader2 className="w-5 h-5 animate-spin" />
               </div>
             )}
@@ -2052,7 +2056,7 @@ const PageProductSeoPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => loadProducts(productsPage + 1)}
-                  className="w-full sm:w-auto text-xs font-black text-[#5B47FB] border border-[#5B47FB]/30 bg-[#EFEDFF] rounded-lg px-4 py-2.5 hover:bg-[#DDD8FF] transition-colors"
+                  className="w-full sm:w-auto text-sm font-semibold text-accent border border-accent/30 bg-accent-soft rounded-lg px-4 py-2.5 hover:bg-accent-line transition-colors"
                 >
                   {t("pps.showMore")}
                 </button>
@@ -2061,17 +2065,17 @@ const PageProductSeoPage: React.FC = () => {
           </div>
 
           {/* دکمه‌ی اصلی صفحه؛ هنگام پیمایش فهرست، پایین صفحه می‌چسبد تا همیشه در دید باشد */}
-          <div className="sticky bottom-0 z-20 rounded-b-2xl border-t border-gray-100 bg-white/95 backdrop-blur px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-8px_rgba(0,0,0,0.12)] flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-20 rounded-b-2xl border-t border-line bg-surface/95 px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-8px_rgba(0,0,0,0.12)] flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             {selected.size === 1 && (
               <div className="w-full">
                 {promptOpen ? (
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-black text-gray-700">{t("pps.instructions.title")}</span>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-semibold text-stone-700">{t("pps.instructions.title")}</span>
                       <button
                         type="button"
                         onClick={() => { setPromptOpen(false); setCustomPrompt(""); }}
-                        className="font-bold text-gray-500 hover:underline"
+                        className="font-medium text-stone-500 hover:underline"
                       >
                         {t("pps.instructions.cancel")}
                       </button>
@@ -2083,15 +2087,15 @@ const PageProductSeoPage: React.FC = () => {
                       rows={3}
                       aria-label={t("pps.instructions.aria")}
                       placeholder={t("pps.instructions.placeholder")}
-                      className="w-full text-sm leading-7 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 focus:border-[#5B47FB]"
+                      className="w-full text-sm leading-7 border border-line rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
                     />
-                    <p className="text-[11px] text-gray-400">{t("pps.instructions.hint")}</p>
+                    <p className="text-sm text-muted">{t("pps.instructions.hint")}</p>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setPromptOpen(true)}
-                    className="flex items-center gap-1.5 text-xs font-bold text-[#5B47FB] hover:underline"
+                    className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     {t("pps.instructions.open")}
@@ -2100,11 +2104,11 @@ const PageProductSeoPage: React.FC = () => {
               </div>
             )}
             <div className="flex items-center justify-between gap-3 sm:justify-start">
-              <span className={`text-sm ${selected.size > 0 ? "font-black text-gray-900" : "text-gray-500"}`}>
+              <span className={`text-sm ${selected.size > 0 ? "font-semibold text-ink" : "text-stone-500"}`}>
                 {selected.size > 0 ? t("pps.selectedCount", { count: selected.size }) : t("pps.selectHint")}
               </span>
               {selected.size > 0 && (
-                <button type="button" onClick={clearSelection} className="text-xs font-bold text-rose-600 hover:underline">
+                <button type="button" onClick={clearSelection} className="text-sm font-medium text-brick-600 hover:underline">
                   {t("pps.clearSelection")}
                 </button>
               )}
@@ -2113,7 +2117,7 @@ const PageProductSeoPage: React.FC = () => {
               type="button"
               onClick={start}
               disabled={selected.size === 0 || starting || quotaExhausted}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-black text-white bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] rounded-xl px-6 py-3 shadow-lg shadow-[#5B47FB]/30 hover:from-[#4935E0] hover:to-[#5B47FB] disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition-all"
+              className="bg-signal hover:bg-signal-hover flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-semibold text-on-signal rounded-xl px-6 py-3 shadow-card disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed transition"
             >
               {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {selected.size > 0 ? t("pps.startCount", { count: selected.size }) : t("pps.start")}
@@ -2127,23 +2131,23 @@ const PageProductSeoPage: React.FC = () => {
         <div
           className="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         >
-          <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white shadow-xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4">
-            <h3 className="text-base font-black text-gray-900">{t("pps.bulk.confirmTitle")}</h3>
-            <p className="text-sm text-gray-600 leading-7">
+          <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-surface shadow-float p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4">
+            <h3 className="text-base font-semibold text-ink">{t("pps.bulk.confirmTitle")}</h3>
+            <p className="text-sm text-stone-600 leading-7">
               {t("pps.bulk.confirmBody", { count: bulkSelected.size })}
             </p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setBulkConfirm(false)}
-                className="w-full sm:w-auto text-sm font-black text-gray-600 border border-gray-200 rounded-lg px-5 py-3 sm:py-2.5 hover:bg-gray-50 transition-colors"
+                className="w-full sm:w-auto text-sm font-semibold text-stone-600 border border-line rounded-lg px-5 py-3 sm:py-2.5 hover:bg-stone-50 transition-colors"
               >
                 {t("common.actions.cancel")}
               </button>
               <button
                 type="button"
                 onClick={runBulk}
-                className="w-full sm:w-auto text-sm font-black text-white bg-[#5B47FB] rounded-lg px-5 py-3 sm:py-2.5 hover:bg-[#4935E0] transition-colors"
+                className="w-full sm:w-auto text-sm font-semibold text-on-action bg-action rounded-lg px-5 py-3 sm:py-2.5 hover:bg-action-hover transition-colors"
               >
                 {t("pps.bulk.confirm")}
               </button>
@@ -2157,27 +2161,27 @@ const PageProductSeoPage: React.FC = () => {
         <div
           className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center sm:p-4"
         >
-          <div className="w-full sm:max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white shadow-xl">
+          <div className="w-full sm:max-w-3xl max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-surface shadow-float">
             {detailLoading || !detail ? (
-              <div className="p-12 flex justify-center text-gray-400">
+              <div className="p-12 flex justify-center text-muted">
                 <Loader2 className="w-6 h-6 animate-spin" />
               </div>
             ) : (
               <>
-                <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-4 sm:px-6 py-4 border-b border-gray-100">
-                  <h3 className="text-base font-black text-gray-900">{t("pps.preview")}</h3>
+                <div className="sticky top-0 z-10 flex items-center justify-between bg-surface px-4 sm:px-6 py-4 border-b border-line">
+                  <h3 className="text-base font-semibold text-ink">{t("pps.preview")}</h3>
                   <button type="button" onClick={closeDetail} aria-label={t("common.actions.close")} className="p-1 -m-1">
-                    <X className="w-5 h-5 text-gray-400" />
+                    <X className="w-5 h-5 text-muted" />
                   </button>
                 </div>
 
                 <div className="p-4 sm:p-6 space-y-5">
                   {detail.missing_fields && detail.missing_fields.length > 0 && (
-                    <div className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3">
-                      <div className="text-xs font-black text-rose-600 mb-2">{t("pps.issuesFound")}</div>
+                    <div className="rounded-xl border border-brick-100 bg-brick-50 px-4 py-3">
+                      <div className="text-sm font-semibold text-brick-600 mb-2">{t("pps.issuesFound")}</div>
                       <div className="flex flex-wrap gap-2">
                         {detail.missing_fields.map((f) => (
-                          <span key={f} className="text-[11px] font-bold bg-white text-rose-600 rounded-full px-2.5 py-1">
+                          <span key={f} className="text-xs font-medium bg-surface text-brick-600 rounded-full px-2.5 py-1">
                             {t("pps.missing", { field: labelOf(f) })}
                           </span>
                         ))}
@@ -2186,9 +2190,9 @@ const PageProductSeoPage: React.FC = () => {
                   )}
 
                   {canApprove && (
-                    <div className="flex gap-3 rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF]/40 px-4 py-3">
-                      <Sparkles className="w-5 h-5 text-[#5B47FB] shrink-0" />
-                      <p className="text-sm text-gray-700 leading-6">
+                    <div className="flex gap-3 rounded-xl border border-accent/20 bg-accent-soft/40 px-4 py-3">
+                      <Sparkles className="w-5 h-5 text-accent shrink-0" />
+                      <p className="text-sm text-stone-700 leading-6">
                         {t("pps.aiNotice")}
                       </p>
                     </div>
@@ -2198,7 +2202,7 @@ const PageProductSeoPage: React.FC = () => {
                     <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                       <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
                       <div className="text-sm text-amber-800 min-w-0">
-                        <div className="font-black mb-1">{t("pps.sellerInput")}</div>
+                        <div className="font-semibold mb-1">{t("pps.sellerInput")}</div>
                         <ul className="list-disc ps-4 space-y-0.5 break-words">
                           {detail.proposed.needs_seller_input.map((n) => (
                             <li key={n}>{n}</li>
@@ -2212,11 +2216,11 @@ const PageProductSeoPage: React.FC = () => {
                     <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                       <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
                       <div className="text-sm text-amber-800 min-w-0">
-                        <div className="font-black mb-1">{t("pps.verifyNumbers")}</div>
+                        <div className="font-semibold mb-1">{t("pps.verifyNumbers")}</div>
                         <p className="leading-6 break-words">
                           {t("pps.verifyNumbersBody")}{" "}
                           {detail.proposed.unproven_numbers.map((n, i) => (
-                            <span key={n} dir="ltr" className="font-black inline-block">
+                            <span key={n} dir="ltr" className="font-semibold inline-block">
                               {n}
                               {i < detail.proposed!.unproven_numbers!.length - 1 ? "," : ""}{" "}
                             </span>
@@ -2228,17 +2232,17 @@ const PageProductSeoPage: React.FC = () => {
 
                   {/* انتخاب همه‌ی فیلدها */}
                   {canApprove && selectableFields.length > 1 && (
-                    <label className="flex items-center justify-between gap-3 rounded-xl border border-[#5B47FB]/20 bg-[#EFEDFF]/40 px-4 py-3 cursor-pointer">
+                    <label className="flex items-center justify-between gap-3 rounded-xl border border-accent/20 bg-accent-soft/40 px-4 py-3 cursor-pointer">
                       <span className="flex items-center gap-3">
                         <input
                           type="checkbox"
                           checked={allPicked}
                           onChange={toggleAllPicked}
-                          className="w-5 h-5 sm:w-4 sm:h-4 accent-[#5B47FB]"
+                          className="w-5 h-5 sm:w-4 sm:h-4 accent-signal"
                         />
-                        <span className="text-sm font-black text-gray-900">{t("pps.selectAllFields")}</span>
+                        <span className="text-sm font-semibold text-ink">{t("pps.selectAllFields")}</span>
                       </span>
-                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                      <span className="text-xs text-stone-500 whitespace-nowrap">
                         {fa(picked.size)} of {fa(selectableFields.length)}
                       </span>
                     </label>
@@ -2255,24 +2259,24 @@ const PageProductSeoPage: React.FC = () => {
                         : "";
 
                     return (
-                      <div key={field} className="rounded-xl border border-gray-100">
-                        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-50">
+                      <div key={field} className="rounded-xl border border-line">
+                        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-stone-50">
                           <label className="flex items-center gap-3 cursor-pointer min-w-0">
                             <input
                               type="checkbox"
                               checked={picked.has(field)}
                               disabled={disabled}
                               onChange={() => togglePicked(field)}
-                              className="w-5 h-5 sm:w-4 sm:h-4 accent-[#5B47FB]"
+                              className="w-5 h-5 sm:w-4 sm:h-4 accent-signal"
                             />
-                            <span className="text-sm font-black text-gray-900">{labelOf(field)}</span>
+                            <span className="text-sm font-semibold text-ink">{labelOf(field)}</span>
                             {wasEdited && (
-                              <span className="shrink-0 text-[10px] font-black bg-[#EDE3CF] text-[#B08D57] rounded-full px-2 py-0.5">
+                              <span className="shrink-0 text-xs font-semibold bg-amber-100 text-amber-600 rounded-full px-2 py-0.5">
                                 {t("pps.edited")}
                               </span>
                             )}
                             {isDirty(field) && (
-                              <span className="shrink-0 text-[10px] font-black bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">
+                              <span className="shrink-0 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">
                                 {t("pps.unsaved")}
                               </span>
                             )}
@@ -2285,7 +2289,7 @@ const PageProductSeoPage: React.FC = () => {
                                   type="button"
                                   onClick={() => revertField(field)}
                                   disabled={saving || approving}
-                                  className="flex items-center gap-1 text-[11px] font-black text-gray-500 hover:text-gray-800 disabled:opacity-40"
+                                  className="flex items-center gap-1 text-sm font-semibold text-stone-500 hover:text-ink disabled:opacity-40"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                   {t("pps.restore")}
@@ -2295,7 +2299,7 @@ const PageProductSeoPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => cancelEdit(field)}
-                                  className="text-[11px] font-black text-gray-500 hover:text-gray-800"
+                                  className="text-sm font-semibold text-stone-500 hover:text-ink"
                                 >
                                   {t("pps.cancelEdit")}
                                 </button>
@@ -2303,7 +2307,7 @@ const PageProductSeoPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => startEdit(field)}
-                                  className="flex items-center gap-1 text-[11px] font-black text-[#5B47FB] border border-[#5B47FB]/30 bg-[#EFEDFF] rounded-md px-2.5 py-1.5 hover:bg-[#DDD8FF] transition-colors"
+                                  className="flex items-center gap-1 text-sm font-semibold text-accent border border-accent/30 bg-accent-soft rounded-md px-2.5 py-1.5 hover:bg-accent-line transition-colors"
                                 >
                                   <Pencil className="w-3 h-3" />
                                   {t("analyze.idea.editShort")}
@@ -2315,9 +2319,9 @@ const PageProductSeoPage: React.FC = () => {
 
                         <div className={`p-3 sm:p-4 grid gap-3 ${current ? "md:grid-cols-2" : ""}`}>
                           {current && (
-                            <div className="rounded-lg bg-gray-50 p-3">
-                              <div className="text-[11px] font-black text-gray-400 mb-1.5">{t("pps.current")}</div>
-                              <p className="text-sm text-gray-600 whitespace-pre-wrap leading-7 break-words">{current}</p>
+                            <div className="rounded-lg bg-stone-50 p-3">
+                              <div className="text-sm font-semibold text-muted mb-1.5">{t("pps.current")}</div>
+                              <p className="text-sm text-stone-600 whitespace-pre-wrap leading-7 break-words">{current}</p>
                             </div>
                           )}
 
@@ -2328,13 +2332,13 @@ const PageProductSeoPage: React.FC = () => {
                   })}
 
                   {detail.error && (
-                    <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 break-words">
+                    <div className="rounded-xl bg-brick-50 px-4 py-3 text-sm text-brick-600 break-words">
                       {detail.error}
                     </div>
                   )}
                 </div>
 
-                <div className="sticky bottom-0 bg-white px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-gray-100 space-y-3">
+                <div className="sticky bottom-0 bg-surface px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-line space-y-3">
                   {(approveError || editError || detail.publish_error) &&
                     (() => {
                       // روی محصول منتشرشده، publish_error هشدار «فیلد ذخیره‌نشده» است، نه خطا
@@ -2345,7 +2349,7 @@ const PageProductSeoPage: React.FC = () => {
                           className={`flex gap-3 rounded-xl border px-4 py-3 text-sm ${
                             warn
                               ? "border-amber-200 bg-amber-50 text-amber-800"
-                              : "border-rose-200 bg-rose-50 text-rose-600"
+                              : "border-brick-200 bg-brick-50 text-brick-600"
                           }`}
                         >
                           <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -2354,7 +2358,7 @@ const PageProductSeoPage: React.FC = () => {
                       );
                     })()}
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-xs text-gray-500 leading-5">
+                    <span className="text-xs text-stone-500 leading-5">
                       {dirtyFields.length > 0
                         ? t("pps.unsavedHint")
                         : t("pps.approvedOnly")}
@@ -2368,7 +2372,7 @@ const PageProductSeoPage: React.FC = () => {
                               void saveEdits();
                             }}
                             disabled={saving || approving}
-                            className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-black text-[#5B47FB] border border-[#5B47FB]/30 bg-[#EFEDFF] rounded-lg px-5 py-3 sm:py-2.5 hover:bg-[#DDD8FF] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                            className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-semibold text-accent border border-accent/30 bg-accent-soft rounded-lg px-5 py-3 sm:py-2.5 hover:bg-accent-line disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                           >
                             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                             {t("pps.saveEdits", { count: dirtyFields.length })}
@@ -2378,14 +2382,14 @@ const PageProductSeoPage: React.FC = () => {
                           type="button"
                           onClick={approve}
                           disabled={picked.size === 0 || approving || saving}
-                          className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-black text-white bg-[#5B47FB] rounded-lg px-5 py-3 sm:py-2.5 hover:bg-[#4935E0] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="flex w-full sm:w-auto items-center justify-center gap-2 text-sm font-semibold text-on-signal bg-signal rounded-lg px-5 py-3 sm:py-2.5 hover:bg-signal-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           {approving && <Loader2 className="w-4 h-4 animate-spin" />}
                           {t("pps.fixOnSite")}
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs font-black text-[#5B47FB]">
+                      <span className="text-xs font-semibold text-accent">
                         {STATUS_META[detail.status].label}
                       </span>
                     )}

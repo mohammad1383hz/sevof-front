@@ -52,19 +52,19 @@ const columns = [
 
 export default function Footer() {
   return (
-    <footer className="bg-ink-900 pt-16 text-gray-400">
+    <footer className="bg-ink pt-16 text-muted">
       <div className="container-app">
         <div className="flex items-center gap-2 border-b border-white/10 pb-10">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ink-900">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ink">
             <Bot className="h-5 w-5" />
           </span>
-          <span className="text-lg font-extrabold text-white">Seobot</span>
+          <span className="text-lg font-semibold text-white">Seobot</span>
         </div>
 
         <div className="grid grid-cols-2 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((col) => (
             <div key={col.title}>
-              <h4 className="mb-4 text-sm font-bold text-white">{col.title}</h4>
+              <h4 className="mb-4 text-sm font-medium text-white">{col.title}</h4>
               <ul className="space-y-3">
                 {col.links.map((link) => (
                   <li key={link.label}>

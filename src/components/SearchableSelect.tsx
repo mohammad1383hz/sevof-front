@@ -60,16 +60,16 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
   const inputClass = `
     w-full h-9 px-3 flex items-center gap-2 rounded-lg border text-sm
-    focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
-    transition-all duration-150 bg-white
-    ${disabled ? 'border-slate-200 bg-slate-50 cursor-not-allowed' : 'border-slate-200 cursor-text'}
+    focus-within:ring-2 focus-within:ring-accent focus-within:border-accent
+    transition duration-150 bg-surface
+    ${disabled ? 'border-line bg-stone-50 cursor-not-allowed' : 'border-line cursor-text'}
   `;
 
   return (
     <div className="flex-1 min-w-[150px] relative" ref={wrapRef}>
-      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+      <label className="block text-sm font-semibold text-stone-500 mb-1">
         {label}
-        {loading && <span className="text-blue-400 font-normal ms-1">Loading...</span>}
+        {loading && <span className="text-accent-hover font-normal ms-1">Loading...</span>}
       </label>
 
       {/* Input Row */}
@@ -80,12 +80,12 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
           onFocus={() => !disabled && setOpen(true)}
           placeholder={placeholder}
           disabled={disabled}
-          className="flex-1 bg-transparent outline-none text-slate-800 placeholder-slate-400 text-sm min-w-0 disabled:cursor-not-allowed"
+          className="flex-1 bg-transparent outline-none text-ink placeholder-stone-400 text-sm min-w-0 disabled:cursor-not-allowed"
           dir="ltr"
         />
         {/* Clear */}
         {value && !disabled && (
-          <button onClick={handleClear} className="text-slate-400 hover:text-slate-600 shrink-0">
+          <button onClick={handleClear} className="text-muted hover:text-stone-600 shrink-0">
             <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
               <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
             </svg>
@@ -93,7 +93,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
         )}
         {/* Chevron */}
         <svg
-          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-muted shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
           viewBox="0 0 16 16" fill="none"
         >
           <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -102,11 +102,11 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
       {/* Dropdown */}
       {open && !disabled && (
-        <div className="absolute top-full mt-1 start-0 end-0 bg-white border border-slate-200 rounded-lg shadow-lg z-50 max-h-56 overflow-y-auto">
+        <div className="absolute top-full mt-1 start-0 end-0 bg-surface border border-line rounded-lg shadow-card z-50 max-h-56 overflow-y-auto">
           {loading ? (
-            <div className="px-3 py-3 text-sm text-blue-500 text-center">Loading...</div>
+            <div className="px-3 py-3 text-sm text-accent text-center">Loading...</div>
           ) : filtered.length === 0 ? (
-            <div className="px-3 py-3 text-sm text-slate-400 text-center">No results found</div>
+            <div className="px-3 py-3 text-sm text-muted text-center">No results found</div>
           ) : (
             filtered.map(opt => {
               const added = isAdded?.(opt.code) ?? false;
@@ -117,16 +117,16 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   className={`
                     flex items-center justify-between px-3 py-2 text-sm cursor-pointer
                     ${added
-                      ? 'text-slate-400 cursor-default'
+                      ? 'text-muted cursor-default'
                       : value?.code === opt.code
-                        ? 'bg-blue-50 text-blue-700 font-medium'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-accent-soft text-accent-hover font-medium'
+                        : 'text-stone-700 hover:bg-stone-50'
                     }
                   `}
                 >
                   <span>{opt.name}</span>
                   {added && (
-                    <span className="text-[11px] text-emerald-600">✓ Added</span>
+                    <span className="text-xs text-moss-600">✓ Added</span>
                   )}
                 </div>
               );

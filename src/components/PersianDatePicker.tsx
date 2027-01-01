@@ -88,9 +88,9 @@ const PersianDatePicker: React.FC<PersianDatePickerProps> = ({
   hasError = false,
 }) => {
   const inputClassName = [
-    'block w-full rounded-xl border bg-white px-3 py-2.5 text-start text-sm text-gray-900 shadow-sm outline-none transition',
-    'focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500',
-    hasError ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : 'border-gray-300',
+    'block w-full rounded-xl border bg-surface px-3 py-2.5 text-start text-sm text-ink shadow-sm outline-none transition',
+    'focus:border-accent-line focus:ring-2 focus:ring-signal/30 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500',
+    hasError ? 'border-brick-500 focus:border-brick-500 focus:ring-brick-500/20' : 'border-stone-300',
     className,
   ]
     .filter(Boolean)

@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Layout from "../components/Layout";
+import { getLastSite } from "../utils/lastSite";
 import { useLocation, useNavigate } from "react-router-dom";
 import { subscriptionService, discountService } from "../services/api";
 import type {
@@ -59,7 +61,7 @@ const withSecondsLeft = (discount: DiscountInfo): DiscountInfo => {
 
 const CheckIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className}>
-    <circle cx="10" cy="10" r="10" className="fill-[#EFEDFF]" />
+    <circle cx="10" cy="10" r="10" className="fill-accent-soft" />
     <path
       d="M6 10.2l2.4 2.4L14 7.4"
       stroke="currentColor"
@@ -157,14 +159,14 @@ const LowCreditBanner: React.FC<{ percentage: number; onCta: () => void }> = ({
   return (
     <div className="mb-4 flex flex-col items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-2.5 sm:items-center">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-signal-soft text-signal-text">
           <BoltIcon className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-[12.5px] font-bold text-amber-800 sm:text-[13px]">
+          <p className="text-sm font-medium text-amber-800 sm:text-[13px]">
             {t("billing.lowCredit.title")}
           </p>
-          <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-amber-700 sm:text-[11.5px]">
+          <p className="mt-0.5 text-sm font-medium leading-relaxed text-amber-700 ">
             {t("billing.lowCredit.body", { percent: formatPercent(remaining) })}
           </p>
         </div>
@@ -172,7 +174,7 @@ const LowCreditBanner: React.FC<{ percentage: number; onCta: () => void }> = ({
       <button
         type="button"
         onClick={onCta}
-        className="h-10 w-full shrink-0 rounded-xl bg-amber-600 px-4 text-[12px] font-bold text-white transition-colors hover:bg-amber-700 sm:w-auto"
+        className="h-10 w-full shrink-0 rounded-xl bg-amber-600 px-4 text-sm font-medium text-white transition-colors hover:bg-amber-700 sm:w-auto"
       >
         {t("billing.lowCredit.cta")}
       </button>
@@ -194,17 +196,17 @@ const QueuedPlanBanner: React.FC<{ planName: string; planCredit: number | null }
   planName,
   planCredit,
 }) => (
-  <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-[#5B47FB]/25 bg-[#EFEDFF] px-4 py-3.5">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#5B47FB]">
+  <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-accent/25 bg-accent-soft px-4 py-3.5">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-accent">
       <ClockIcon className="h-4 w-4" />
     </span>
-    <p className="text-[11.5px] font-semibold leading-relaxed text-[#4935E0] sm:text-[12.5px]">
+    <p className="text-sm font-semibold leading-relaxed text-accent-hover ">
       {planCredit != null
         ? tx("billing.queued.withCredits", {
-            plan: <span className="font-extrabold">{planName}</span>,
-            credits: <span className="font-extrabold">{formatNumber(planCredit)}</span>,
+            plan: <span className="font-semibold">{planName}</span>,
+            credits: <span className="font-semibold">{formatNumber(planCredit)}</span>,
           })
-        : tx("billing.queued.noCredits", { plan: <span className="font-extrabold">{planName}</span> })}
+        : tx("billing.queued.noCredits", { plan: <span className="font-semibold">{planName}</span> })}
     </p>
   </div>
 );
@@ -246,7 +248,7 @@ const PeriodSwitcher: React.FC<{
     <div
       role="radiogroup"
       aria-label={t("billing.period.label")}
-      className="grid w-full grid-cols-3 gap-1 rounded-2xl border border-[#E6E5F1] bg-white p-1 shadow-sm sm:w-auto sm:min-w-[440px]"
+      className="grid w-full grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1 shadow-sm sm:w-auto sm:min-w-[440px]"
     >
       {BILLING_PERIODS.map((months) => {
         const active = value === months;
@@ -258,31 +260,31 @@ const PeriodSwitcher: React.FC<{
             role="radio"
             aria-checked={active}
             onClick={() => onChange(months)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 transition-all duration-200 sm:py-2.5 ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2 transition duration-200 sm:py-2.5 ${
               active
-                ? "bg-[#0D0F23] text-white shadow-md"
-                : "text-[#5A5F80] hover:bg-[#F6F6FB]"
+                ? "bg-action text-on-action shadow-card"
+                : "text-muted hover:bg-canvas"
             }`}
           >
-            <span className="text-[12.5px] font-bold sm:text-[13.5px]">{periodLabel(months)}</span>
+            <span className="text-xs font-medium sm:text-sm">{periodLabel(months)}</span>
             <span
-              className={`text-[10px] font-semibold sm:text-[10.5px] ${
+              className={`text-xs font-semibold sm:text-xs ${
                 discount <= 0
-                  ? "text-[#9A9DB8]"
+                  ? "text-muted"
                   : active
-                  ? "text-[#DDBB86]"
-                  : "text-emerald-600"
+                  ? "text-on-action/80"
+                  : "text-signal-text"
               }`}
             >
               {discount > 0 ? t("billing.period.upTo", { percent: formatPercent(discount) }) : t("billing.period.noCommitment")}
             </span>
             {months === (campaignMonths ?? DEFAULT_BILLING_PERIOD) && (
               <span
-                className={`absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold text-white shadow-sm ${
-                  campaignMonths ? "bg-gradient-to-r rtl:bg-gradient-to-l from-rose-600 to-rose-500" : "bg-gradient-to-r rtl:bg-gradient-to-l from-[#B08D57] to-[#DDBB86]"
+                className={`absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${
+                  campaignMonths ? "bg-brick-600 text-white" : "bg-signal-soft text-ink"
                 }`}
               >
-                {campaignMonths ? `🔥 ${t("billing.campaign.badge")}` : t("billing.period.popular")}
+                {campaignMonths ? t("billing.campaign.badge") : t("billing.period.popular")}
               </span>
             )}
           </button>
@@ -486,28 +488,28 @@ const PlanFeatureGroupBlock: React.FC<{ group: PlanFeatureGroup; dark: boolean }
 
   const boxCls = isSeo
     ? dark
-      ? "rounded-2xl border border-[#9CC0EE]/25 bg-[#9CC0EE]/[0.07] p-3"
-      : "rounded-2xl border border-[#2B5C9E]/15 bg-[#EEF3FA] p-3"
+      ? "rounded-2xl border border-white/10 bg-white/5 p-3"
+      : "rounded-2xl border border-line bg-sunken p-3"
     : isProduct
     ? dark
-      ? "rounded-2xl border border-[#D9D4FF]/25 bg-[#D9D4FF]/[0.07] p-3"
-      : "rounded-2xl border border-[#5B47FB]/15 bg-[#F3F1FF] p-3"
+      ? "rounded-2xl border border-accent-line/25 bg-accent-line/[0.07] p-3"
+      : "rounded-2xl border border-accent/15 bg-sunken p-3"
     : "";
   const accentCls = isSeo
     ? dark
-      ? "text-[#9CC0EE]"
-      : "text-[#2B5C9E]"
+      ? "text-signal-text"
+      : "text-signal-text"
     : isProduct
     ? dark
-      ? "text-[#D9D4FF]"
-      : "text-[#5B47FB]"
+      ? "text-teal-200"
+      : "text-accent"
     : null;
-  const titleCls = accentCls ?? (dark ? "text-[#9A9DB8]" : "text-[#7D819F]");
-  const checkCls = accentCls ?? (dark ? "text-[#DDBB86]" : "text-[#5B47FB]");
+  const titleCls = accentCls ?? (dark ? "text-stone-300" : "text-muted");
+  const checkCls = accentCls ?? (dark ? "text-signal-text" : "text-accent");
 
   return (
     <div className={boxCls}>
-      <p className={`mb-2 flex items-center gap-1.5 text-[11px] font-bold ${titleCls}`}>
+      <p className={`mb-2 flex items-center gap-1.5 text-sm font-medium ${titleCls}`}>
         <GroupIcon className="h-3.5 w-3.5 shrink-0" />
         {group.title}
       </p>
@@ -520,32 +522,32 @@ const PlanFeatureGroupBlock: React.FC<{ group: PlanFeatureGroup; dark: boolean }
                 <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${checkCls}`} />
               ) : (
                 <MinusIcon
-                  className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-[#6C7193]" : "text-[#B6B8CE]"}`}
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-stone-300" : "text-muted"}`}
                 />
               )}
               <span className="flex flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`text-[12.5px] font-medium leading-snug ${
+                    className={`text-sm font-medium leading-snug ${
                       !included
                         ? dark
-                          ? "text-[#6C7193] line-through decoration-1"
-                          : "text-[#A5ACA7] line-through decoration-1"
+                          ? "text-stone-400 line-through decoration-1"
+                          : "text-muted line-through decoration-1"
                         : dark
-                        ? "text-[#EDE9DE]"
-                        : "text-[#31392F]"
+                        ? "text-stone-200"
+                        : "text-stone-800"
                     }`}
                   >
                     {item.text}
                   </span>
                   {item.badge && included && (
-                    <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+                    <span className="rounded-full bg-signal-soft px-1.5 py-0.5 text-xs font-medium leading-none text-signal-text">
                       {item.badge}
                     </span>
                   )}
                 </span>
                 {item.note && included && (
-                  <span className={`text-[10.5px] font-medium ${dark ? "text-[#9A9DB8]" : "text-[#7D819F]"}`}>
+                  <span className={`text-xs font-medium ${dark ? "text-stone-300" : "text-muted"}`}>
                     {item.note}
                   </span>
                 )}
@@ -598,19 +600,19 @@ const SampleProductRow: React.FC<{ fixed: boolean }> = ({ fixed }) => (
   <div className="mb-2.5 flex items-center justify-between gap-2">
     <div className="flex min-w-0 items-center gap-2.5">
       <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white ring-1 ring-[#E6E5F1] ${
-          fixed ? "text-[#5B47FB]" : "text-[#5B47FB]"
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface ring-1 ring-line ${
+          fixed ? "text-accent" : "text-accent"
         }`}
       >
         <BagIcon className="h-[18px] w-[18px]" />
       </span>
-      <span className="truncate text-[12.5px] font-bold text-[#0D0F23]">
+      <span className="truncate text-xs font-medium text-ink">
         {t("billing.productSeo.sampleProduct")}
       </span>
     </div>
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-        fixed ? "bg-[#5B47FB] text-white" : "bg-rose-100 text-rose-600"
+      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+        fixed ? "bg-action text-on-action" : "bg-brick-100 text-brick-600"
       }`}
     >
       {fixed ? t("billing.productSeo.published") : t("billing.productSeo.issues", { count: sampleFixes().length })}
@@ -621,28 +623,28 @@ const SampleProductRow: React.FC<{ fixed: boolean }> = ({ fixed }) => (
 const ProductSeoShowcase: React.FC = () => (
   <section className="mt-10 sm:mt-14" aria-labelledby="product-seo-title">
     <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F1FF] px-3 py-1 text-[11px] font-bold text-[#5B47FB]">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-signal-soft px-3 py-1 text-xs font-medium text-accent">
         <BagIcon className="h-3.5 w-3.5" />
         {t("billing.groups.product")}
       </span>
-      <h2 id="product-seo-title" className="mt-3 text-lg font-bold text-[#0D0F23] sm:text-2xl">
+      <h2 id="product-seo-title" className="mt-3 text-lg font-medium text-ink sm:text-2xl">
         {t("billing.productSeo.title")}
       </h2>
-      <p className="mt-1.5 text-[12px] leading-relaxed text-[#7D819F] sm:text-sm">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted ">
         {t("billing.productSeo.body")}
       </p>
     </div>
 
     <div className="grid gap-4 md:grid-cols-2 md:gap-5">
       {/* نمونه‌ی قبل و بعد */}
-      <figure className="rounded-3xl border border-[#E6E5F1] bg-white p-4 shadow-sm sm:p-5">
-        <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-3.5">
+      <figure className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
+        <div className="rounded-2xl border border-brick-100 bg-brick-50/50 p-3.5">
           <SampleProductRow fixed={false} />
           <div className="flex flex-wrap gap-1.5">
             {sampleFixes().map(({ before }) => (
               <span
                 key={before}
-                className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-rose-600 ring-1 ring-rose-100"
+                className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-brick-600 ring-1 ring-brick-100"
               >
                 {before}
               </span>
@@ -650,7 +652,7 @@ const ProductSeoShowcase: React.FC = () => (
           </div>
         </div>
 
-        <div className="flex justify-center py-2 text-[#B6B8CE]" aria-hidden="true">
+        <div className="flex justify-center py-2 text-stone-400" aria-hidden="true">
           <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">
             <path
               d="M10 4v12M5.5 11.5L10 16l4.5-4.5"
@@ -662,19 +664,19 @@ const ProductSeoShowcase: React.FC = () => (
           </svg>
         </div>
 
-        <div className="rounded-2xl border border-[#5B47FB]/20 bg-[#EFEDFF]/60 p-3.5">
+        <div className="rounded-2xl border border-accent/20 bg-accent-soft/60 p-3.5">
           <SampleProductRow fixed />
           <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             {sampleFixes().map(({ after }) => (
-              <li key={after} className="flex items-center gap-1.5 text-[11px] font-medium text-[#4935E0]">
-                <CheckIcon className="h-3.5 w-3.5 shrink-0 text-[#5B47FB]" />
+              <li key={after} className="flex items-center gap-1.5 text-sm font-medium text-accent-hover">
+                <CheckIcon className="h-3.5 w-3.5 shrink-0 text-accent" />
                 {after}
               </li>
             ))}
           </ul>
         </div>
 
-        <figcaption className="mt-3 text-center text-[10.5px] font-medium text-[#9A9DB8]">
+        <figcaption className="mt-3 text-center text-xs font-medium text-muted">
           {t("billing.productSeo.caption")}
         </figcaption>
       </figure>
@@ -685,32 +687,32 @@ const ProductSeoShowcase: React.FC = () => (
           {productSteps().map((step, i) => (
             <li
               key={step.title}
-              className="flex items-start gap-3 rounded-2xl border border-[#E6E5F1] bg-white px-4 py-3"
+              className="flex items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3F1FF] text-[12px] font-extrabold text-[#5B47FB]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-signal-soft text-xs font-semibold text-signal-text">
                 {formatNumber(i + 1)}
               </span>
               <div>
-                <p className="text-[13px] font-bold text-[#0D0F23]">{step.title}</p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#6C7193]">{step.text}</p>
+                <p className="text-[13px] font-medium text-ink">{step.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-muted">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="rounded-2xl border border-[#E6E5F1] bg-white px-4 py-3.5">
-          <p className="mb-2 text-[12px] font-bold text-[#0D0F23]">{t("billing.productSeo.whatFixed")}</p>
+        <div className="rounded-2xl border border-line bg-surface px-4 py-3.5">
+          <p className="mb-2 text-sm font-medium text-ink">{t("billing.productSeo.whatFixed")}</p>
           <div className="flex flex-wrap gap-1.5">
             {productFixFields().map((field) => (
               <span
                 key={field}
-                className="rounded-full bg-[#F7F7FC] px-2.5 py-1 text-[11px] font-medium text-[#3B3F5C]"
+                className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-soft"
               >
                 {field}
               </span>
             ))}
           </div>
-          <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#9A9DB8]">
+          <p className="mt-2.5 text-sm leading-relaxed text-muted">
             {t("billing.productSeo.approval")}
           </p>
         </div>
@@ -750,10 +752,10 @@ const FaqSection: React.FC = () => {
   return (
     <div className="mx-auto max-w-3xl px-0 py-10 sm:py-14">
       <div className="mb-6 text-center sm:mb-8">
-        <h2 className="text-lg font-bold text-[#0D0F23] sm:text-2xl">
+        <h2 className="text-lg font-medium text-ink sm:text-2xl">
           {t("billing.faq.title")}
         </h2>
-        <p className="mt-1.5 text-[12px] font-normal text-[#8A948E] sm:text-sm">
+        <p className="mt-1.5 text-sm font-normal text-stone-500 ">
           {t("billing.faq.subtitle")}
         </p>
       </div>
@@ -764,8 +766,8 @@ const FaqSection: React.FC = () => {
           return (
             <div
               key={index}
-              className={`overflow-hidden rounded-2xl border bg-white transition-colors ${
-                isOpen ? "border-[#5B47FB]/40" : "border-[#E6E5F1]"
+              className={`overflow-hidden rounded-2xl border bg-surface transition-colors ${
+                isOpen ? "border-accent/40" : "border-line"
               }`}
             >
               <button
@@ -776,14 +778,14 @@ const FaqSection: React.FC = () => {
               >
                 <span
                   className={`text-[13px] font-semibold leading-snug sm:text-[15px] ${
-                    isOpen ? "text-[#5B47FB]" : "text-[#0D0F23]"
+                    isOpen ? "text-accent" : "text-ink"
                   }`}
                 >
                   {item.question}
                 </span>
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                    isOpen ? "bg-[#EFEDFF] text-[#5B47FB]" : "bg-[#F3F3FA] text-[#7D819F]"
+                    isOpen ? "bg-accent-soft text-accent" : "bg-sunken text-muted"
                   }`}
                 >
                   <ChevronIcon open={isOpen} />
@@ -791,12 +793,12 @@ const FaqSection: React.FC = () => {
               </button>
 
               <div
-                className={`grid transition-all duration-200 ease-in-out ${
+                className={`grid transition duration-200 ease-in-out ${
                   isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                 }`}
               >
                 <div className="overflow-hidden">
-                  <p className="px-4 pb-4 text-[12.5px] font-normal leading-relaxed text-[#6C7193] sm:px-5 sm:pb-5 sm:text-[13.5px]">
+                  <p className="px-4 pb-4 text-sm font-normal leading-relaxed text-muted sm:px-5 sm:pb-5 ">
                     {item.answer}
                   </p>
                 </div>
@@ -855,25 +857,25 @@ const DiscountCodeModal: React.FC<DiscountCodeModalProps> = ({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
+        className="w-full max-w-sm rounded-t-3xl bg-surface p-5 shadow-float sm:rounded-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-[15px] font-bold text-[#0D0F23] sm:text-base">
+          <h3 className="text-[15px] font-medium text-ink sm:text-base">
             {t("billing.discountModal.title")}
           </h3>
           <button
             type="button"
             onClick={onCancel}
             aria-label={t("common.actions.close")}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F3F3FA] text-[#7D819F] transition-colors hover:bg-[#E6E5F1]"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-sunken text-muted transition-colors hover:bg-line"
           >
             <CloseIcon className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <p className="mb-4 text-[12px] font-medium leading-relaxed text-[#6C7193]">
-          {tx("billing.discountModal.body", { plan: <span className="font-bold text-[#0D0F23]">{planName}</span> })}
+        <p className="mb-4 text-sm font-medium leading-relaxed text-muted">
+          {tx("billing.discountModal.body", { plan: <span className="font-medium text-ink">{planName}</span> })}
         </p>
 
         <div className="mb-2 flex items-center gap-2">
@@ -884,47 +886,47 @@ const DiscountCodeModal: React.FC<DiscountCodeModalProps> = ({
             placeholder={t("billing.discountModal.placeholder")}
             dir="ltr"
             autoFocus
-            className="h-11 flex-1 rounded-xl border border-[#E4E5F0] bg-[#F7F7FC] px-3 text-start text-[13px] font-semibold tracking-wide text-[#0D0F23] outline-none focus:border-[#5B47FB]"
+            className="h-11 flex-1 rounded-xl border border-line bg-canvas px-3 text-start text-[13px] font-semibold text-ink outline-none focus:border-accent"
           />
           <button
             type="button"
             onClick={onApply}
             disabled={submitting}
-            className="h-11 shrink-0 rounded-xl bg-[#0D0F23] px-4 text-[12.5px] font-bold text-white transition-colors hover:bg-[#0A0B1E] disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 shrink-0 rounded-xl bg-action px-4 text-sm font-medium text-on-action transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("billing.discountModal.apply")}
           </button>
         </div>
 
         {error && (
-          <p className="mb-2 text-[11.5px] font-medium text-rose-600">{error}</p>
+          <p className="mb-2 text-sm font-medium text-brick-600">{error}</p>
         )}
         {applied && !error && (
-          <p className="mb-2 flex items-center gap-1 text-[11.5px] font-semibold text-[#5B47FB]">
-            <CheckIcon className="h-3.5 w-3.5 text-[#5B47FB]" />
+          <p className="mb-2 flex items-center gap-1 text-sm font-semibold text-accent">
+            <CheckIcon className="h-3.5 w-3.5 text-accent" />
             {t("billing.discountModal.applied")}
           </p>
         )}
 
-        <div className="mb-2 mt-3 flex items-center justify-between rounded-2xl bg-[#F7F7FC] px-4 py-3">
-          <span className="text-[11.5px] font-medium text-[#6C7193]">
+        <div className="mb-2 mt-3 flex items-center justify-between rounded-2xl bg-canvas px-4 py-3">
+          <span className="text-xs font-medium text-muted">
             {t("billing.discountModal.planPrice", { plan: planName })}
           </span>
           <div className="flex flex-col items-end gap-0.5">
             {applied && (
-              <span className="text-[11px] font-medium text-[#9A9DB8] line-through">
+              <span className="text-xs font-medium text-muted line-through">
                 {money(priceAmount)}
               </span>
             )}
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[16px] font-extrabold text-[#0D0F23]">
+              <span className="text-[16px] font-semibold text-ink">
                 {priceNumber(discountedPriceAmount)}
               </span>
-              <span className="text-[11px] font-medium text-[#6C7193]">{PRICE_CURRENCY}</span>
+              <span className="text-xs font-medium text-muted">{PRICE_CURRENCY}</span>
             </div>
           </div>
         </div>
-        <p className="mb-5 text-[10.5px] font-normal leading-relaxed text-[#9A9DB8]">
+        <p className="mb-5 text-sm font-normal leading-relaxed text-muted">
           {t("billing.discountModal.finalNote")}
         </p>
 
@@ -932,7 +934,7 @@ const DiscountCodeModal: React.FC<DiscountCodeModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="h-11 flex-1 rounded-xl border border-[#E4E5F0] bg-white text-[12.5px] font-bold text-[#3B3F5C] transition-colors hover:bg-[#F3F3FA]"
+            className="h-11 flex-1 rounded-xl border border-line bg-surface text-sm font-medium text-ink-soft transition-colors hover:bg-sunken"
           >
             {t("common.actions.cancel")}
           </button>
@@ -940,13 +942,13 @@ const DiscountCodeModal: React.FC<DiscountCodeModalProps> = ({
             type="button"
             onClick={onConfirmPayment}
             disabled={submitting}
-            className="h-11 flex-[2] rounded-xl bg-[#5B47FB] text-[13px] font-bold text-white transition-colors hover:bg-[#4935E0] disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-11 flex-[2] rounded-xl bg-signal text-[13px] font-medium text-on-signal transition-colors hover:bg-signal-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? t("billing.discountModal.redirecting") : t("billing.discountModal.toPayment")}
           </button>
         </div>
 
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-[#9A9DB8]">
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-medium text-muted">
         </p>
       </div>
     </div>
@@ -960,19 +962,19 @@ const FALLBACK_BACK_PATH = "/dashboard";
 /** ورود به «کسب درآمد با معرفی»: فقط از صفحه‌ی پلن‌ها (در منوی اصلی نیست). */
 const ReferralCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => (
   <section aria-labelledby="referral-card-title" className="mt-10 sm:mt-14">
-    <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="bg-night theme-dark flex flex-col gap-4 rounded-2xl p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="min-w-0">
-        <h2 id="referral-card-title" className="text-base font-extrabold sm:text-lg">
+        <h2 id="referral-card-title" className="text-base font-semibold sm:text-lg">
           {t("billing.referral.title")}
         </h2>
-        <p className="mt-1.5 text-[12px] leading-6 text-white/85 sm:text-[13px]">
+        <p className="mt-1.5 text-sm leading-6 text-white/85 sm:text-[13px]">
           {t("billing.referral.body")}
         </p>
       </div>
       <button
         type="button"
         onClick={onOpen}
-        className="shrink-0 rounded-xl bg-white px-5 py-2.5 text-[13px] font-extrabold text-[#4935E0] shadow-sm transition-colors hover:bg-[#F3F3FA]"
+        className="shrink-0 press rounded-xl border border-white/25 px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-white/10"
       >
         {t("billing.referral.cta")}
       </button>
@@ -1249,9 +1251,9 @@ const SubscriptionPage: React.FC = () => {
     return result;
   }, [plans]);
 
-  // Active sale campaign from the server; without one, the standing offer card shows the 6-month plan
+  // Active sale campaign from the server
   const campaign = supportsPeriods ? plans.find((p) => p.campaign)?.campaign ?? null : null;
-  const campaignDeals = (supportsPeriods ? campaign?.months ?? [DEFAULT_BILLING_PERIOD] : [])
+  const campaignDeals = (supportsPeriods ? campaign?.months ?? [] : [])
     .filter((m) => BILLING_PERIODS.includes(m) && (bestDiscount[m] ?? 0) > 0)
     .map((m) => ({ months: m, discount: bestDiscount[m] }))
     .sort((a, b) => b.discount - a.discount || b.months - a.months);
@@ -1283,14 +1285,15 @@ const SubscriptionPage: React.FC = () => {
   const queuedPeriodMonths = (usage as { queued_period_months?: number | null } | null)?.queued_period_months;
 
   return (
-    <div className="min-h-screen bg-[#F6F6FB] pb-6">
+    <Layout activeView="plans" onChangeView={() => {}} siteId={getLastSite()}>
+    <div className="bg-canvas pb-6">
       {/* هدر بازگشت */}
-      <div className="sticky top-0 z-20 border-b border-[#E6E5F1] bg-[#F6F6FB]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center px-4 py-2">
+      <div>
+        <div className="mx-auto flex max-w-5xl items-center px-3 pt-3 sm:px-4 sm:pt-4">
           <button
             type="button"
             onClick={handleBack}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E5F0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3B3F5C] shadow-sm transition-colors hover:bg-[#F3F3FA] sm:px-3.5 sm:py-2 sm:text-[13px]"
+            className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft shadow-sm transition-colors hover:bg-sunken sm:px-3.5 sm:py-2 sm:text-[13px]"
           >
             <ArrowRightIcon />
             {t("common.actions.back")}
@@ -1299,28 +1302,28 @@ const SubscriptionPage: React.FC = () => {
       </div>
 
       {/* Hero */}
-      <div className="mx-auto max-w-5xl px-4 pb-4 pt-6 text-center sm:pt-9">
-        <h1 className="text-lg font-extrabold text-[#0D0F23] sm:text-2xl">
+      <div className="mx-auto max-w-5xl px-4 pb-6 pt-6 text-center sm:pt-10">
+        <h1 className="text-balance text-3xl font-semibold text-ink sm:text-5xl sm:tracking-tight">
           {t("billing.hero.title")}
         </h1>
-        <p className="mx-auto mt-2 max-w-lg text-[12px] font-normal leading-relaxed text-[#7D819F] sm:text-[14px]">
+        <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
           {t("billing.hero.subtitle")}
         </p>
 
         <TrustStrip />
 
         {redirectReason && (
-          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-medium text-amber-700 sm:text-[12px]">
+          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-sm font-medium text-amber-700 ">
             {redirectReason}
           </div>
         )}
         {error && (
-          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-[11px] font-medium text-rose-600 sm:text-[12px]">
+          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-brick-200 bg-brick-50 px-3.5 py-2 text-sm font-medium text-brick-600 ">
             {error}
           </div>
         )}
         {successMsg && (
-          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-[#5B47FB]/30 bg-[#EFEDFF] px-3.5 py-2 text-[11px] font-medium text-[#4935E0] sm:text-[12px]">
+          <div className="mx-auto mt-3 max-w-lg rounded-xl border border-accent/30 bg-accent-soft px-3.5 py-2 text-sm font-medium text-accent-hover ">
             {successMsg}
           </div>
         )}
@@ -1329,7 +1332,7 @@ const SubscriptionPage: React.FC = () => {
       <div className="mx-auto max-w-5xl px-4">
         {!loading && campaign?.code && <CampaignCodeCard code={campaign.code} />}
 
-        {!loading && campaignMonths && (
+        {!loading && campaign && campaignMonths && (
           <CampaignBanner
             campaign={campaign}
             deals={campaignDeals}
@@ -1373,7 +1376,7 @@ const SubscriptionPage: React.FC = () => {
         {loading ? (
           <div className="mx-auto flex max-w-4xl flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-5">
             {[0, 1].map((i) => (
-              <div key={i} className="h-64 animate-pulse rounded-3xl bg-white/70 sm:h-[420px]" />
+              <div key={i} className="h-64 animate-pulse rounded-2xl bg-surface/70 sm:h-[420px]" />
             ))}
           </div>
         ) : (
@@ -1434,15 +1437,15 @@ const SubscriptionPage: React.FC = () => {
               return (
                 <div
                   key={plan.id}
-                  className={`flex flex-col overflow-hidden rounded-3xl transition-shadow duration-200 ${
+                  className={`flex flex-col overflow-hidden rounded-2xl transition-shadow duration-200 ${
                     cfg.highlight
-                      ? "border-2 border-[#B08D57] bg-[#0D0F23] shadow-xl sm:shadow-2xl"
-                      : "border border-[#E6E5F1] bg-white shadow-sm hover:shadow-md"
+                      ? "bg-night theme-dark shadow-float"
+                      : "border border-line bg-surface shadow-sm hover:shadow-card"
                   }`}
                 >
                   {cfg.highlight && (
-                    <div className="flex items-center justify-center gap-1.5 bg-gradient-to-r rtl:bg-gradient-to-l from-[#B08D57] to-[#DDBB86] px-4 py-1.5 text-[11px] font-bold text-white sm:text-[12px]">
-                      ⭐ {cfg.badge}
+                    <div className="bg-signal flex items-center justify-center gap-1.5 px-4 py-1.5 text-sm font-medium text-on-signal">
+                      {cfg.badge}
                     </div>
                   )}
 
@@ -1450,20 +1453,20 @@ const SubscriptionPage: React.FC = () => {
                     {/* نام پلن + وضعیت (فعلی / در صف / تخفیف) در یک ردیف تمیز */}
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <h3
-                        className={`text-[15px] font-bold sm:text-base ${
-                          cfg.highlight ? "text-[#F6F6FB]" : "text-[#0D0F23]"
+                        className={`text-[15px] font-medium sm:text-base ${
+                          cfg.highlight ? "text-white" : "text-ink"
                         }`}
                       >
                         {plan.name}
                       </h3>
                       {(isCurrent || isQueuedPlan || hasDiscount) && (
                         <span
-                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold text-white ${
+                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
                             isCurrent
-                              ? "bg-[#5B47FB]"
+                              ? "bg-signal text-on-signal"
                               : isQueuedPlan
-                              ? "bg-[#B08D57]"
-                              : "bg-rose-500"
+                              ? "bg-amber-600 text-white"
+                              : "bg-signal text-on-signal"
                           }`}
                         >
                           {isCurrent
@@ -1477,9 +1480,9 @@ const SubscriptionPage: React.FC = () => {
 
                     {cfg.tagline && (
                       <p
-                        className={`-mt-1.5 mb-3 text-[11.5px] font-medium leading-relaxed ${
-                          cfg.highlight ? "text-[#9A9DB8]" : "text-[#7D819F]"
-                        }`}
+                        className={`-mt-1.5 mb-3 text-sm font-medium leading-relaxed ${
+ cfg.highlight ? "text-stone-400" : "text-muted"
+ }`}
                       >
                         {cfg.tagline}
                       </p>
@@ -1488,8 +1491,8 @@ const SubscriptionPage: React.FC = () => {
                     <div className="mb-4 flex flex-col items-center text-center">
                       {hasDiscount && (
                         <span
-                          className={`text-[11px] font-medium line-through ${
-                            cfg.highlight ? "text-[#8B958F]" : "text-[#9A9DB8]"
+                          className={`text-xs font-medium line-through ${
+                            cfg.highlight ? "text-stone-400" : "text-muted"
                           }`}
                         >
                           {money(originalPriceAmount)}
@@ -1497,16 +1500,16 @@ const SubscriptionPage: React.FC = () => {
                       )}
                       <div className="flex items-baseline gap-1.5">
                         <span
-                          className={`text-[28px] font-extrabold leading-none sm:text-[30px] ${
-                            cfg.highlight ? "text-[#F6F6FB]" : "text-[#0D0F23]"
+                          className={`text-[28px] font-semibold leading-none sm:text-[30px] ${
+                            cfg.highlight ? "text-white" : "text-ink"
                           }`}
                         >
                           {isFreeDisplay ? t("billing.price.free") : priceNumber(finalPriceAmount)}
                         </span>
                         {!isFreeDisplay && (
                           <span
-                            className={`text-[12px] font-medium ${
-                              cfg.highlight ? "text-[#C9CBDD]" : "text-[#6C7193]"
+                            className={`text-xs font-medium ${
+                              cfg.highlight ? "text-stone-300" : "text-muted"
                             }`}
                           >
                             {PRICE_CURRENCY}
@@ -1514,27 +1517,27 @@ const SubscriptionPage: React.FC = () => {
                         )}
                       </div>
                       <span
-                        className={`mt-1 text-[11px] font-medium ${
-                          cfg.highlight ? "text-[#9A9DB8]" : "text-[#9A9DB8]"
+                        className={`mt-1 text-xs font-medium ${
+                          cfg.highlight ? "text-stone-400" : "text-muted"
                         }`}
                       >
                         {isFreeDisplay ? cfg.period : isMultiMonth ? t("billing.plans.perMonthEquivalent") : cfg.period}
                       </span>
                       {!isFreeDisplay && isMultiMonth && (
                         <div
-                          className={`mt-2.5 w-full rounded-xl px-3 py-2 text-[11px] font-medium leading-relaxed ${
-                            cfg.highlight ? "bg-white/[0.06] text-[#C9CBDD]" : "bg-[#F7F7FC] text-[#5A5F80]"
-                          }`}
+                          className={`mt-2.5 w-full rounded-xl px-3 py-2 text-sm font-medium leading-relaxed ${
+ cfg.highlight ? "bg-white/[0.06] text-stone-300" : "bg-canvas text-muted"
+ }`}
                         >
                           {tx("billing.period.payOnce", {
                             amount: (
-                              <span className={`font-extrabold ${cfg.highlight ? "text-[#F6F6FB]" : "text-[#0D0F23]"}`}>
+                              <span className={`font-semibold ${cfg.highlight ? "text-white" : "text-ink"}`}>
                                 {money(totalPriceAmount)}
                               </span>
                             ),
                           }, { months: period.months })}
                           {savingAmount > 0 && (
-                            <span className={`block font-bold ${cfg.highlight ? "text-[#DDBB86]" : "text-emerald-600"}`}>
+                            <span className={`block font-medium ${cfg.highlight ? "text-signal-text" : "text-ink"}`}>
                               {t("billing.period.saving", { amount: money(savingAmount) })}
                             </span>
                           )}
@@ -1546,29 +1549,29 @@ const SubscriptionPage: React.FC = () => {
                     {cfg.articles && (
                       <div
                         className={`mb-4 flex flex-col items-center rounded-2xl px-4 py-3.5 text-center ${
-                          cfg.highlight ? "bg-white/[0.06]" : "bg-[#F3F1FF]"
+                          cfg.highlight ? "bg-white/[0.06]" : "bg-sunken"
                         }`}
                       >
                         <div className="flex items-baseline gap-1.5">
                           <span
-                            className={`text-[32px] font-black leading-none ${
-                              cfg.highlight ? "text-[#DDBB86]" : "text-[#5B47FB]"
+                            className={`text-[32px] font-semibold leading-none ${
+                              cfg.highlight ? "text-signal-text" : "text-accent"
                             }`}
                           >
                             {formatNumber(cfg.articles.once ? cfg.articles.perMonth : cfg.articles.perMonth * period.months)}
                           </span>
-                          <span className={`text-[15px] font-bold ${cfg.highlight ? "text-[#F6F6FB]" : "text-[#0D0F23]"}`}>
+                          <span className={`text-[15px] font-medium ${cfg.highlight ? "text-white" : "text-ink"}`}>
                             {t("billing.plans.articlesWord", { count: cfg.articles.once ? cfg.articles.perMonth : cfg.articles.perMonth * period.months })}
                           </span>
                         </div>
-                        <span className={`mt-1 text-[12px] font-semibold ${cfg.highlight ? "text-[#C9CBDD]" : "text-[#3B3F5C]"}`}>
+                        <span className={`mt-1 text-xs font-semibold ${cfg.highlight ? "text-stone-300" : "text-ink-soft"}`}>
                           {tx(cfg.articles.once ? "billing.plans.withModel" : "billing.plans.withProModel", {
                             model: <span dir="ltr">{cfg.articles.model}</span>,
                           })}
                         </span>
                         <span
-                          className={`mt-2 rounded-full px-3 py-0.5 text-[11px] font-bold ${
-                            cfg.highlight ? "bg-white/10 text-[#F6F6FB]" : "bg-white text-[#5B47FB]"
+                          className={`mt-2 rounded-full px-3 py-0.5 text-xs font-medium ${
+                            cfg.highlight ? "bg-white/10 text-white" : "bg-surface text-accent"
                           }`}
                         >
                           {cfg.articles.once
@@ -1580,7 +1583,7 @@ const SubscriptionPage: React.FC = () => {
                             : t("billing.plans.everyMonth")}
                         </span>
                         {!plan.is_free && period.credit > 0 && (
-                          <span className={`mt-2 text-[11px] font-medium ${cfg.highlight ? "text-[#9A9DB8]" : "text-[#6C7193]"}`}>
+                          <span className={`mt-2 text-xs font-medium ${cfg.highlight ? "text-ink-soft" : "text-muted"}`}>
                             {t("billing.plans.creditsIncluded", { credits: formatNumber(period.credit) })}
                           </span>
                         )}
@@ -1590,9 +1593,9 @@ const SubscriptionPage: React.FC = () => {
                     <div className="mb-4 flex flex-1 flex-col gap-3 text-start">
                       {cfg.allFeatures && (
                         <p
-                          className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold ${
-                            cfg.highlight ? "bg-[#DDBB86]/15 text-[#F0D9A8]" : "bg-[#EFEDFF] text-[#4935E0]"
-                          }`}
+                          className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium ${
+ cfg.highlight ? "bg-white/10 text-white" : "bg-accent-soft text-accent-hover"
+ }`}
                         >
                           <CheckIcon className="h-4 w-4 shrink-0" />
                           {t("billing.plans.allFeatures")}
@@ -1625,10 +1628,10 @@ const SubscriptionPage: React.FC = () => {
                           : undefined
                       }
                       onClick={() => handleStartClick(plan)}
-                      className={`flex h-11 w-full items-center justify-center rounded-xl text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`flex h-11 w-full items-center justify-center rounded-xl text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                         cfg.highlight
-                          ? "bg-gradient-to-r rtl:bg-gradient-to-l from-[#B08D57] to-[#DDBB86] text-white hover:opacity-90"
-                          : "bg-[#5B47FB] text-white hover:bg-[#4935E0]"
+                          ? "bg-signal text-on-signal hover:bg-signal-hover"
+                          : "bg-action text-on-action hover:bg-action-hover"
                       }`}
                     >
                       {buttonLabel}
@@ -1642,12 +1645,12 @@ const SubscriptionPage: React.FC = () => {
 
         {/* وضعیت فعلی اشتراک */}
         {!loading && active && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6E5F1] bg-white px-4 py-3">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-[#5A5F80] sm:text-[12px]">
-              <span className="font-bold text-[#0D0F23]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted ">
+              <span className="font-medium text-ink">
                 {active.plan_name}
                 {!active.is_free && (
-                  <span className="mx-1.5 rounded-full bg-[#EFEDFF] px-2 py-0.5 text-[10px] font-bold text-[#4935E0]">
+                  <span className="mx-1.5 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-hover">
                     {periodLabel(activePeriodMonths)}
                   </span>
                 )}
@@ -1655,22 +1658,22 @@ const SubscriptionPage: React.FC = () => {
               <span>
                 · {formatNumber(active.remaining_credit)}
                 {hasQueuedSubscription && queuedPlanCredit != null && (
-                  <span className="text-[#5B47FB]"> (+{formatNumber(queuedPlanCredit)})</span>
+                  <span className="text-accent"> (+{formatNumber(queuedPlanCredit)})</span>
                 )}{" "}
                 {t("billing.usage.remaining", { percent: formatPercent(displayedCreditUsagePercentage) })}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#F3F3FA]">
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-sunken">
                 <div
                   className={`h-full rounded-full ${
-                    displayedCreditUsagePercentage >= 90 ? "bg-rose-500" : "bg-[#5B47FB]"
+                    displayedCreditUsagePercentage >= 90 ? "bg-brick-600" : "bg-signal"
                   }`}
                   style={{ width: `${Math.min(displayedCreditUsagePercentage, 100)}%` }}
                 />
               </div>
               {active.ends_at && (
-                <span className="text-[10px] font-medium text-[#9A9DB8]">
+                <span className="text-xs font-medium text-muted">
                   {t("billing.usage.until", { date: formatDate(active.ends_at) })}
                 </span>
               )}
@@ -1710,6 +1713,7 @@ const SubscriptionPage: React.FC = () => {
         />
       )}
     </div>
+    </Layout>
   );
 };
 

@@ -61,16 +61,16 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-full border border-[#E4E5F0] bg-[#F3F2FB] px-2.5 py-1 text-[10px] font-bold text-[#5A5F80] transition-colors hover:bg-[#F6F6FB]"
+        className="flex items-center gap-1.5 rounded-full border border-line bg-sunken px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-canvas"
       >
-        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gradient-to-br rtl:bg-gradient-to-bl from-[#5B47FB] to-[#9B5CFF] text-white">
+        <span className="bg-action flex h-3.5 w-3.5 items-center justify-center rounded-full text-on-action">
           <svg className="h-2 w-2" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 2a1 1 0 01.894.553l1.382 2.764 3.05.443a1 1 0 01.554 1.706l-2.207 2.152.521 3.038a1 1 0 01-1.451 1.054L10 12.347l-2.723 1.363a1 1 0 01-1.451-1.054l.521-3.038-2.207-2.152a1 1 0 01.554-1.706l3.05-.443L9.106 2.553A1 1 0 0110 2z" />
           </svg>
         </span>
         {selectedModel.label}
         <svg
-          className={`h-3 w-3 text-[#9A9DB8] transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-3 w-3 text-muted transition-transform ${open ? "rotate-180" : ""}`}
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -79,9 +79,9 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
       </button>
 
       {open && (
-        <div className="absolute bottom-full end-0 z-20 mb-1.5 w-56 overflow-hidden rounded-2xl border border-[#E4E5F0] bg-white shadow-lg shadow-[#0D0F23]/10">
-          <div className="border-b border-[#E4E5F0]/60 px-3 py-2">
-            <p className="text-[10px] font-black text-[#9A9DB8]">{t("article.models.choose")}</p>
+        <div className="absolute bottom-full end-0 z-20 mb-1.5 w-56 overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+          <div className="border-b border-line/60 px-3 py-2">
+            <p className="text-sm font-semibold text-muted">{t("article.models.choose")}</p>
           </div>
           <div className="max-h-64 overflow-y-auto py-1">
             {CHAT_MODELS.map((model) => {
@@ -94,38 +94,38 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
                   onClick={() => handlePick(model)}
                   className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-start transition-colors ${
                     locked
-                      ? "cursor-pointer opacity-60 hover:bg-[#F6F6FB]"
+                      ? "cursor-pointer opacity-60 hover:bg-canvas"
                       : isActive
-                      ? "bg-[#EFEDFF]"
-                      : "hover:bg-[#F6F6FB]"
+                      ? "bg-accent-soft"
+                      : "hover:bg-canvas"
                   }`}
                 >
                   <span className="min-w-0">
                     <span
-                      className={`flex items-center gap-1.5 text-xs font-bold ${
-                        isActive ? "text-[#4935E0]" : "text-[#5A5F80]"
+                      className={`flex items-center gap-1.5 text-xs font-medium ${
+                        isActive ? "text-accent-hover" : "text-muted"
                       }`}
                     >
                  {model.label}
 {model.proOnly && (
   <span
-    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-black text-white ${
+    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold ${
       isFreePlan
-        ? "bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-orange-500"
-        : "bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-500 to-green-600"
+        ? "bg-signal text-on-signal"
+        : "bg-signal text-on-signal"
     }`}
   >
     {t("layout.plan.pro")}
   </span>
 )}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10px] font-medium text-[#9A9DB8]">
+                    <span className="mt-0.5 block truncate text-xs font-medium text-muted">
                       {model.description}
                     </span>
                   </span>
 
                   {locked ? (
-                    <svg className="h-3.5 w-3.5 shrink-0 text-[#9A9DB8]" viewBox="0 0 20 20" fill="currentColor">
+                    <svg className="h-3.5 w-3.5 shrink-0 text-muted" viewBox="0 0 20 20" fill="currentColor">
                       <path
                         fillRule="evenodd"
                         d="M10 2a4 4 0 00-4 4v2H5a1 1 0 00-1 1v7a2 2 0 002 2h8a2 2 0 002-2V9a1 1 0 00-1-1h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z"
@@ -134,7 +134,7 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
                     </svg>
                   ) : (
                     isActive && (
-                      <svg className="h-3.5 w-3.5 shrink-0 text-[#5B47FB]" viewBox="0 0 20 20" fill="currentColor">
+                      <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clipRule="evenodd" />
                       </svg>
                     )
@@ -148,9 +148,9 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
   <button
     type="button"
     onClick={onRequireUpgrade}
-    className="w-full border-t border-[#E4E5F0]/60 bg-[#F3F2FB] px-3 py-2 text-start"
+    className="w-full border-t border-line/60 bg-sunken px-3 py-2 text-start"
   >
-    <span className="text-[10px] font-bold text-blue-600 hover:text-blue-700 hover:underline">
+    <span className="text-xs font-medium text-accent hover:text-accent-hover hover:underline">
       {t("article.models.upgrade")}
     </span>
   </button>

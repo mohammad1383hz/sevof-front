@@ -23,22 +23,22 @@ const CampaignCodeCard: React.FC<{ code: NonNullable<PlanCampaign["code"]> }> = 
   return (
     <section
       aria-label={t("billing.campaign.codeAria", { percent })}
-      className="mb-3 flex flex-col items-center gap-3 rounded-2xl border border-[#DDBB86]/40 bg-gradient-to-r rtl:bg-gradient-to-l from-[#FFF8EC] to-[#FBEFD9] px-4 py-3 text-center sm:flex-row sm:justify-between sm:px-5 sm:text-start"
+      className="bg-signal-soft mb-3 flex flex-col items-center gap-3 rounded-2xl border border-signal/30 px-4 py-3 text-center sm:flex-row sm:justify-between sm:px-5 sm:text-start"
     >
       <div>
-        <p className="text-[14px] font-extrabold text-[#14110F] sm:text-[15px]">🎁 {t("billing.campaign.codeTitle", { percent })}</p>
-        <p className="mt-1 text-[12px] leading-6 text-[#5C5346]">{t("billing.campaign.codeBody", { months })}</p>
+        <p className="text-[14px] font-semibold text-ink sm:text-[15px]">{t("billing.campaign.codeTitle", { percent })}</p>
+        <p className="mt-1 text-sm leading-6 text-stone-700">{t("billing.campaign.codeBody", { months })}</p>
       </div>
       <button
         type="button"
         onClick={copy}
-        className="flex shrink-0 items-center gap-2 rounded-xl border-2 border-dashed border-[#B08D57] bg-white px-4 py-2 transition-colors hover:bg-[#FFF8EC]"
+        className="flex shrink-0 items-center gap-2 rounded-xl border-2 border-dashed border-signal/30 bg-surface px-4 py-2 transition-colors hover:bg-signal-soft"
         aria-label={t("billing.campaign.copyAria", { code: code.code })}
       >
-        <span dir="ltr" className="select-all font-mono text-[17px] font-black tracking-widest text-[#14110F]">
+        <span dir="ltr" className="select-all font-mono text-[17px] font-semibold text-ink">
           {code.code}
         </span>
-        <span className="text-[11px] font-bold text-[#5B47FB]">{copied ? t("billing.campaign.copied") : t("billing.campaign.copy")}</span>
+        <span className="text-xs font-medium text-accent">{copied ? t("billing.campaign.copied") : t("billing.campaign.copy")}</span>
       </button>
     </section>
   );

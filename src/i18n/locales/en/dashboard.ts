@@ -4,10 +4,19 @@ const dashboard = {
   "view": "View",
   "noResults": "Nothing matches your search.",
   "page": {
-    "title": "Articles dashboard",
-    "subtitle": "What your AI agent is doing on this site",
+    "subtitle": "What Sevof is doing for this site",
     "noSiteTitle": "No site added yet",
-    "noSiteBody": "Add a site to see its ideas, articles and Autopilot activity."
+    "noSiteBody": "Add a site to see its ideas, articles and Autopilot activity.",
+    "tabs": "Autopilot sections",
+    "tabOverview": "Overview",
+    "tabTopics": "Upcoming topics",
+    "tabGoogle": "Google results",
+    "tabConnection": "Site connection",
+    "notConnectedTitle": "Your site isn't connected yet",
+    "notConnectedBody": "Sevof can write, but it needs a connection to publish on your site.",
+    "connect": "Connect your site",
+    "connected": "Connected",
+    "needsConnecting": "Not connected"
   },
   "errors": {
     "load": "We couldn't load the dashboard.",
@@ -155,7 +164,7 @@ const dashboard = {
       "wordpress": "One-click WordPress publishing"
     },
     "pipeline": {
-      "badge": "Content pipeline",
+      "badge": "How Autopilot works",
       "intro": "Autopilot runs these four steps back to back — no work needed on your side.",
       "keywordsTitle": "Find keywords",
       "keywordsDesc": "Scans your site and finds the keywords that matter",

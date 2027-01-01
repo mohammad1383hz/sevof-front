@@ -3,6 +3,7 @@ import { fa } from "../dashboard/refreshLabels";
 import type { SeoAuditResponse, SiteAudit } from "../../services/api";
 import { ScoreRing } from "./ResultsOverview";
 import TreatmentList from "./TreatmentList";
+import { remainingOf } from "./remaining";
 import { TreatmentStepper, scoreColor, scoreGrade } from "./shared";
 import { t } from "../../i18n";
 import { tx } from "../../i18n/rich";
@@ -31,9 +32,10 @@ const DoctorHero: React.FC<{
   const plan = data.plan;
   const total = audit.summary?.issues ?? 0;
   const basics = data.groups.filter((g) => isBasic(g.code));
-  const potential = plan?.potential ?? 0;
+  // Nothing left in the list below means nothing left to fix, whatever the plan estimated before.
+  const allFixed = !data.groups.some((g) => remainingOf(g) > 0);
+  const potential = allFixed ? 0 : plan?.potential ?? 0;
   const manual = plan?.manual ?? 0;
-  const ready = data.connected && !data.plugin.needs_update;
   // Scan coverage: how many pages were seen, why it ended early, and the next larger scan
   const scanned = audit.summary?.pages ?? 0;
   const stopped = audit.summary?.crawl_stopped ?? null;
@@ -44,23 +46,23 @@ const DoctorHero: React.FC<{
   const treatNote = !data.connected ? t("doctor.hero.connectFirst") : data.plugin.needs_update ? t("doctor.hero.updatePlugin") : t("doctor.hero.issues", { count: potential });
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-        <div className="border-b border-[#F3F2FB] bg-[#FAFAFE] px-4 py-2.5 sm:px-8">
-          <TreatmentStepper states={["done", "active", "next"]} notes={[t("doctor.hero.pagesIssues", { pages: fa(scanned), issues: fa(total) }), treatNote, t("doctor.hero.reversible")]} />
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div className="border-b border-sunken bg-surface px-4 py-2.5 sm:px-8">
+          <TreatmentStepper states={allFixed ? ["done", "done", "active"] : ["done", "active", "next"]} notes={[t("doctor.hero.pagesIssues", { pages: fa(scanned), issues: fa(total) }), treatNote, t("doctor.hero.reversible")]} />
         </div>
 
         <div className="flex items-center gap-4 px-4 py-3 sm:px-6">
           <ScoreRing score={score} size="h-20 w-20 shrink-0" />
           <div className="min-w-0 flex-1 text-start">
-            <p className="text-[11px] font-bold text-[#9A9DB8]">{t("doctor.hero.result")}</p>
-            <p className="text-lg font-black leading-7" style={{ color: scoreColor(score) }}>
+            <p className="text-sm font-medium text-muted">{t("doctor.results.score")}</p>
+            <p className="text-lg font-semibold leading-7" style={{ color: scoreColor(score) }}>
               {scoreGrade(score)}
             </p>
-            <p className="text-xs leading-6 text-[#3B3F5C] sm:text-sm">
+            <p className="text-sm leading-6 text-ink-soft ">
               {tx("doctor.hero.summary", { pages: <b>{t("doctor.hero.pages", { count: scanned })}</b>, issues: <b>{t("doctor.hero.issues", { count: total })}</b> })}
             </p>
             {data.previous?.score != null && (
-              <p className={`text-[11px] font-bold ${score >= data.previous.score ? "text-[#5B47FB]" : "text-[#B3453A]"}`}>
+              <p className={`text-sm font-medium ${score >= data.previous.score ? "text-accent" : "text-brick-600"}`}>
                 {score > data.previous.score
                   ? t("doctor.hero.better", { count: fa(score - data.previous.score) })
                   : score < data.previous.score
@@ -72,15 +74,15 @@ const DoctorHero: React.FC<{
         </div>
 
         {basics.length > 0 && (
-          <div className="border-t border-[#F0D9D3] bg-[#FBF3F0] px-4 py-2.5 sm:px-6">
-            <p className="text-xs font-black text-[#7A2F27]">{t("doctor.hero.basicsTitle")}</p>
+          <div className="border-t border-brick-200 bg-brick-50 px-4 py-2.5 sm:px-6">
+            <p className="text-sm font-semibold text-brick-800">{t("doctor.hero.basicsTitle")}</p>
             <ul className="mt-1 grid gap-x-4 sm:grid-cols-2">
               {basics.map((g) => (
-                <li key={g.code} className="flex items-start gap-2 text-xs leading-6 text-[#5C2A23]">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B3453A]" aria-hidden="true" />
+                <li key={g.code} className="flex items-start gap-2 text-sm leading-6 text-brick-800">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brick-600" aria-hidden="true" />
                   <span>
                     {basicText(g.code)}
-                    {(g.could_fix ?? 0) > 0 && <span className="ms-1 inline-block whitespace-nowrap rounded-full bg-white px-1.5 text-[10px] font-bold text-[#5B47FB]">{t("doctor.hero.weFix")}</span>}
+                    {(g.could_fix ?? 0) > 0 && <span className="ms-1 inline-block whitespace-nowrap rounded-full bg-surface px-1.5 text-xs font-medium text-accent">{t("doctor.hero.weFix")}</span>}
                   </span>
                 </li>
               ))}
@@ -93,8 +95,8 @@ const DoctorHero: React.FC<{
       <TreatmentList data={data} busy={busy} onTreat={onTreat} onOpenGroup={onOpenGroup} onConnect={onConnect} onPlans={onPlans} />
 
       {(stopped || capped) && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#EBD7AE] bg-[#FBF3E2] p-4 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1 text-xs leading-6 text-[#5C4A1E]">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1 text-sm leading-6 text-amber-800">
             {stopped === "unresponsive" ? (
               <>
                 <b>{t("doctor.hero.stoppedEarly")}</b> {t("doctor.hero.unresponsive", { count: fa(scanned) })}
@@ -123,7 +125,7 @@ const DoctorHero: React.FC<{
             <button
               type="button"
               onClick={() => (nextSize.allowed ? onScan(nextSize.pages) : onPlans())}
-              className="shrink-0 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white hover:bg-[#4935E0]"
+              className="shrink-0 rounded-xl bg-signal px-4 py-2 text-sm font-semibold text-on-signal hover:bg-signal-hover"
             >
               {nextSize.allowed ? (nextSize.pages >= (data.scan?.max_pages ?? 0) ? t("doctor.hero.fullScan") : t("doctor.hero.scanPages", { count: fa(nextSize.pages) })) : t("doctor.hero.fullScanLocked")}
             </button>
@@ -131,18 +133,15 @@ const DoctorHero: React.FC<{
         </div>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#5B47FB]/25 bg-[#EFEDFF]/40 p-4">
-          <p className="text-2xl font-black text-[#5B47FB]">{fa(potential)}</p>
-          <p className="text-xs font-bold text-[#0D0F23]">{t("doctor.hero.autoFix")}</p>
-          <p className="text-[11px] text-[#7D819F]">{ready ? t("doctor.hero.autoFixReady") : t("doctor.hero.autoFixConnect")}</p>
-        </div>
-        <button type="button" onClick={onShowDetails} className="rounded-2xl border border-[#E4E5F0] bg-white p-4 text-start hover:border-[#6B4FB3]/40">
-          <p className="text-2xl font-black text-[#4E3790]">{fa(manual)}</p>
-          <p className="text-xs font-bold text-[#0D0F23]">{t("doctor.hero.guided")}</p>
-          <p className="text-[11px] text-[#7D819F]">{t("doctor.hero.guidedBody")}</p>
+      {manual > 0 && (
+        <button type="button" onClick={onShowDetails} className="group flex w-full items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4 text-start transition-colors hover:border-line-strong">
+          <span className="w-11 shrink-0 text-center text-2xl font-semibold tabular-nums text-ink">{fa(manual)}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-ink">{t("doctor.hero.guided")}</span>
+            <span className="block text-sm text-muted">{t("doctor.hero.guidedBody")}</span>
+          </span>
         </button>
-      </div>
+      )}
     </div>
   );
 };

@@ -110,8 +110,8 @@ const buildSeries = (ex: Example): Point[] => {
   });
 };
 
-const CLICK_COLOR = "#4285f4";
-const IMP_COLOR = "#5e35b1";
+const CLICK_COLOR = "var(--color-signal)";
+const IMP_COLOR = "var(--color-accent)";
 
 /* ────────────────────────────────────────────────────────────────────────────
  * PerformanceChart
@@ -172,10 +172,10 @@ const PerformanceChart: React.FC<{
   return (
     <div dir="ltr" className="relative h-[300px] select-none">
       {/* The plot is always drawn left-to-right (time flows left → right), like Search Console */}
-      <span dir={getDir()} className="absolute left-4 top-4 text-xs text-[#616161]">
+      <span dir={getDir()} className="absolute left-4 top-4 text-xs text-muted">
         {t("landing.results.clicks")}
       </span>
-      <span dir={getDir()} className="absolute right-4 top-4 text-xs text-[#616161]">
+      <span dir={getDir()} className="absolute right-4 top-4 text-xs text-muted">
         {t("landing.results.impressions")}
       </span>
 
@@ -185,14 +185,14 @@ const PerformanceChart: React.FC<{
           <React.Fragment key={f}>
             <span
               dir={getDir()}
-              className="absolute left-0 w-11 -translate-y-1/2 whitespace-nowrap text-right text-[10px] text-[#757575] sm:w-14 sm:text-xs"
+              className="absolute left-0 w-11 -translate-y-1/2 whitespace-nowrap text-right text-xs text-muted sm:w-14 sm:text-xs"
               style={{ top: `${(1 - f) * 100}%` }}
             >
               {axisLabel(clickMax * f)}
             </span>
             <span
               dir={getDir()}
-              className="absolute right-0 w-11 -translate-y-1/2 whitespace-nowrap text-left text-[10px] text-[#757575] sm:w-14 sm:text-xs"
+              className="absolute right-0 w-11 -translate-y-1/2 whitespace-nowrap text-left text-xs text-muted sm:w-14 sm:text-xs"
               style={{ top: `${(1 - f) * 100}%` }}
             >
               {axisLabel(impMax * f)}
@@ -211,7 +211,7 @@ const PerformanceChart: React.FC<{
           {Y_TICKS.map((f) => (
             <div
               key={f}
-              className="pointer-events-none absolute inset-x-0 h-px bg-[#E0E0E0]"
+              className="pointer-events-none absolute inset-x-0 h-px bg-stone-200"
               style={{ top: `${(1 - f) * 100}%` }}
             />
           ))}
@@ -249,7 +249,7 @@ const PerformanceChart: React.FC<{
             <span
               key={k}
               dir="ltr"
-              className={`absolute top-full mt-2 whitespace-nowrap text-[11px] text-[#757575] sm:text-xs ${tickClass(k)}`}
+              className={`absolute top-full mt-2 whitespace-nowrap text-xs text-muted sm:text-xs ${tickClass(k)}`}
               style={{ left: `${xPct(i)}%` }}
             >
               {dateShort(series[i].date)}
@@ -261,21 +261,21 @@ const PerformanceChart: React.FC<{
             className="pointer-events-none absolute z-10"
             style={{ left: `${startX}%`, top: `${startY}%` }}
           >
-            <div className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5E35B1]/20" />
-            <div className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5E35B1]" />
+            <div className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/20" />
+            <div className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal" />
 
             <div className="absolute bottom-12 left-0 -translate-x-1/2">
               <div className={active ? "ut-pop" : ""}>
-                <div className="relative h-12 w-12 rounded-full border-2 border-[#5E35B1] bg-white p-1 shadow-[0_4px_20px_rgba(147,51,234,0.25),0_2px_8px_rgba(0,0,0,0.1)]">
+                <div className="relative h-12 w-12 rounded-full border-2 border-signal bg-surface p-1 shadow-float">
                   <img src="/logo.svg" alt="" className="h-full w-full scale-[0.7] object-contain" />
-                  <div className="absolute left-1/2 top-full h-9 w-0.5 -translate-x-1/2 bg-[#5E35B1]/30" />
+                  <div className="absolute left-1/2 top-full h-9 w-0.5 -translate-x-1/2 bg-signal/30" />
                 </div>
               </div>
             </div>
 
             <div
               dir={getDir()}
-              className={`absolute bottom-[100px] left-0 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[11px] text-white shadow-md transition-opacity ${hover !== null ? "opacity-0" : "opacity-100"}`}
+              className={`absolute bottom-[100px] left-0 -translate-x-1/2 whitespace-nowrap rounded-lg bg-night theme-dark px-2 py-1 text-sm text-white shadow-card transition-opacity ${hover !== null ? "opacity-0" : "opacity-100"}`}
             >
               {t("landing.results.startedUsing")}
               <div
@@ -285,7 +285,7 @@ const PerformanceChart: React.FC<{
                   height: 0,
                   borderLeft: "6px solid transparent",
                   borderRight: "6px solid transparent",
-                  borderTop: "6px solid #111827",
+                  borderTop: "6px solid var(--color-signal)",
                 }}
               />
             </div>
@@ -299,19 +299,19 @@ const PerformanceChart: React.FC<{
                 style={{ left: `${xPct(hover)}%` }}
               />
               <span
-                className="pointer-events-none absolute z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
+                className="pointer-events-none absolute z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface"
                 style={{ left: `${xPct(hover)}%`, top: `${yPct(hp.clicks, clickMax)}%`, background: CLICK_COLOR }}
               />
               <span
-                className="pointer-events-none absolute z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
+                className="pointer-events-none absolute z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface"
                 style={{ left: `${xPct(hover)}%`, top: `${yPct(hp.imp, impMax)}%`, background: IMP_COLOR }}
               />
               <div
                 dir={getDir()}
-                className="pointer-events-none absolute top-2 z-20 min-w-[148px] rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#3C4043] shadow-lg"
+                className="pointer-events-none absolute top-2 z-20 min-w-[148px] rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink-soft shadow-card"
                 style={{ left: `${xPct(hover)}%`, transform: `translateX(${tipShift})` }}
               >
-                <p className="mb-1.5 whitespace-nowrap font-semibold text-[#202124]">{dateLong(hp.date)}</p>
+                <p className="mb-1.5 whitespace-nowrap font-semibold text-ink">{dateLong(hp.date)}</p>
                 <p className="flex items-center justify-between gap-4 whitespace-nowrap">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-sm" style={{ background: CLICK_COLOR }} />
@@ -373,9 +373,9 @@ const Tile: React.FC<{
   value: string;
 }> = ({ tone, label, value }) => {
   const tones = {
-    clicks: "bg-[#4285f4] text-white",
-    imp: "bg-[#5e35b1] text-white",
-    plain: "border-b border-e border-black/[0.12] bg-white text-black/[0.54]",
+    clicks: "bg-signal text-on-signal",
+    imp: "bg-accent text-on-accent",
+    plain: "border-b border-e border-line bg-surface text-muted",
   } as const;
   const colored = tone !== "plain";
 
@@ -398,11 +398,11 @@ const Tile: React.FC<{
 const DailyButton: React.FC = () => (
   <div
     aria-hidden="true"
-    className="absolute end-4 top-4 z-10 hidden h-8 items-center gap-2 rounded-lg border border-[#747775] bg-white px-3 lg:flex"
+    className="absolute end-4 top-4 z-10 hidden h-8 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 lg:flex"
   >
-    <span className="text-sm font-medium leading-none text-[#444746]">{t("landing.results.daily")}</span>
+    <span className="text-sm font-medium leading-none text-ink-soft">{t("landing.results.daily")}</span>
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-      <path d="M7 9L11 13L15 9" stroke="#444746" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7 9L11 13L15 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   </div>
 );
@@ -424,7 +424,7 @@ const ExampleSlide: React.FC<{
   }, [series, example.position]);
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] rounded-xl border border-[#E5E7EB] bg-white shadow-lg">
+    <div className="mx-auto w-full max-w-[1040px] rounded-xl border border-line bg-surface shadow-card">
       <div className="relative grid grid-cols-2 overflow-hidden rounded-t-xl md:flex">
         <DailyButton />
         <Tile tone="clicks" label={t("landing.results.totalClicks")} value={stats.clicks} />
@@ -495,11 +495,11 @@ const ChartShowcase: React.FC = () => {
         @media (prefers-reduced-motion: reduce) { .ut-draw, .ut-pop { animation: none; } }
       `}</style>
 
-      <div className="mx-auto max-w-2xl space-y-3 text-center">
-        <h2 id="results-title" className="text-2xl font-bold leading-[2.4rem] text-[#0D0F23] sm:text-4xl sm:leading-[3.2rem]">
+      <div className="mx-auto max-w-[1040px] space-y-2">
+        <h2 id="results-title" className="max-w-2xl text-balance text-2xl font-semibold text-ink sm:text-3xl">
           {t("landing.results.title")}
         </h2>
-        <p className="text-sm leading-7 text-[#5A5F80] sm:text-base">{t("landing.results.subtitle")}</p>
+        <p className="text-sm leading-7 text-muted sm:text-base">{t("landing.results.subtitle")}</p>
       </div>
 
       <div
@@ -524,7 +524,7 @@ const ChartShowcase: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between px-3">
-          <p className="rounded-full bg-[#E6E5F1] px-3 py-1 text-xs font-bold text-[#3B3F5C] sm:text-sm" aria-live="polite">
+          <p className="text-sm font-medium text-ink-soft " aria-live="polite">
             {EXAMPLES[index].label}
           </p>
           <div className="flex items-center gap-3">
@@ -532,7 +532,7 @@ const ChartShowcase: React.FC = () => {
               {EXAMPLES.map((_, i) => (
                 <span
                   key={i}
-                  className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-[#5B47FB]" : "w-1.5 bg-[#E4E5F0]"}`}
+                  className={`h-1.5 rounded-full transition ${i === index ? "w-5 bg-signal" : "w-1.5 bg-line"}`}
                 />
               ))}
             </div>
@@ -541,7 +541,7 @@ const ChartShowcase: React.FC = () => {
                 type="button"
                 onClick={() => go(-1)}
                 aria-label={t("landing.results.prev")}
-                className="rounded-full border border-[#E4E5F0] bg-[#FAFAFE] p-2.5 text-[#3B3F5C] transition-colors hover:bg-[#E6E5F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5B47FB]"
+                className="rounded-full border border-line bg-surface p-2.5 text-ink-soft transition-colors hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Chevron dir="prev" />
               </button>
@@ -549,7 +549,7 @@ const ChartShowcase: React.FC = () => {
                 type="button"
                 onClick={() => go(1)}
                 aria-label={t("landing.results.next")}
-                className="rounded-full border border-[#E4E5F0] bg-[#FAFAFE] p-2.5 text-[#3B3F5C] transition-colors hover:bg-[#E6E5F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5B47FB]"
+                className="rounded-full border border-line bg-surface p-2.5 text-ink-soft transition-colors hover:bg-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Chevron dir="next" />
               </button>

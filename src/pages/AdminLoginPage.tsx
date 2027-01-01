@@ -46,18 +46,18 @@ const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F3F2FB] px-4">
-      <div className="w-full max-w-sm bg-[#FAFAFE] rounded-2xl shadow-md border border-[#E4E5F0] p-6">
+    <div className="min-h-screen flex items-center justify-center bg-sunken px-4">
+      <div className="w-full max-w-sm bg-surface rounded-2xl shadow-card border border-line p-6">
         {step === "admin" ? (
           <form onSubmit={handleAdminLogin} className="space-y-4">
-            <h1 className="text-lg font-bold text-center">{t("auth.admin.title")}</h1>
+            <h1 className="text-lg font-medium text-center">{t("auth.admin.title")}</h1>
             <input
               type="tel"
               placeholder={t("auth.admin.phonePlaceholder")}
               value={adminPhone}
               onChange={(e) => setAdminPhone(e.target.value)}
               dir="ltr"
-              className="w-full rounded border border-[#E4E5F0] px-3 py-2.5 text-sm"
+              className="w-full rounded border border-line px-3 py-2.5 text-sm"
               autoFocus
             />
             <input
@@ -66,34 +66,34 @@ const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLogin }) => {
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
               dir="ltr"
-              className="w-full rounded border border-[#E4E5F0] px-3 py-2.5 text-sm"
+              className="w-full rounded border border-line px-3 py-2.5 text-sm"
             />
-            {error && <p className="text-sm text-rose-600">{error}</p>}
+            {error && <p className="text-sm text-brick-600">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded bg-[#5B47FB] text-white py-2.5 text-sm font-bold disabled:opacity-60"
+              className="w-full rounded bg-action text-on-action py-2.5 text-sm font-medium disabled:opacity-60"
             >
               {loading ? t("auth.admin.signingIn") : t("auth.otp.submit")}
             </button>
           </form>
         ) : (
           <form onSubmit={handleImpersonate} className="space-y-4">
-            <h1 className="text-lg font-bold text-center">{t("auth.admin.impersonateTitle")}</h1>
+            <h1 className="text-lg font-medium text-center">{t("auth.admin.impersonateTitle")}</h1>
             <input
               type="tel"
               placeholder="09123456789"
               value={targetPhone}
               onChange={(e) => setTargetPhone(e.target.value)}
               dir="ltr"
-              className="w-full rounded border border-[#E4E5F0] px-3 py-2.5 text-sm"
+              className="w-full rounded border border-line px-3 py-2.5 text-sm"
               autoFocus
             />
-            {error && <p className="text-sm text-rose-600">{error}</p>}
+            {error && <p className="text-sm text-brick-600">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded bg-[#5B47FB] text-white py-2.5 text-sm font-bold disabled:opacity-60"
+              className="w-full rounded bg-action text-on-action py-2.5 text-sm font-medium disabled:opacity-60"
             >
               {loading ? t("auth.admin.signingIn") : t("auth.admin.goToDashboard")}
             </button>

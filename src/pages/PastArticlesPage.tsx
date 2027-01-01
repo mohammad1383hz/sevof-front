@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 import Layout from "../components/Layout";
 import BackToDashboardButton from "../components/BackToDashboardButton";
 import type { SidebarView } from "../components/Sidebar";
@@ -28,9 +29,9 @@ const formatDate = (value: string | null) => fmtDate(value);
 
 const Card: React.FC<{ children: React.ReactNode; tone?: "info" | "warn" }> = ({ children, tone = "info" }) => (
   <div
-    className={`rounded-2xl border p-4 text-xs leading-6 sm:text-sm ${
-      tone === "warn" ? "border-[#E3C4BC] bg-[#F7EEEA] text-[#7A2F27]" : "border-[#E4E5F0] bg-white text-[#3B3F5C]"
-    }`}
+    className={`rounded-2xl border p-4 text-sm leading-6 ${
+ tone === "warn" ? "border-brick-200 bg-brick-50 text-brick-800" : "border-line bg-surface text-ink-soft"
+ }`}
   >
     {children}
   </div>
@@ -113,7 +114,7 @@ const PastArticlesPage: React.FC = () => {
     const r = a.refresh;
 
     if (!a.editable) {
-      return <p className="max-w-[16rem] text-[11px] leading-5 text-[#9A9DB8]">{a.not_editable_message}</p>;
+      return <p className="max-w-[16rem] text-sm leading-5 text-muted">{a.not_editable_message}</p>;
     }
 
     if (isBusy(a)) {
@@ -121,9 +122,9 @@ const PastArticlesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setOpenId(a.id)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#EFEDFF] px-3 py-2 text-[11px] font-bold text-[#4935E0] hover:bg-[#DDD8FF] sm:text-xs"
+          className="inline-flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm font-medium text-accent-hover hover:bg-accent-line "
         >
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#5B47FB]/30 border-t-[#5B47FB] motion-reduce:animate-none" />
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent/30 border-t-accent motion-reduce:animate-none" />
           {r?.status === "applying" ? t("growth.past.publishing") : t("growth.past.updating")}
         </button>
       );
@@ -137,15 +138,15 @@ const PastArticlesPage: React.FC = () => {
         type="button"
         onClick={() => setOpenId(a.id)}
         className={
-          primary
-            ? "rounded-xl bg-[#5B47FB] px-3.5 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] sm:text-xs"
-            : "rounded-xl border border-[#E4E5F0] px-3.5 py-2 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] sm:text-xs"
-        }
+ primary
+ ? "rounded-xl bg-action px-3.5 py-2 text-sm font-semibold text-on-action hover:bg-action-hover "
+ : "rounded-xl border border-line px-3.5 py-2 text-sm font-medium text-ink-soft hover:bg-sunken "
+ }
       >
         {label}
         {!r || r.status === "failed" || r.status === "discarded" || r.status === "reverted" ? (
           a.estimate && (
-            <span className="block text-[10px] font-normal opacity-80">
+            <span className="block text-xs font-normal opacity-80">
               {t("growth.gsc.creditEstimate", { credits: a.estimate.min === a.estimate.max ? fa(a.estimate.max) : `${fa(a.estimate.min)}–${fa(a.estimate.max)}` })}
             </span>
           )
@@ -161,8 +162,8 @@ const PastArticlesPage: React.FC = () => {
       <div className="mx-auto max-w-6xl space-y-3 p-3 sm:space-y-4 sm:p-4 lg:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-lg font-bold text-[#0D0F23] sm:text-xl">{t("growth.past.title")}</h1>
-            <p className="mt-0.5 text-xs leading-6 text-[#9A9DB8]">
+            <h1 className="page-title">{t("growth.past.title")}</h1>
+            <p className="mt-0.5 text-sm leading-6 text-muted">
               {t("growth.past.subtitle")}
             </p>
           </div>
@@ -173,19 +174,19 @@ const PastArticlesPage: React.FC = () => {
                 type="button"
                 disabled={syncing || busyKey === "sync"}
                 onClick={() => run("sync", () => pastArticlesService.sync(siteId!))}
-                className="shrink-0 rounded-lg bg-[#EFEDFF] px-3 py-1.5 text-[11px] font-bold text-[#4935E0] hover:bg-[#DDD8FF] disabled:opacity-60 sm:text-xs"
+                className="shrink-0 rounded-lg bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent-hover hover:bg-accent-line disabled:opacity-60 "
               >
                 {syncing ? t("growth.past.syncing") : t("growth.past.sync")}
-                {data?.sync?.synced_at && !syncing && <span className="block text-[10px] font-normal opacity-80">{t("growth.past.lastSync", { when: formatRelative(data.sync.synced_at) })}</span>}
+                {data?.sync?.synced_at && !syncing && <span className="block text-xs font-normal opacity-80">{t("growth.past.lastSync", { when: formatRelative(data.sync.synced_at) })}</span>}
               </button>
             )}
           </div>
         </div>
 
         {actionError && (
-          <div role="alert" className="flex items-start justify-between gap-2 rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-[11px] text-[#B3453A] sm:text-xs">
+          <div role="alert" className="flex items-start justify-between gap-2 rounded-xl border border-brick-200 bg-brick-50 p-2.5 text-sm text-brick-600 ">
             <span>{actionError}</span>
-            <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-bold" aria-label={t("growth.gsc.closeMessage")}>
+            <button type="button" onClick={() => setActionError(null)} className="shrink-0 font-medium" aria-label={t("growth.gsc.closeMessage")}>
               ×
             </button>
           </div>
@@ -194,7 +195,7 @@ const PastArticlesPage: React.FC = () => {
         {loading && (
           <div className="space-y-2" aria-busy="true" aria-label={t("growth.past.loading")}>
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-20 animate-pulse rounded-2xl bg-[#F3F2FB] motion-reduce:animate-none" />
+              <div key={i} className="h-20 animate-pulse rounded-2xl bg-sunken motion-reduce:animate-none" />
             ))}
           </div>
         )}
@@ -202,7 +203,7 @@ const PastArticlesPage: React.FC = () => {
         {!loading && error && (
           <Card tone="warn">
             {error}{" "}
-            <button type="button" onClick={load} className="font-bold underline">
+            <button type="button" onClick={load} className="font-medium underline">
               {t("growth.gsc.retry")}
             </button>
           </Card>
@@ -210,12 +211,12 @@ const PastArticlesPage: React.FC = () => {
 
         {!loading && data && connectionType === null && (
           <Card>
-            <p className="font-bold text-[#0D0F23]">{t("growth.past.connectTitle")}</p>
+            <p className="font-medium text-ink">{t("growth.past.connectTitle")}</p>
             <p className="mt-1">{t("growth.past.connectBody")}</p>
             <button
               type="button"
-              onClick={() => navigate(`/sites/${siteId}/dashboard`)}
-              className="mt-3 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white hover:bg-[#4935E0]"
+              onClick={() => navigate(`/sites/${siteId}/dashboard?tab=connection`)}
+              className="mt-3 rounded-xl bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover"
             >
               {t("growth.past.goConnect")}
             </button>
@@ -224,18 +225,18 @@ const PastArticlesPage: React.FC = () => {
 
         {!loading && data?.sync?.status === "outdated" && (
           <Card tone="warn">
-            <p className="font-bold">{t("growth.past.outdatedTitle")}</p>
+            <p className="font-medium">{t("growth.past.outdatedTitle")}</p>
             <p className="mt-1">
               {t("growth.past.outdatedBody", { min: data.connection.min_plugin_version, current: data.connection.plugin_version ?? "—" })}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={PLUGIN_URL} download className="rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white hover:bg-[#4935E0]">
+              <a href={PLUGIN_URL} download className="rounded-xl bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover">
                 {t("growth.past.downloadPlugin")}
               </a>
               <button
                 type="button"
                 onClick={() => run("sync", () => pastArticlesService.sync(siteId!))}
-                className="rounded-xl border border-[#E4E5F0] bg-white px-4 py-2 text-xs font-bold text-[#3B3F5C]"
+                className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft"
               >
                 {t("growth.past.installedRetry")}
               </button>
@@ -247,15 +248,15 @@ const PastArticlesPage: React.FC = () => {
           <Card tone="warn">
             {t("growth.past.syncIncomplete")}
             {data.sync.total ? ` (${t("growth.past.readCount", { fetched: data.sync.fetched ?? 0, total: data.sync.total })})` : ""}: {data.sync.error}{" "}
-            <button type="button" onClick={() => run("sync", () => pastArticlesService.sync(siteId!))} className="font-bold underline">
+            <button type="button" onClick={() => run("sync", () => pastArticlesService.sync(siteId!))} className="font-medium underline">
               {t("growth.past.readAgain")}
             </button>
           </Card>
         )}
 
         {!loading && syncing && (
-          <div className="rounded-2xl border border-[#5B47FB]/20 bg-[#EFEDFF]/30 p-3" role="status" aria-live="polite">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#4935E0] sm:text-xs">
+          <div className="rounded-2xl border border-accent/20 bg-accent-soft/30 p-3" role="status" aria-live="polite">
+            <div className="flex items-center justify-between gap-2 text-sm font-medium text-accent-hover ">
               <span>{t("growth.past.readingSite")}</span>
               {data?.sync?.total ? (
                 <span>
@@ -263,46 +264,53 @@ const PastArticlesPage: React.FC = () => {
                 </span>
               ) : null}
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white" aria-hidden="true">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden="true">
               {data?.sync?.total ? (
                 <div
-                  className="h-full rounded-full bg-[#5B47FB] transition-[width] duration-700"
+                  className="h-full rounded-full bg-signal transition-[width] duration-700"
                   style={{ width: `${Math.min(100, Math.round(((data.sync.fetched ?? 0) / data.sync.total) * 100))}%` }}
                 />
               ) : (
-                <div className="h-full w-1/3 animate-pulse rounded-full bg-[#5B47FB]/60 motion-reduce:animate-none" />
+                <div className="h-full w-1/3 animate-pulse rounded-full bg-signal/60 motion-reduce:animate-none" />
               )}
             </div>
-            <p className="mt-1.5 text-[10px] text-[#6C7193]">{t("growth.past.appearHere")}</p>
+            <p className="mt-1.5 text-sm text-muted">{t("growth.past.appearHere")}</p>
           </div>
         )}
 
         {!loading && connectionType && data && data.sync?.status !== "outdated" && (
           <>
-            <div className="rounded-2xl border border-[#E4E5F0]/70 bg-[#F3F2FB]/60 p-3 text-[11px] leading-6 text-[#3B3F5C] sm:text-xs">
-              <p>• {t("growth.past.info1")}</p>
-              <p>• {t("growth.past.info2")}</p>
-              <p>• {t("growth.past.info3")}</p>
-              <p>• {t("growth.past.info4")}</p>
-              <p>• {t("growth.past.info5")}</p>
-              <p>• {connectionType === "wordpress" ? t("growth.past.info6Wp") : t("growth.past.info6")}</p>
-              {!data.search_console_connected && (
-                <p className="mt-1 font-bold text-[#4935E0]">
-                  • {tx("growth.past.gscHint", {
+            {!data.search_console_connected && (
+              <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm leading-6 text-ink">
+                {tx("growth.past.gscHint", {
                     link: (
-                      <button type="button" onClick={() => navigate(`/sites/${siteId}/dashboard`)} className="underline">
+                      <button type="button" onClick={() => navigate(`/sites/${siteId}/dashboard?tab=google`)} className="underline">
                         {t("growth.gsc.automation")}
                       </button>
                     ),
                   })}
-                </p>
-              )}
-            </div>
+              </p>
+            )}
+
+            <details className="group rounded-2xl border border-line bg-surface">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+                {t("growth.past.rulesTitle")}
+                <Plus className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-45" strokeWidth={1.5} aria-hidden="true" />
+              </summary>
+              <ul className="max-w-[75ch] list-disc space-y-1.5 pb-4 pe-4 ps-9 text-sm leading-6 text-ink-soft marker:text-muted">
+                <li>{t("growth.past.info1")}</li>
+                <li>{t("growth.past.info2")}</li>
+                <li>{t("growth.past.info3")}</li>
+                <li>{t("growth.past.info4")}</li>
+                <li>{t("growth.past.info5")}</li>
+                <li>{connectionType === "wordpress" ? t("growth.past.info6Wp") : t("growth.past.info6")}</li>
+              </ul>
+            </details>
 
             {siteId && <RefreshInstructionsCard siteId={siteId} />}
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div role="tablist" aria-label={t("growth.past.filterLabel")} className="flex gap-1 overflow-x-auto rounded-xl bg-[#F3F2FB] p-1">
+              <div role="tablist" aria-label={t("growth.past.filterLabel")} className="flex gap-1 overflow-x-auto rounded-xl bg-sunken p-1">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
@@ -313,12 +321,12 @@ const PastArticlesPage: React.FC = () => {
                       setFilter(f.key);
                       setPage(1);
                     }}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all sm:text-xs ${
-                      filter === f.key ? "bg-white text-[#0D0F23] shadow-sm" : "text-[#6C7193] hover:text-[#0D0F23]"
-                    }`}
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+ filter === f.key ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+ }`}
                   >
                     {f.label}
-                    <span className="ms-1 text-[#9A9DB8]">({fa(data.counts[f.key])})</span>
+                    <span className="ms-1 text-muted">({fa(data.counts[f.key])})</span>
                   </button>
                 ))}
               </div>
@@ -328,12 +336,12 @@ const PastArticlesPage: React.FC = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("growth.past.searchPlaceholder")}
                 aria-label={t("growth.past.searchPlaceholder")}
-                className="w-full rounded-xl border border-[#E4E5F0] bg-white px-3 py-2 text-xs outline-none focus:border-[#5B47FB] sm:w-64"
+                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-accent sm:w-64"
               />
             </div>
 
             {data.items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E4E5F0] px-4 py-10 text-center text-xs leading-6 text-[#6C7193]">
+              <div className="rounded-2xl border border-dashed border-line px-4 py-10 text-center text-sm leading-6 text-muted">
                 {syncing ? (
                   t("growth.past.emptySyncing")
                 ) : query || filter !== "all" ? (
@@ -345,7 +353,7 @@ const PastArticlesPage: React.FC = () => {
             ) : (
               <ul className="space-y-2">
                 {data.items.map((a) => (
-                  <li key={a.id} className={`rounded-2xl border p-3 sm:p-4 ${a.editable ? "border-[#E4E5F0] bg-white" : "border-[#E4E5F0]/60 bg-[#F3F2FB]/40"}`}>
+                  <li key={a.id} className={`rounded-2xl border p-3 sm:p-4 ${a.editable ? "border-line bg-surface" : "border-line/60 bg-sunken/40"}`}>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-1.5">
@@ -353,7 +361,7 @@ const PastArticlesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setOpenId(a.id)}
-                            className="line-clamp-2 text-start text-xs font-bold leading-6 text-[#0D0F23] hover:text-[#5B47FB] sm:text-sm"
+                            className="line-clamp-2 text-start text-sm font-medium leading-6 text-ink hover:text-accent "
                           >
                             {a.title}
                           </button>
@@ -362,14 +370,14 @@ const PastArticlesPage: React.FC = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={t("growth.past.viewTitle", { title: a.title })}
-                            className="mt-1 shrink-0 text-[#9A9DB8] hover:text-[#5B47FB]"
+                            className="-mx-1.5 -my-0.5 shrink-0 rounded-lg p-1.5 text-muted hover:text-accent"
                           >
                             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                             </svg>
                           </a>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6C7193]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                           <span>{t("growth.past.published", { date: formatDate(a.published_at) })}</span>
                           {a.word_count ? <span>· {t("growth.past.words", { count: a.word_count })}</span> : null}
                           {a.audited && !!a.internal_links && (
@@ -385,19 +393,19 @@ const PastArticlesPage: React.FC = () => {
                             </>
                           )}
                           {a.refresh && !BUSY_STATUSES.includes(a.refresh.status) && a.refresh.status !== "ready" && (
-                            <span className={`rounded-full px-2 py-0.5 font-bold ${STATUS_LABEL[a.refresh.status].cls}`}>{STATUS_LABEL[a.refresh.status].text}</span>
+                            <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_LABEL[a.refresh.status].cls}`}>{STATUS_LABEL[a.refresh.status].text}</span>
                           )}
                         </div>
-                        {a.gsc?.top_query && <p className="mt-0.5 truncate text-[11px] text-[#9A9DB8]">{t("growth.gsc.topQuery", { query: a.gsc.top_query })}</p>}
+                        {a.gsc?.top_query && <p className="mt-0.5 truncate text-sm text-muted">{t("growth.gsc.topQuery", { query: a.gsc.top_query })}</p>}
                         {a.editable && <SeoIssueList audit={a} compact />}
                         {a.reason && (
-                          <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
-                            <span className="me-1 rounded-full bg-[#FFF4D6] px-2 py-0.5 font-bold text-[#8A6100]">{REASON_LABEL[a.reason]}</span>{" "}
+                          <p className="mt-1 text-sm leading-5 text-muted">
+                            <span className="me-1 rounded-full bg-sunken px-2 py-0.5 font-medium text-ink-soft">{REASON_LABEL[a.reason]}</span>{" "}
                             {REASON_HINT[a.reason]}
                             {a.potential_clicks ? ` ${t("growth.gsc.potential", { clicks: a.potential_clicks })}` : ""}
                           </p>
                         )}
-                        {a.refresh?.error && <p className="mt-1 text-[11px] leading-5 text-[#B3453A]">{a.refresh.error}</p>}
+                        {a.refresh?.error && <p className="mt-1 text-sm leading-5 text-brick-600">{a.refresh.error}</p>}
                       </div>
                       <div className="shrink-0">{renderAction(a)}</div>
                     </div>
@@ -415,18 +423,18 @@ const PastArticlesPage: React.FC = () => {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="rounded-lg border border-[#E4E5F0] bg-white px-3 py-1.5 text-xs font-bold text-[#3B3F5C] disabled:opacity-40"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-soft disabled:opacity-40"
                 >
                   {t("growth.past.prev")}
                 </button>
-                <span className="text-xs text-[#6C7193]">
+                <span className="text-xs text-muted">
                   {t("growth.past.page", { page: data.page, pages: data.pages })}
                 </span>
                 <button
                   type="button"
                   disabled={page >= data.pages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-lg border border-[#E4E5F0] bg-white px-3 py-1.5 text-xs font-bold text-[#3B3F5C] disabled:opacity-40"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink-soft disabled:opacity-40"
                 >
                   {t("growth.past.next")}
                 </button>

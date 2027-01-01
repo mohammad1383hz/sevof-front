@@ -31,7 +31,7 @@ export default function Languages() {
           {languages.map((lang) => (
             <span
               key={lang}
-              className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 transition-colors hover:border-brand-400 hover:text-brand-600"
+              className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-stone-600 transition-colors hover:border-pine-400 hover:text-accent-hover"
             >
               {lang}
             </span>

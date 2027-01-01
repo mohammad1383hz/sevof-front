@@ -5,6 +5,14 @@ const common: typeof en = {
   "language": {
     "label": "Idioma"
   },
+  "theme": {
+    "label": "Aparência",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Dispositivo",
+    "toLight": "Mudar para o modo claro",
+    "toDark": "Mudar para o modo escuro"
+  },
   "actions": {
     "continue": "Continuar",
     "back": "Voltar",

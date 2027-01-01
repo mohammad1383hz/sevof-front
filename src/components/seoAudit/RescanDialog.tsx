@@ -63,22 +63,22 @@ const RescanDialog: React.FC<{
         role="dialog"
         aria-modal="true"
         aria-labelledby="rescan-title"
-        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-surface shadow-float"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 bg-gradient-to-r rtl:bg-gradient-to-l from-[#2A1F4D] to-[#4935E0] p-4 text-white">
+        <div className="bg-night theme-dark flex items-center gap-3 p-4 text-white">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
             <RefreshCw className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p id="rescan-title" className="text-sm font-black leading-6">
+            <p id="rescan-title" className="text-sm font-semibold leading-6">
               {domain ? (
-                tx("doctor.rescan.titleDomain", { domain: <span dir="ltr" className="text-[#C9C2FF]">{domain}</span> })
+                tx("doctor.rescan.titleDomain", { domain: <span dir="ltr" className="text-signal-text">{domain}</span> })
               ) : (
                 t("doctor.rescan.title")
               )}
             </p>
-            <p className="text-[11px] opacity-80">{t("doctor.rescan.howMany")}</p>
+            <p className="text-sm opacity-80">{t("doctor.rescan.howMany")}</p>
           </div>
           <button type="button" onClick={onClose} className="self-start text-xl leading-none opacity-70 hover:opacity-100" aria-label={t("doctor.gate.close")}>
             ×
@@ -101,19 +101,19 @@ const RescanDialog: React.FC<{
                     setUseCustom(false);
                     setPages(size.pages);
                   }}
-                  className={`flex items-start gap-2.5 rounded-2xl border-2 p-3 text-right transition ${
-                    selected ? "border-[#5B47FB] bg-[#EFEDFF]/50" : "border-[#F3F2FB] bg-white hover:border-[#5B47FB]/40"
-                  } ${size.allowed ? "" : "opacity-80"}`}
+                  className={`flex items-start gap-2.5 rounded-2xl border-2 p-3 text-start transition ${
+                    selected ? "border-signal bg-accent-soft/50" : "border-sunken bg-surface hover:border-accent/40"
+                  }`}
                 >
                   <Dot on={selected} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-black text-[#0D0F23]">{info.title}</span>
-                      {size.pages === lastPages && <span className="rounded-full bg-[#F3F2FB] px-1.5 py-0.5 text-[9px] font-bold text-[#7D819F]">{t("doctor.rescan.last")}</span>}
-                      {!size.allowed && <span className="rounded-full bg-[#F0C27A] px-1.5 py-0.5 text-[9px] font-black text-[#2A1F4D]">{t("doctor.rescan.withPlan")}</span>}
+                      <span className="text-sm font-semibold text-ink">{info.title}</span>
+                      {size.pages === lastPages && <span className="rounded-full bg-sunken px-1.5 py-0.5 text-xs font-medium text-muted">{t("doctor.rescan.last")}</span>}
+                      {!size.allowed && <span className="rounded-full bg-signal px-1.5 py-0.5 text-xs font-semibold text-on-signal">{t("doctor.rescan.withPlan")}</span>}
                     </span>
-                    <span className="mt-0.5 block text-[11px] text-[#3B3F5C]">{info.desc}</span>
-                    <span className="mt-0.5 block text-[10px] text-[#5B47FB]">{info.time}</span>
+                    <span className="mt-0.5 block text-xs text-ink-soft">{info.desc}</span>
+                    <span className="mt-0.5 block text-xs text-accent">{info.time}</span>
                   </span>
                 </button>
               );
@@ -128,13 +128,13 @@ const RescanDialog: React.FC<{
                 setUseCustom(true);
                 inputRef.current?.focus();
               }}
-              className={`flex cursor-text items-start gap-2.5 rounded-2xl border-2 p-3 text-right transition ${
-                useCustom ? "border-[#5B47FB] bg-[#EFEDFF]/50" : "border-dashed border-[#E4E5F0] bg-white hover:border-[#5B47FB]/40"
+              className={`flex cursor-text items-start gap-2.5 rounded-2xl border-2 p-3 text-start transition ${
+                useCustom ? "border-signal bg-accent-soft/50" : "border-dashed border-line bg-surface hover:border-accent/40"
               }`}
             >
               <Dot on={useCustom} />
               <span className="min-w-0 flex-1">
-                <label htmlFor="rescan-custom" className="block text-sm font-black text-[#0D0F23]">
+                <label htmlFor="rescan-custom" className="block text-sm font-semibold text-ink">
                   {t("doctor.rescan.custom")}
                 </label>
                 <span className="mt-1.5 flex items-center gap-2">
@@ -153,22 +153,22 @@ const RescanDialog: React.FC<{
                     placeholder={t("doctor.rescan.example", { count: Math.min(limit, 300) })}
                     aria-describedby="rescan-custom-hint"
                     aria-invalid={useCustom && customError !== null}
-                    className="w-28 rounded-lg border border-[#E4E5F0] bg-white px-2.5 py-1.5 text-center text-sm font-bold text-[#0D0F23] focus:border-[#5B47FB] focus:outline-none"
+                    className="w-28 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-center text-sm font-medium text-ink focus:border-accent focus:outline-none"
                   />
-                  <span className="text-xs text-[#3B3F5C]">{t("doctor.rescan.pagesWord")}</span>
+                  <span className="text-xs text-ink-soft">{t("doctor.rescan.pagesWord")}</span>
                 </span>
-                <span id="rescan-custom-hint" className="mt-1 block text-[10px] text-[#7D819F]">
+                <span id="rescan-custom-hint" className="mt-1 block text-xs text-muted">
                   {t("doctor.rescan.range", { min: fa(minPages), max: fa(limit) })}
                   {limit < top && t("doctor.rescan.rangePlan", { count: fa(top) })}
-                  {useCustom && typed >= minPages && typed <= top && <span className="text-[#5B47FB]"> · {scanTime(typed)}</span>}
+                  {useCustom && typed >= minPages && typed <= top && <span className="text-accent"> · {scanTime(typed)}</span>}
                 </span>
                 {useCustom && customError && customError !== "plan" && custom !== "" && (
-                  <span role="alert" className="mt-1 block text-[11px] font-bold text-[#B3453A]">
+                  <span role="alert" className="mt-1 block text-xs font-medium text-brick-600">
                     {customError}
                   </span>
                 )}
                 {useCustom && customError === "plan" && (
-                  <span role="alert" className="mt-1 block text-[11px] font-bold text-[#8A5A12]">
+                  <span role="alert" className="mt-1 block text-xs font-medium text-amber-700">
                     {t("doctor.rescan.needPlan", { count: fa(limit) })}{" "}
                     <button type="button" onClick={onPlans} className="underline">
                       {t("doctor.rescan.seePlans")}
@@ -179,14 +179,14 @@ const RescanDialog: React.FC<{
             </div>
           </div>
 
-          <ul className="space-y-1 rounded-2xl bg-[#FAFAFE] p-3 text-[11px] leading-6 text-[#7D819F]">
+          <ul className="space-y-1 rounded-2xl bg-surface p-3 text-sm leading-6 text-muted">
             <li>{t("doctor.rescan.info1")}</li>
             <li>{t("doctor.rescan.info2")}</li>
             <li>{t("doctor.rescan.info3")}</li>
           </ul>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} className="rounded-xl border border-[#E4E5F0] px-4 py-2.5 text-xs font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]">
+            <button type="button" onClick={onClose} className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-soft hover:bg-sunken">
               {t("doctor.fix.cancel")}
             </button>
             <button
@@ -194,7 +194,7 @@ const RescanDialog: React.FC<{
               type="button"
               disabled={!ready}
               onClick={() => onStart(chosen)}
-              className="rounded-xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#6B4FB3] to-[#5B47FB] px-5 py-2.5 text-xs font-black text-white transition hover:brightness-110 disabled:opacity-50"
+              className="bg-signal rounded-xl px-5 py-2.5 text-sm font-semibold text-on-signal transition hover:bg-signal-hover disabled:opacity-50"
             >
               {busy ? t("doctor.rescan.starting") : useCustom ? (customError === null ? t("doctor.rescan.startCount", { count: fa(chosen) }) : t("doctor.rescan.start")) : t("doctor.rescan.startSize", { size: sizeInfo(pages).title, count: fa(pages) })}
             </button>
@@ -206,8 +206,8 @@ const RescanDialog: React.FC<{
 };
 
 const Dot: React.FC<{ on: boolean }> = ({ on }) => (
-  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#5B47FB]" : "border-[#E4E5F0]"}`} aria-hidden="true">
-    {on && <span className="h-2.5 w-2.5 rounded-full bg-[#5B47FB]" />}
+  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-signal" : "border-line"}`} aria-hidden="true">
+    {on && <span className="h-2.5 w-2.5 rounded-full bg-signal" />}
   </span>
 );
 

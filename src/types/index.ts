@@ -168,6 +168,7 @@ export interface User {
   phone?: string | null;
   email?: string | null;
   avatar?: string | null;
+  theme?: "light" | "dark" | "system" | null;
   created_at?: string;
   updated_at?: string;
   [key: string]: unknown;

@@ -84,11 +84,11 @@ function FaqItem({
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 p-6 text-left"
       >
-        <span className="text-sm font-bold text-ink-900 sm:text-base">
+        <span className="text-sm font-medium text-ink sm:text-base">
           {faq.q}
         </span>
         <ChevronDown
-          className={`h-5 w-5 flex-shrink-0 text-gray-400 transition-transform ${
+          className={`h-5 w-5 flex-shrink-0 text-muted transition-transform ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -102,7 +102,7 @@ function FaqItem({
             transition={{ duration: 0.25 }}
             className="overflow-hidden"
           >
-            <p className="px-6 pb-6 text-sm leading-7 text-gray-500">
+            <p className="px-6 pb-6 text-sm leading-7 text-stone-500">
               {faq.a}
             </p>
           </motion.div>
@@ -121,8 +121,8 @@ export default function FAQ() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow justify-center">// Frequently Asked Questions</span>
           <h2 className="section-title">Have a question?</h2>
-          <p className="mt-4 text-gray-500">
-            Connect with me on LinkedIn, Twitter, or email, or find your answer in the FAQs below 👇
+          <p className="mt-4 text-stone-500">
+            Connect with me on LinkedIn, Twitter, or email, or find your answer in the FAQs below 
           </p>
         </div>
 

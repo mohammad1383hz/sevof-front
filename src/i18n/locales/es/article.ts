@@ -322,7 +322,7 @@ const article: typeof en = {
     "rank": "Posición {count}",
     "notOnPageOne": "Aún no está en la primera página",
     "result": "Qué significa esto para tu artículo:",
-    "references": "📚 Fuentes fiables para citar en el artículo",
+    "references": "Fuentes fiables para citar en el artículo",
     "headings": {
       "one": " · {count} encabezado",
       "other": " · {count} encabezados"

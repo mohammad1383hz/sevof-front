@@ -17,8 +17,8 @@ const SupportButton = ({ supportLink, className = '' }: SupportButtonProps) => {
         disabled={!supportLink}
         className={`font-medium py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center mx-auto space-x-2  ${
           supportLink 
-            ? 'bg-green-600 hover:bg-green-700 text-white' 
-            : 'bg-gray-400 text-gray-200 cursor-not-allowed'
+            ? 'bg-signal hover:bg-signal-hover text-on-signal' 
+            : 'bg-stone-400 text-stone-200 cursor-not-allowed'
         }`}
       >
         {/* <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

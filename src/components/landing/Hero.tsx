@@ -6,7 +6,7 @@ export default function Hero() {
     <section className="relative overflow-hidden pb-20 pt-16 sm:pt-24">
       {/* background glow */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 flex justify-center">
-        <div className="h-[420px] w-[420px] rounded-full bg-brand-200/40 blur-3xl" />
+        <div className="h-[420px] w-[420px] rounded-full bg-pine-200/40 blur-3xl" />
       </div>
 
       <div className="container-app">
@@ -21,12 +21,12 @@ export default function Hero() {
             Powered by AI and GPT agents
           </span>
 
-          <h1 className="text-4xl font-extrabold leading-[1.3] tracking-tight text-ink-900 sm:text-5xl sm:leading-[1.25]">
-            Seobot — <span className="gradient-text">“Seobot”</span>{" "}
+          <h1 className="text-4xl font-semibold leading-[1.3] text-ink sm:text-5xl sm:leading-[1.25]">
+            Seobot — <span className="text-accent">“Seobot”</span>{" "}
             Fully automated with AI agents
           </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-gray-500">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-stone-500">
             Seobot takes 100% of SEO off your plate, so you can focus on building your product.
           </p>
 
@@ -35,7 +35,7 @@ export default function Hero() {
               Get more traffic from SEO
               <ArrowUpLeft className="h-5 w-5" />
             </a>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-muted">
               Plans start at $49/month
             </span>
           </div>
@@ -46,13 +46,13 @@ export default function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mx-auto mt-8 flex max-w-md items-center justify-center gap-3 rounded-full border border-gray-200 bg-white px-5 py-2.5 shadow-soft"
+          className="mx-auto mt-8 flex max-w-md items-center justify-center gap-3 rounded-full border border-line bg-white px-5 py-2.5 shadow-soft"
         >
-          <TrendingUp className="h-4 w-4 text-brand-600" />
-          <span className="text-sm text-gray-600">
-            <strong className="text-ink-900">ListingBot:</strong> Improve your domain authority
+          <TrendingUp className="h-4 w-4 text-accent-hover" />
+          <span className="text-sm text-stone-600">
+            <strong className="text-ink">ListingBot:</strong> Improve your domain authority
           </span>
-          <a href="#" className="text-sm font-bold text-brand-600 underline">
+          <a href="#" className="text-sm font-medium text-accent-hover underline">
             Get started now
           </a>
         </motion.div>
@@ -70,17 +70,17 @@ export default function Hero() {
             loading="lazy"
             className="h-14 w-14 rounded-full border-2 border-white object-cover shadow-card"
           />
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-stone-500">
             Have a question? Find us on{" "}
-            <a href="#" className="font-semibold text-ink-900 underline">
+            <a href="#" className="font-semibold text-ink underline">
               LinkedIn
             </a>
             ,{" "}
-            <a href="#" className="font-semibold text-ink-900 underline">
+            <a href="#" className="font-semibold text-ink underline">
               Twitter
             </a>{" "}
             or reach out by{" "}
-            <a href="#" className="font-semibold text-ink-900 underline">
+            <a href="#" className="font-semibold text-ink underline">
               email
             </a>{" "}
              us.
@@ -89,18 +89,18 @@ export default function Hero() {
 
         {/* Product Hunt badges */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <div className="flex h-14 w-56 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-ink-900 px-4 text-white">
-            <Award className="h-6 w-6 text-brand-300" />
+          <div className="flex h-14 w-56 items-center justify-center gap-2 rounded-xl border border-line bg-ink px-4 text-white">
+            <Award className="h-6 w-6 text-pine-300" />
             <div className="text-left leading-tight">
-              <div className="text-[11px] text-gray-300">Top Product of the Day</div>
-              <div className="text-xs font-bold">Product Hunt</div>
+              <div className="text-xs text-muted">Top Product of the Day</div>
+              <div className="text-xs font-medium">Product Hunt</div>
             </div>
           </div>
-          <div className="flex h-14 w-56 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-ink-900 px-4 text-white">
-            <Award className="h-6 w-6 text-brand-300" />
+          <div className="flex h-14 w-56 items-center justify-center gap-2 rounded-xl border border-line bg-ink px-4 text-white">
+            <Award className="h-6 w-6 text-pine-300" />
             <div className="text-left leading-tight">
-              <div className="text-[11px] text-gray-300">Top topic of the week</div>
-              <div className="text-xs font-bold">Product Hunt</div>
+              <div className="text-xs text-muted">Top topic of the week</div>
+              <div className="text-xs font-medium">Product Hunt</div>
             </div>
           </div>
         </div>

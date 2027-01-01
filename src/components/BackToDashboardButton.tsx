@@ -13,10 +13,10 @@ interface BackToDashboardButtonProps {
 const BackToDashboardButton: React.FC<BackToDashboardButtonProps> = ({ siteId, className = "" }) => (
   <Link
     to={siteId ? `/sites/${siteId}/dashboard` : "/sites/dashboard"}
-    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#5B47FB]/30 bg-[#EFEDFF] px-3 py-2 text-xs font-black text-[#5B47FB] transition-colors hover:bg-[#DDD8FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5B47FB]/40 ${className}`}
+    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${className}`}
   >
     <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
-    {t("billing.payment.backToDashboard")}
+    {t("layout.nav.backToAutopilot")}
   </Link>
 );
 

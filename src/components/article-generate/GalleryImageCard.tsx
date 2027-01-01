@@ -82,11 +82,11 @@ export const GalleryImageCard: React.FC<GalleryImageCardProps> = ({
   if (!src && !isFailed) return null;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E4E5F0] bg-[#F6F6FB]">
+    <div className="overflow-hidden rounded-xl border border-line bg-canvas">
       {isFailed ? (
         <div className="p-4">
-          <p className="text-xs font-bold text-rose-600 mb-1">{t("article.image.failed")}</p>
-          <p className="text-[11px] text-rose-500 leading-6">{image.error ?? t("common.errors.generic")}</p>
+          <p className="text-sm font-medium text-brick-600 mb-1">{t("article.image.failed")}</p>
+          <p className="text-sm text-brick-600 leading-6">{image.error ?? t("common.errors.generic")}</p>
         </div>
       ) : (
         <div className="relative">
@@ -101,14 +101,14 @@ export const GalleryImageCard: React.FC<GalleryImageCardProps> = ({
           {isGenerating && (
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-white/40">
               <Spinner />
-              <span className="text-[11px] font-bold text-[#0D0F23]">{t("article.image.generating")}</span>
+              <span className="text-xs font-medium text-ink">{t("article.image.generating")}</span>
             </div>
           )}
         </div>
       )}
 
       {image.alt && !isFailed && (
-        <div className="px-3 py-2 bg-[#F6F6FB] text-[10px] sm:text-[11px] text-[#9A9DB8] leading-5">
+        <div className="px-3 py-2 bg-canvas text-sm text-muted leading-5">
           {image.alt}
         </div>
       )}
@@ -122,15 +122,15 @@ export const GalleryImageCard: React.FC<GalleryImageCardProps> = ({
               setIsOpen((v) => !v);
             }}
             disabled={isRegenerating}
-            className={`w-full rounded-xl border py-2 text-[10px] sm:text-[11px] font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 ${
-              isFailed
-                ? "border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
-                : "border-[#E4E5F0] bg-white text-[#0D0F23] hover:border-[#5B47FB]/40 hover:text-[#5B47FB]"
-            }`}
+            className={`w-full rounded-xl border py-2 text-sm font-medium transition flex items-center justify-center gap-2 disabled:opacity-60 ${
+ isFailed
+ ? "border-brick-200 bg-surface text-brick-600 hover:bg-brick-50"
+ : "border-line bg-surface text-ink hover:border-accent/40 hover:text-accent"
+ }`}
           >
-            {isOpen ? t("article.image.closeEditor") : isFailed ? t("article.image.retryPrompt") : `✏️ ${t("article.image.editPrompt")}`}
+            {isOpen ? t("article.image.closeEditor") : isFailed ? t("article.image.retryPrompt") : t("article.image.editPrompt")}
             {!isRegenerating && (
-              <span className={`transition-transform text-[10px] ${isOpen ? "rotate-180" : ""}`}>▾</span>
+              <span className={`transition-transform text-xs ${isOpen ? "rotate-180" : ""}`}>▾</span>
             )}
           </button>
 

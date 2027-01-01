@@ -3,7 +3,7 @@ import type { ArticleSection } from "../../types";
 import { t } from "../../i18n";
 
 export const Spinner: React.FC<{ className?: string }> = ({ className = "h-4 w-4" }) => (
-  <svg className={`animate-spin text-blue-500 ${className}`} viewBox="0 0 24 24" fill="none">
+  <svg className={`animate-spin text-accent ${className}`} viewBox="0 0 24 24" fill="none">
     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
   </svg>
@@ -34,18 +34,18 @@ export const PublishTargetIcon: React.FC<{ provider: "wordpress" | "shopify" }> 
 export const SectionStatusBadge: React.FC<{ status: ArticleSection["status"] }> = ({ status }) => {
   if (status === "generated")
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold px-2.5 py-0.5">
+      <span className="inline-flex items-center gap-1 rounded-full bg-moss-50 text-moss-600 text-xs font-medium px-2.5 py-0.5">
         <CheckIcon /> {t("article.status.generated")}
       </span>
     );
   if (status === "failed")
     return (
-      <span className="inline-flex items-center rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold px-2.5 py-0.5">
+      <span className="inline-flex items-center rounded-full bg-brick-50 text-brick-600 text-xs font-medium px-2.5 py-0.5">
         {t("dashboard.articleStatus.failed")}
       </span>
     );
   return (
-    <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold px-2.5 py-0.5">
+    <span className="inline-flex items-center rounded-full bg-stone-100 text-stone-500 text-xs font-medium px-2.5 py-0.5">
       {t("article.status.pending")}
     </span>
   );

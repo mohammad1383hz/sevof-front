@@ -1,7 +1,19 @@
 import type en from "../en/auth";
 
 const auth: typeof en = {
+  "signup": {
+    "title": "أنشئ حسابك",
+    "subtitle": "ابدأ مجانًا ببريدك على Gmail أو Yahoo أو Outlook أو iCloud.",
+    "submit": "إنشاء الحساب",
+    "button": "إنشاء حساب",
+    "google": "التسجيل باستخدام Google",
+    "passwordHint": "8 أحرف على الأقل",
+    "haveAccount": "لديك حساب بالفعل؟"
+  },
   "login": {
+    "submit": "تسجيل الدخول",
+    "google": "تسجيل الدخول باستخدام Google",
+    "noAccount": "جديد على Sevof؟",
     "trustedBy": "يثق بنا {count} عميل",
     "trustedCount": "أكثر من 1,000",
     "googleSigningIn": "جارٍ تسجيل الدخول عبر جوجل…",
@@ -21,6 +33,8 @@ const auth: typeof en = {
     "digitAria": "الخانة {index} من {total}"
   },
   "email": {
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
     "eyebrow": "// المتابعة بالبريد الإلكتروني",
     "title": "أدخل كلمة المرور",
     "forAccount": "للحساب {email}",
@@ -57,7 +71,10 @@ const auth: typeof en = {
     "emailCodeIncomplete": "يُرجى إدخال الأرقام الستة للرمز.",
     "codeWrong": "الرمز غير صحيح.",
     "resendFailed": "تعذّرت إعادة إرسال الرمز. يُرجى المحاولة مرة أخرى.",
-    "passwordShort": "يجب ألّا تقل كلمة المرور عن 6 أحرف."
+    "passwordShort": "يجب ألّا تقل كلمة المرور عن 8 أحرف.",
+    "accountExists": "يوجد حساب بهذا البريد بالفعل. سجّل الدخول بكلمة المرور أو باستخدام Google.",
+    "accountMissing": "لم نجد حسابًا بهذا البريد. تحقّق من العنوان أو أنشئ حسابًا.",
+    "googleUnavailable": "لم يتم تحميل تسجيل الدخول عبر Google. تحقّق من اتصالك أو من مانع الإعلانات ثم اضغط الزر مرة أخرى."
   },
   "profile": {
     "title": "حسابك",

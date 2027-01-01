@@ -39,19 +39,19 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
   const exhausted = !active || (limit > 0 && remaining <= 0);
   const low = !exhausted && pct >= LOW_CREDIT_THRESHOLD && !usage.has_queued_subscription;
   const tone = exhausted ? "red" : low ? "amber" : "green";
-  const barColor = { red: "bg-[#C2410C]", amber: "bg-amber-500", green: "bg-[#5B47FB]" }[tone];
+  const barColor = { red: "bg-brick-600", amber: "bg-amber-500", green: "bg-signal" }[tone];
 
   if (variant === "pill") {
     return (
       <Link
         to="/subscription"
         title={active ? t("billing.meter.usedOf", { used: fa(used), limit: fa(limit) }) : t("billing.meter.noPlan")}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
           tone === "red"
-            ? "border-[#F1C7B5] bg-[#FDF1EC] text-[#B3453A]"
+            ? "border-brick-200 bg-brick-50 text-brick-600"
             : tone === "amber"
             ? "border-amber-200 bg-amber-50 text-amber-800"
-            : "border-[#DDD8FF] bg-[#F6F5FF] text-[#4935E0] hover:bg-[#EFEDFF]"
+            : "border-accent-line bg-surface text-accent-hover hover:bg-accent-soft"
         }`}
       >
         <BoltIcon />
@@ -69,16 +69,16 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
   const months = active?.period_months ?? 1;
 
   return (
-    <div className="rounded-2xl border border-[#E4E5F0] bg-white p-4 shadow-sm">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EFEDFF] text-[#5B47FB]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-signal-soft text-signal-text">
             <BoltIcon />
           </span>
           <div>
-            <p className="text-[13px] font-extrabold text-[#0D0F23]">{t("billing.meter.title")}</p>
+            <p className="text-[13px] font-semibold text-ink">{t("billing.meter.title")}</p>
             {active && (
-              <p className="text-[11px] font-medium text-[#5A5F80]">
+              <p className="text-sm font-medium text-muted">
                 {active.plan_name}
                 {!active.is_free && <> · {months === 1 ? t("billing.period.monthly") : months === 12 ? t("billing.period.yearly") : t("billing.period.months", { months: fa(months) })}</>}
                 {active.ends_at && <> · {t("billing.meter.validUntil", { date: formatDate(active.ends_at) })}</>}
@@ -87,18 +87,18 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
           </div>
         </div>
         {active && limit > 0 && (
-          <p className="text-[12px] font-bold text-[#3B3F5C]">
-            {fa(used)} <span className="font-medium text-[#5A5F80]">{t("billing.meter.of", { limit: fa(limit) })}</span>
+          <p className="text-sm font-medium text-ink-soft">
+            {fa(used)} <span className="font-medium text-muted">{t("billing.meter.of", { limit: fa(limit) })}</span>
           </p>
         )}
       </div>
 
       {active && limit > 0 && (
         <>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#F3F2FB]" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t("billing.meter.aria")}>
-            <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${pct}%` }} />
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t("billing.meter.aria")}>
+            <div className={`h-full rounded-full transition ${barColor}`} style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-1.5 text-[11px] font-medium text-[#5A5F80]">
+          <p className="mt-1.5 text-sm font-medium text-muted">
             {t("billing.meter.remainingPct", { count: fa(remaining), percent: pctText(Math.round(100 - pct)) })}
             {usage.has_queued_subscription && t("billing.meter.nextQueued")}
           </p>
@@ -108,10 +108,10 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
       {(low || exhausted) && (
         <div
           className={`mt-3 flex flex-col items-start gap-2 rounded-xl border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${
-            exhausted ? "border-[#F1C7B5] bg-[#FDF1EC]" : "border-amber-200 bg-amber-50"
+            exhausted ? "border-brick-200 bg-brick-50" : "border-amber-200 bg-amber-50"
           }`}
         >
-          <p className={`text-[11.5px] font-semibold leading-relaxed ${exhausted ? "text-[#B3453A]" : "text-amber-800"}`}>
+          <p className={`text-sm font-semibold leading-relaxed ${exhausted ? "text-brick-600" : "text-amber-800"}`}>
             {!active
               ? t("billing.meter.noPlanBody")
               : exhausted
@@ -120,9 +120,9 @@ const CreditMeter: React.FC<{ variant?: "card" | "pill"; refreshKey?: unknown }>
           </p>
           <Link
             to="/subscription"
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-[11.5px] font-bold text-white ${
-              exhausted ? "bg-[#B3453A] hover:bg-[#963a31]" : "bg-amber-600 hover:bg-amber-700"
-            }`}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-white ${
+ exhausted ? "bg-brick-600 hover:bg-brick-600" : "bg-amber-600 hover:bg-amber-700"
+ }`}
           >
             {exhausted ? t("billing.meter.renewPlan") : t("billing.meter.nextPlan")}
           </Link>

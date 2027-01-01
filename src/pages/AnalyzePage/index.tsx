@@ -10,6 +10,7 @@ import type { SidebarView } from "../../components/Sidebar";
 
 import type { Phase } from "./types";
 import { POLL_STATUSES, POLL_INTERVAL_MS, SCORE_POLL_INTERVAL_MS, SCORE_POLL_MAX_ATTEMPTS } from "./constants";
+import { readPendingSite, savePendingSite } from "../../utils/pendingSite";
 import { statusToPhase, isValidDomain, smoothScrollTo } from "./utils/helpers";
 import { useTypewriter } from "./hooks/useTypewriter";
 import {
@@ -748,7 +749,7 @@ useEffect(() => {
 
     setSite(null);
     setPhase("idle");
-    setDomain("");
+    setDomain(isNewFlow ? readPendingSite() : ""); // typed on the landing page before signing in
     setEntity(null);
     setSelectedEntity(null);
     setConversationMessages([]);
@@ -891,12 +892,12 @@ const ideaGenLimitReached = isFreePlan
 const creditLimitBanner = (
   <span>
     {tx("analyze.credits.banner", {
-      still: <span className="font-bold text-[#5B47FB]">{t("analyze.credits.bannerStill")}</span>,
+      still: <span className="font-medium text-accent">{t("analyze.credits.bannerStill")}</span>,
     })}
     {" "}
     <Link
       to="/subscription"
-      className="font-black text-[#5B47FB] underline underline-offset-2 hover:text-[#4935E0]"
+      className="font-semibold text-accent underline underline-offset-2 hover:text-accent-hover"
     >
       {t("analyze.credits.viewPlans")}
     </Link>
@@ -1617,6 +1618,7 @@ const loadIdeas = async (siteId: string, silent = false): Promise<ArticleIdea[]>
 
     if (!res.success || !res.data) { setError(res.message || t("analyze.errors.addDomain")); return; }
 
+    savePendingSite("");
     const newSite = res.data.site;
     const alreadyAnalyzed = (res.data as any).already_analyzed === true;
     setSite(newSite);
@@ -1939,7 +1941,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
       onChangeView={(v) => setSidebarView(v)}
       mobileHeaderExtra={activeArticle ? articleMobileHeaderExtra : undefined}
     >
-      <div className="h-full flex flex-col overflow-hidden relative [&_*]:font-bold!">
+      <div className="h-full flex flex-col overflow-hidden relative [&_*]:font-medium!">
         {/* کنترل کوچک ناوبری بین پیام‌های قبلی سشن — سمت راست چت.
             فقط وقتی نمایش داده می‌شود که واقعاً پیامی برای جابه‌جایی وجود دارد،
             و هر دکمه وقتی به انتهای همان جهت رسیدیم غیرفعال می‌شود (به‌جای
@@ -1952,8 +1954,8 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
               disabled={!chatNavCanUp}
               title={t("analyze.nav.previous")}
               aria-label={t("analyze.nav.previous")}
-              className={`flex h-7 w-7 items-center justify-center rounded-full border border-[#E4E5F0] bg-white/90 shadow-sm backdrop-blur transition-colors ${
-                chatNavCanUp ? "text-[#3B3F5C] hover:bg-white cursor-pointer" : "text-[#B6B8CE] opacity-50 cursor-not-allowed"
+              className={`flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/90 shadow-sm transition-colors ${
+                chatNavCanUp ? "text-ink-soft hover:bg-surface cursor-pointer" : "text-stone-400 opacity-50 cursor-not-allowed"
               }`}
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -1966,8 +1968,8 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
               disabled={!chatNavCanDown}
               title={t("analyze.nav.next")}
               aria-label={t("analyze.nav.next")}
-              className={`flex h-7 w-7 items-center justify-center rounded-full border border-[#E4E5F0] bg-white/90 shadow-sm backdrop-blur transition-colors ${
-                chatNavCanDown ? "text-[#3B3F5C] hover:bg-white cursor-pointer" : "text-[#B6B8CE] opacity-50 cursor-not-allowed"
+              className={`flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/90 shadow-sm transition-colors ${
+                chatNavCanDown ? "text-ink-soft hover:bg-surface cursor-pointer" : "text-stone-400 opacity-50 cursor-not-allowed"
               }`}
             >
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -1989,7 +1991,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
             {/* Empty / welcome state */}
             {bootstrapping ? (
               <div className="flex items-center justify-center h-full py-24">
-                <div className="h-6 w-6 border-2 border-[#E4E5F0] border-t-[#5B47FB] rounded-full animate-spin" />
+                <div className="h-6 w-6 border-2 border-line border-t-accent rounded-full animate-spin" />
               </div>
             ) : (
               phase === "idle" && <EmptyState />
@@ -2006,25 +2008,25 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
 
                 {phase === "failed" && (
                   <div className="flex items-start gap-3 mb-4">
-                    <div className="h-9 w-9 rounded-2xl bg-[#F7EEEA] flex items-center justify-center text-[#B3453A] shrink-0 mt-0.5">
+                    <div className="h-9 w-9 rounded-2xl bg-brick-50 flex items-center justify-center text-brick-600 shrink-0 mt-0.5">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                       </svg>
                     </div>
-                    <div className="flex-1 bg-[#FAFAFE] rounded-3xl rounded-ss-lg border border-[#E3C4BC] p-5 shadow-sm">
-                      <p className="text-sm font-bold text-[#B3453A] mb-1">{t("analyze.failed")}</p>
-                      <p className="text-xs text-[#0D0F23] leading-6 mb-3">
+                    <div className="flex-1 bg-surface rounded-2xl rounded-ss-lg border border-brick-200 p-5 shadow-sm">
+                      <p className="text-sm font-medium text-brick-600 mb-1">{t("analyze.failed")}</p>
+                      <p className="text-sm text-ink leading-6 mb-3">
                         {site.error_message || t("common.errors.generic")}
                       </p>
                       <button
                         type="button"
                         onClick={handleRetry}
                         disabled={submitting}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#B3453A] text-white text-xs font-bold px-4 py-2 hover:bg-[#9C3B31] transition-all disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-brick-600 text-white text-sm font-medium px-4 py-2 hover:bg-brick-600 transition disabled:opacity-50"
                       >
                         {submitting ? (
                           <>
-                            <div className="h-3 w-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <div className="h-3 w-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
                             {t("analyze.ideas.retrying")}
                           </>
                         ) : (
@@ -2058,32 +2060,32 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
                         {showSiteAnalysis && <EntitiesBubble entity={entity} loading={entityLoading} streaming={shouldStream} />}
 
                         {sessionError && (
-                          <div className="mb-4 rounded-2xl border border-[#E3C4BC] bg-[#F7EEEA] px-4 py-3 text-xs font-bold text-[#B3453A]">
+                          <div className="mb-4 rounded-2xl border border-brick-200 bg-brick-50 px-4 py-3 text-sm font-medium text-brick-600">
                             {sessionError}
                           </div>
                         )}
                         {sessionLoading && !chatSession && (
-                          <div className="mb-4 rounded-2xl border border-[#E4E5F0] bg-white shadow-sv px-4 py-3 text-xs font-bold text-[#6C7193]">
+                          <div className="mb-4 rounded-2xl border border-line bg-surface shadow-card px-4 py-3 text-sm font-medium text-muted">
                             {t("analyze.chat.preparing")}
                           </div>
                         )}
 
                         {!showSiteAnalysis && !sessionLoading && conversationMessages.length === 0 && (
                           <div className="flex flex-col items-center justify-center text-center py-16 px-6">
-                            <div className="h-16 w-16 rounded-[20px] bg-sv-gradient flex items-center justify-center text-white mb-6 shadow-sv-cta ring-8 ring-[#5B47FB]/[0.07]">
+                            <div className="h-16 w-16 rounded-2xl bg-signal-soft flex items-center justify-center text-signal-text mb-6 shadow-sm ring-8 ring-signal/[0.07]">
                               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3.75l1.55 4.7a2.7 2.7 0 001.7 1.7l4.7 1.55-4.7 1.55a2.7 2.7 0 00-1.7 1.7L12 19.65l-1.55-4.7a2.7 2.7 0 00-1.7-1.7l-4.7-1.55 4.7-1.55a2.7 2.7 0 001.7-1.7L12 3.75z" />
                               </svg>
                             </div>
-                            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0D0F23] mb-3">
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-ink mb-3">
                               {t("analyze.welcome.title", { domain: site.domain })}
-                            </h3>
-                            {/* <p className="text-sm text-[#0D0F23] leading-7 max-w-md">
+                            </h1>
+                            {/* <p className="text-sm text-ink leading-7 max-w-md">
                               کل محتوا، حوزه فعالیت و Entity‌های این سایت بررسی شده است.
                               هر سوالی درباره استراتژی محتوا، کلمات کلیدی، ایده مقاله یا تحلیل رقبا دارید، همین‌جا بپرسید.
                             </p> */}
-                            <p className="max-w-xl text-sm sm:text-[15px] leading-7 text-[#6C7193] font-medium">
-  {tx("analyze.welcome.hello", { domain: <span className="font-extrabold bg-sv-text bg-clip-text text-transparent">{site.domain}</span> })}
+                            <p className="max-w-xl text-sm sm:text-[15px] leading-7 text-muted font-medium">
+  {tx("analyze.welcome.hello", { domain: <span className="font-semibold text-accent">{site.domain}</span> })}
   <br />
   {t("analyze.welcome.what")}
   <br />
@@ -2093,7 +2095,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
                         )}
 {/* {!showSiteAnalysis && !sessionLoading && conversationMessages.length === 0 && (
   <div className="flex flex-col items-center justify-center text-center py-16 px-6">
-    <div className="h-20 w-20 rounded-3xl overflow-hidden mb-5 shadow-xl shadow-[#5B47FB]/25">
+    <div className="h-20 w-20 rounded-2xl overflow-hidden mb-5 shadow-float">
       <video
         className="w-full h-full object-cover"
         src="/videos/agent.mp4"
@@ -2106,13 +2108,13 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
       />
     </div>
 
-    <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0D0F23] mb-3">
+    <h3 className="text-2xl sm:text-3xl font-semibold text-ink mb-3">
       ایجنت سئوی سایت {site.domain}
     </h3>
 
-    <p className="text-sm leading-7 text-[#3B3F5C] font-bold">
+    <p className="text-sm leading-7 text-ink-soft font-medium">
       سلام! من دستیار سئوی سایت{" "}
-      <span className="font-black text-[#5B47FB]">{site.domain}</span> هستم.
+      <span className="font-semibold text-accent">{site.domain}</span> هستم.
       <br />
       می‌تونم کلمات کلیدی مهم، فرصت‌های جدید محتوا و رقبات رو بررسی کنم
       و بهت بگم روی چه موضوعاتی کار کنی تا سایتت بهتر رشد کنه.
@@ -2169,7 +2171,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
 {/* Input bar / Chat-mode action bar */}
 {/* Chat bar */}
 <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none">
-  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F3F2FB] via-[#F3F2FB]/95 to-transparent pointer-events-none" />
+  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-sunken via-sunken/95 to-transparent pointer-events-none" />
 
   <div
     ref={chatBarRef}
@@ -2183,7 +2185,7 @@ const viewArticleForIdea = (idea: ArticleIdea) => {
           type="button"
           onClick={jumpToLatestMessage}
           title={t("analyze.nav.latest")}
-          className="flex items-center gap-1.5 rounded-full border border-[#E4E5F0] bg-white/90 px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] shadow-sm backdrop-blur transition-colors hover:bg-white"
+          className="flex items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm transition-colors hover:bg-surface"
         >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

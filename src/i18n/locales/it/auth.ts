@@ -1,7 +1,19 @@
 import type en from "../en/auth";
 
 const auth: typeof en = {
+  "signup": {
+    "title": "Crea il tuo account",
+    "subtitle": "Inizia gratis con il tuo indirizzo Gmail, Yahoo, Outlook o iCloud.",
+    "submit": "Crea account",
+    "button": "Registrati",
+    "google": "Registrati con Google",
+    "passwordHint": "Almeno 8 caratteri",
+    "haveAccount": "Hai già un account?"
+  },
   "login": {
+    "submit": "Accedi",
+    "google": "Accedi con Google",
+    "noAccount": "È la prima volta su Sevof?",
     "trustedBy": "Oltre {count} clienti si fidano di noi",
     "trustedCount": "1.000",
     "googleSigningIn": "Accesso con Google in corso…",
@@ -21,6 +33,8 @@ const auth: typeof en = {
     "digitAria": "Cifra {index} di {total}"
   },
   "email": {
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
     "eyebrow": "// Continua con l'email",
     "title": "Inserisci la password",
     "forAccount": "per {email}",
@@ -57,7 +71,10 @@ const auth: typeof en = {
     "emailCodeIncomplete": "Inserisci tutte e 6 le cifre del codice.",
     "codeWrong": "Il codice non è corretto.",
     "resendFailed": "Impossibile inviare di nuovo il codice. Riprova.",
-    "passwordShort": "La password deve avere almeno 6 caratteri."
+    "passwordShort": "La password deve avere almeno 8 caratteri.",
+    "accountExists": "Esiste già un account con questa email. Accedi con la password o con Google.",
+    "accountMissing": "Non abbiamo trovato un account con questa email. Controlla l'indirizzo o registrati.",
+    "googleUnavailable": "L'accesso con Google non si è caricato. Controlla la connessione o il blocco degli annunci, poi premi di nuovo."
   },
   "profile": {
     "title": "Il tuo account",

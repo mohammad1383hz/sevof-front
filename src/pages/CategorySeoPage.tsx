@@ -75,12 +75,12 @@ const fieldHint = (field: CategorySeoField, taxonomy?: string | null): string | 
 const STATUS_LABEL = (status: CategorySeoStatus): string => tMaybe(`category.status.${status}`, status);
 
 const STATUS_META: Record<CategorySeoStatus, { style: string }> = {
-  pending: { style: "bg-gray-100 text-gray-500" },
-  analyzing: { style: "bg-[#EDE3CF] text-[#B08D57]" },
-  ready: { style: "bg-[#EFEDFF] text-[#5B47FB]" },
-  approved: { style: "bg-[#EDE3CF] text-[#B08D57]" },
-  published: { style: "bg-[#5B47FB] text-white" },
-  failed: { style: "bg-rose-50 text-rose-600" },
+  pending: { style: "bg-stone-100 text-stone-500" },
+  analyzing: { style: "bg-signal-soft text-signal-text" },
+  ready: { style: "bg-accent-soft text-accent" },
+  approved: { style: "bg-amber-100 text-amber-600" },
+  published: { style: "bg-moss-50 text-moss-700" },
+  failed: { style: "bg-brick-50 text-brick-600" },
 };
 
 const FILTERS = ["all", "no_text", "has_text", "optimized"];
@@ -318,12 +318,12 @@ const CategorySeoPage: React.FC = () => {
     <Layout activeView="category-seo" onChangeView={() => {}} siteId={siteId}>
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#EFEDFF] text-[#5B47FB] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-signal-soft text-signal-text flex items-center justify-center shrink-0">
             <FolderTree className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-black text-gray-900">{t("category.page.title")}</h1>
-            <p className="text-sm text-gray-500 mt-1 leading-6">
+            <h1 className="page-title">{t("category.page.title")}</h1>
+            <p className="text-sm text-stone-500 mt-1 leading-6">
               {t("category.page.intro")}
             </p>
           </div>
@@ -337,10 +337,10 @@ const CategorySeoPage: React.FC = () => {
         )}
 
         {isFree && limits && (
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#B08D57]/30 bg-[#EDE3CF]/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-signal/30 bg-signal-soft px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3 min-w-0">
-              <Crown className="w-4 h-4 mt-0.5 text-[#B08D57] shrink-0" />
-              <p className="text-xs leading-6 text-[#5B4A33]">
+              <Crown className="w-4 h-4 mt-0.5 text-signal-text shrink-0" />
+              <p className="text-sm leading-6 text-stone-700">
                 {t("category.page.freeTrial", { count: fa(limits.free_limit ?? 0) })}
                 {quotaLeft !== null && t("category.page.freeLeft", { count: fa(quotaLeft) })}.
               </p>
@@ -349,12 +349,12 @@ const CategorySeoPage: React.FC = () => {
         )}
 
         {/* Category list */}
-        <section className="rounded-2xl border border-[#E4E5F0] bg-white">
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#F3F2FB] px-4 py-3">
-            <h2 className="text-sm font-black text-gray-900 me-auto">
-              {t("category.page.list")} {total > 0 && <span className="font-normal text-gray-400">({fa(total)})</span>}
+        <section className="rounded-2xl border border-line bg-surface">
+          <div className="flex flex-wrap items-center gap-2 border-b border-sunken px-4 py-3">
+            <h2 className="text-sm font-semibold text-ink me-auto">
+              {t("category.page.list")} {total > 0 && <span className="font-normal text-muted">({fa(total)})</span>}
             </h2>
-            <span className="text-[11px] text-gray-400">
+            <span className="text-xs text-muted">
               {syncState === "running"
                 ? t("category.page.reading")
                 : sync?.last_synced_at
@@ -365,7 +365,7 @@ const CategorySeoPage: React.FC = () => {
               type="button"
               onClick={() => void startSync()}
               disabled={syncState === "running" || !!unavailable}
-              className="flex items-center gap-1.5 rounded-lg border border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-50"
             >
               {syncState === "running" ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -387,15 +387,15 @@ const CategorySeoPage: React.FC = () => {
                     setPage(1);
                     setSelected([]);
                   }}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold ${
-                    taxonomy === tx.taxonomy
-                      ? "bg-[#5B47FB] text-white"
-                      : "bg-[#F3F2FB] text-[#3B3F5C] hover:bg-[#E6E5F1]"
-                  }`}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
+ taxonomy === tx.taxonomy
+ ? "bg-action text-on-action"
+ : "bg-sunken text-ink-soft hover:bg-line"
+ }`}
                 >
                   <Tag className="w-3 h-3" />
                   {taxonomyLabel(tx.taxonomy, tx.label)}
-                  <span className="opacity-70">{fa(tx.count)}</span>
+                  <span className="opacity-90">{fa(tx.count)}</span>
                 </button>
               ))}
             </div>
@@ -403,7 +403,7 @@ const CategorySeoPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2 px-4 py-3">
             <div className="relative flex-1 min-w-[180px]">
-              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input
                 value={search}
                 onChange={(e) => {
@@ -411,7 +411,7 @@ const CategorySeoPage: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder={t("category.page.search")}
-                className="w-full rounded-xl border border-[#E4E5F0] bg-white py-2 pe-3 ps-9 text-xs outline-none focus:border-[#5B47FB]"
+                className="w-full rounded-xl border border-line bg-surface py-2 pe-3 ps-9 text-sm outline-none focus:border-accent"
               />
             </div>
 
@@ -424,9 +424,9 @@ const CategorySeoPage: React.FC = () => {
                     setFilter(f);
                     setPage(1);
                   }}
-                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${
-                    filter === f ? "bg-[#3B3F5C] text-white" : "bg-[#F3F2FB] text-[#3B3F5C] hover:bg-[#E6E5F1]"
-                  }`}
+                  className={`rounded-lg px-2.5 py-1.5 text-sm font-medium ${
+ filter === f ? "bg-action text-on-action" : "bg-sunken text-ink-soft hover:bg-line"
+ }`}
                 >
                   {t(`category.filter.${f}`)}
                 </button>
@@ -439,7 +439,7 @@ const CategorySeoPage: React.FC = () => {
                 setSort(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-[#E4E5F0] bg-white px-2 py-2 text-[11px] font-bold text-[#3B3F5C] outline-none"
+              className="rounded-xl border border-line bg-surface px-2 py-2 text-sm font-medium text-ink-soft"
             >
               {SORTS.map((s) => (
                 <option key={s} value={s}>
@@ -450,30 +450,33 @@ const CategorySeoPage: React.FC = () => {
           </div>
 
           {!hasSearchConsole && (
-            <p className="mx-4 mb-3 rounded-xl bg-[#F3F2FB] px-3 py-2 text-[11px] leading-6 text-[#5A5F80]">
+            <p className="mx-4 mb-3 rounded-xl bg-sunken px-3 py-2 text-sm leading-6 text-muted">
               {t("category.page.noGsc")}
             </p>
           )}
 
           {loadingTerms ? (
-            <div className="flex items-center justify-center gap-2 py-10 text-xs text-gray-400">
+            <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
               <Loader2 className="w-4 h-4 animate-spin" /> {t("category.page.loading")}
             </div>
           ) : terms.length === 0 ? (
-            <p className="px-4 py-10 text-center text-xs text-gray-400">
+            <p className="px-4 py-10 text-center text-sm text-muted">
               {t("category.page.empty")}
             </p>
           ) : (
-            <ul className="divide-y divide-[#F3F2FB]">
+            <ul className="divide-y divide-sunken">
               {terms.map((term) => (
                 <li key={term.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(term.id)}
-                    onChange={() => toggle(term.id)}
-                    disabled={!!unavailable}
-                    className="h-4 w-4 accent-[#5B47FB]"
-                  />
+                  <label className="-m-2 flex cursor-pointer p-2">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(term.id)}
+                      onChange={() => toggle(term.id)}
+                      disabled={!!unavailable}
+                      aria-label={t("pps.selectProduct", { name: term.name })}
+                      className="h-4 w-4 accent-signal"
+                    />
+                  </label>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -482,34 +485,34 @@ const CategorySeoPage: React.FC = () => {
                           href={term.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="truncate text-xs font-bold text-gray-900 hover:text-[#5B47FB]"
+                          className="truncate py-0.5 text-sm font-medium text-ink hover:text-accent"
                         >
                           {term.name}
                         </a>
                       ) : (
-                        <span className="truncate text-xs font-bold text-gray-900">{term.name}</span>
+                        <span className="truncate text-xs font-medium text-ink">{term.name}</span>
                       )}
                       {term.published && (
-                        <span className="rounded-md bg-[#5B47FB] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded-md bg-moss-50 px-1.5 py-0.5 text-xs font-medium text-moss-700">
                           {t("category.page.written")}
                         </span>
                       )}
                       {!term.published && term.in_progress && (
-                        <span className="rounded-md bg-[#EDE3CF] px-1.5 py-0.5 text-[10px] font-bold text-[#B08D57]">
+                        <span className="rounded-md bg-signal-soft px-1.5 py-0.5 text-xs font-medium text-signal-text">
                           {t("category.page.inProgress")}
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
                       <span>{t("category.page.products", { count: term.items_count })}</span>
-                      <span className={term.description_words < 60 ? "font-bold text-rose-600" : ""}>
+                      <span className={term.description_words < 60 ? "font-medium text-brick-600" : ""}>
                         {term.description_words === 0 ? t("category.page.noText") : t("category.page.words", { count: term.description_words })}
                       </span>
-                      {!term.has_seo_title && <span className="text-rose-600">{t("category.page.noSeoTitle")}</span>}
-                      {!term.has_meta_description && <span className="text-rose-600">{t("category.page.noMeta")}</span>}
+                      {!term.has_seo_title && <span className="text-brick-600">{t("category.page.noSeoTitle")}</span>}
+                      {!term.has_meta_description && <span className="text-brick-600">{t("category.page.noMeta")}</span>}
                       {term.impressions !== null && (
-                        <span className="flex items-center gap-1 text-[#3B3F5C]">
+                        <span className="flex items-center gap-1 text-ink-soft">
                           <BarChart3 className="w-3 h-3" />
                           {t("category.page.impressions", { count: term.impressions })}
                           {term.position !== null && t("category.page.position", { count: fa(Math.round(term.position)) })}
@@ -521,7 +524,7 @@ const CategorySeoPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void openQueries(term)}
-                    className="rounded-lg border border-[#E4E5F0] px-2.5 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+                    className="rounded-lg border border-line px-2.5 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken"
                   >
                     {t("category.page.googleSearches")}
                   </button>
@@ -531,23 +534,23 @@ const CategorySeoPage: React.FC = () => {
           )}
 
           {lastPage > 1 && (
-            <div className="flex items-center justify-center gap-2 border-t border-[#F3F2FB] px-4 py-3">
+            <div className="flex items-center justify-center gap-2 border-t border-sunken px-4 py-3">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#E4E5F0] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                className="rounded-lg border border-line px-2.5 py-1 text-sm disabled:opacity-40"
               >
                 {t("category.page.prev")}
               </button>
-              <span className="text-[11px] text-gray-500">
+              <span className="text-xs text-stone-500">
                 {t("category.page.pageOf", { page: fa(page), last: fa(lastPage) })}
               </span>
               <button
                 type="button"
                 disabled={page >= lastPage}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded-lg border border-[#E4E5F0] px-2.5 py-1 text-[11px] disabled:opacity-40"
+                className="rounded-lg border border-line px-2.5 py-1 text-sm disabled:opacity-40"
               >
                 {t("category.page.next")}
               </button>
@@ -555,7 +558,7 @@ const CategorySeoPage: React.FC = () => {
           )}
 
           {selected.length > 0 && (
-            <div className="space-y-3 border-t border-[#F3F2FB] bg-[#FAFAFE] px-4 py-3">
+            <div className="space-y-3 border-t border-sunken bg-surface px-4 py-3">
               {selectedTerm && (
                 <textarea
                   value={prompt}
@@ -563,21 +566,21 @@ const CategorySeoPage: React.FC = () => {
                   rows={2}
                   maxLength={1000}
                   placeholder={t("category.page.promptPlaceholder", { name: selectedTerm.name })}
-                  className="w-full rounded-xl border border-[#E4E5F0] bg-white px-3 py-2 text-xs outline-none focus:border-[#5B47FB]"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
                 />
               )}
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold text-[#3B3F5C] me-auto">
+                <span className="text-xs font-medium text-ink-soft me-auto">
                   {t("category.page.selected", { count: selected.length })}
-                  {tooMany && <span className="text-rose-600">{t("category.page.tooMany")}</span>}
+                  {tooMany && <span className="text-brick-600">{t("category.page.tooMany")}</span>}
                 </span>
 
                 {selectedTerm && (
                   <button
                     type="button"
                     onClick={() => void openQueries(selectedTerm)}
-                    className="rounded-xl border border-[#E4E5F0] px-3 py-2 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+                    className="rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-soft hover:bg-sunken"
                   >
                     {t("category.page.pickQueries")}
                   </button>
@@ -587,7 +590,7 @@ const CategorySeoPage: React.FC = () => {
                   type="button"
                   onClick={() => void start(selected)}
                   disabled={starting || tooMany || !!unavailable}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#5B47FB] px-4 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-xl bg-signal px-4 py-2 text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:opacity-50"
                 >
                   {starting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   {t("category.page.write")}
@@ -598,49 +601,49 @@ const CategorySeoPage: React.FC = () => {
         </section>
 
         {/* Results */}
-        <section className="rounded-2xl border border-[#E4E5F0] bg-white">
-          <div className="flex items-center gap-2 border-b border-[#F3F2FB] px-4 py-3">
-            <h2 className="text-sm font-black text-gray-900">{t("category.page.results")}</h2>
-            {running && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B08D57]" />}
+        <section className="rounded-2xl border border-line bg-surface">
+          <div className="flex items-center gap-2 border-b border-sunken px-4 py-3">
+            <h2 className="text-sm font-semibold text-ink">{t("category.page.results")}</h2>
+            {running && <Loader2 className="w-3.5 h-3.5 animate-spin text-signal-text" />}
             <button
               type="button"
               onClick={() => void loadItems()}
-              className="ms-auto rounded-lg border border-[#E4E5F0] px-2.5 py-1 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+              className="ms-auto rounded-lg border border-line px-2.5 py-1 text-sm font-medium text-ink-soft hover:bg-sunken"
             >
               {t("category.page.refresh")}
             </button>
           </div>
 
           {loadingItems ? (
-            <div className="flex items-center justify-center gap-2 py-10 text-xs text-gray-400">
+            <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
               <Loader2 className="w-4 h-4 animate-spin" /> {t("category.page.loading")}
             </div>
           ) : items.length === 0 ? (
-            <p className="px-4 py-10 text-center text-xs text-gray-400">
+            <p className="px-4 py-10 text-center text-sm text-muted">
               {t("category.page.noResults")}
             </p>
           ) : (
-            <ul className="divide-y divide-[#F3F2FB]">
+            <ul className="divide-y divide-sunken">
               {items.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-xs font-bold text-gray-900">{item.term.name ?? "—"}</span>
+                      <span className="truncate text-xs font-medium text-ink">{item.term.name ?? "—"}</span>
                       <span
-                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${STATUS_META[item.status].style}`}
+                        className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${STATUS_META[item.status].style}`}
                       >
                         {STATUS_LABEL(item.status)}
                       </span>
-                      {item.term.label && <span className="text-[10px] text-gray-400">{taxonomyLabel(item.term.taxonomy, item.term.label)}</span>}
+                      {item.term.label && <span className="text-xs text-muted">{taxonomyLabel(item.term.taxonomy, item.term.label)}</span>}
                     </div>
 
-                    {item.error && <p className="mt-1 text-[11px] leading-5 text-rose-600">{item.error}</p>}
+                    {item.error && <p className="mt-1 text-sm leading-5 text-brick-600">{item.error}</p>}
                     {item.publish_error && (
-                      <p className="mt-1 text-[11px] leading-5 text-amber-700">{item.publish_error}</p>
+                      <p className="mt-1 text-sm leading-5 text-amber-700">{item.publish_error}</p>
                     )}
 
                     {item.status === "ready" && item.missing_fields.length > 0 && (
-                      <p className="mt-1 text-[11px] text-gray-500">
+                      <p className="mt-1 text-sm text-stone-500">
                         {t("category.page.missing", { fields: item.missing_fields.map((f) => fieldLabel(f)).join(", ") })}
                       </p>
                     )}
@@ -654,7 +657,7 @@ const CategorySeoPage: React.FC = () => {
                         say(res.success ? "ok" : "err", res.message || "");
                         void loadItems({ silent: true });
                       }}
-                      className="flex items-center gap-1.5 rounded-lg border border-[#E4E5F0] px-2.5 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+                      className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> {t("category.page.retry")}
                     </button>
@@ -663,7 +666,7 @@ const CategorySeoPage: React.FC = () => {
                       type="button"
                       onClick={() => setDetailId(item.id)}
                       disabled={item.status === "pending" || item.status === "analyzing"}
-                      className="rounded-lg bg-[#F3F2FB] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#E6E5F1] disabled:opacity-50"
+                      className="rounded-lg bg-sunken px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-line disabled:opacity-50"
                     >
                       {item.status === "published" ? t("category.page.view") : t("category.page.review")}
                     </button>
@@ -707,9 +710,9 @@ const CategorySeoPage: React.FC = () => {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-xl px-4 py-2 text-xs font-bold shadow-lg ${
-            toast.kind === "ok" ? "bg-[#5B47FB] text-white" : "bg-rose-600 text-white"
-          }`}
+          className={`fixed bottom-4 left-1/2 z-[60] -translate-x-1/2 rounded-xl px-4 py-2 text-sm font-medium shadow-card ${
+ toast.kind === "ok" ? "bg-night theme-dark text-white" : "bg-brick-600 text-white"
+ }`}
         >
           {toast.text}
         </div>
@@ -733,55 +736,57 @@ const QueriesModal: React.FC<{
   onStart: () => void;
 }> = ({ term, queries, loading, picked, starting, onTogglePick, onClose, onStart }) => (
   <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
-    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white sm:rounded-2xl">
-      <div className="sticky top-0 flex items-center gap-2 border-b border-[#F3F2FB] bg-white px-4 py-3">
-        <h3 className="text-sm font-black text-gray-900">{t("category.queries.title", { name: term.name })}</h3>
-        <button type="button" onClick={onClose} className="ms-auto rounded-lg p-1 text-gray-400 hover:bg-[#F3F2FB]">
+    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-surface sm:rounded-2xl">
+      <div className="sticky top-0 flex items-center gap-2 border-b border-sunken bg-surface px-4 py-3">
+        <h3 className="text-sm font-semibold text-ink">{t("category.queries.title", { name: term.name })}</h3>
+        <button type="button" onClick={onClose} className="ms-auto rounded-lg p-1 text-muted hover:bg-sunken">
           <X className="w-4 h-4" />
         </button>
       </div>
 
       <div className="space-y-3 px-4 py-4">
-        <p className="text-[11px] leading-6 text-gray-500">
+        <p className="text-sm leading-6 text-stone-500">
           {t("category.queries.intro")}
         </p>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-xs text-gray-400">
+          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted">
             <Loader2 className="w-4 h-4 animate-spin" /> {t("category.page.loading")}
           </div>
         ) : queries.length === 0 ? (
-          <p className="rounded-xl bg-[#F3F2FB] px-3 py-3 text-[11px] leading-6 text-[#5A5F80]">
+          <p className="rounded-xl bg-sunken px-3 py-3 text-sm leading-6 text-muted">
             {t("category.queries.none")}
           </p>
         ) : (
-          <ul className="divide-y divide-[#F3F2FB] rounded-xl border border-[#E4E5F0]">
+          <ul className="divide-y divide-sunken rounded-xl border border-line">
             {queries.map((q) => (
-              <li key={q.query} className="flex items-center gap-3 px-3 py-2">
+              <li key={q.query}>
+                <label className="flex cursor-pointer items-center gap-3 px-3 py-2">
                 <input
                   type="checkbox"
                   checked={picked.includes(q.query)}
                   onChange={() => onTogglePick(q.query)}
-                  className="h-4 w-4 accent-[#5B47FB]"
+                  className="h-4 w-4 accent-signal"
                 />
-                <span className="min-w-0 flex-1 truncate text-xs text-gray-800">{q.query}</span>
-                <span className="shrink-0 text-[10px] text-gray-500">
+                <span className="min-w-0 flex-1 truncate text-xs text-ink">{q.query}</span>
+                <span className="shrink-0 text-xs text-stone-500">
                   {t("category.queries.stats", { impressions: fa(q.impressions), clicks: fa(q.clicks) })}
                   {q.position !== null && t("category.page.position", { count: fa(Math.round(q.position)) })}
                 </span>
+                </label>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="sticky bottom-0 flex items-center gap-2 border-t border-[#F3F2FB] bg-white px-4 py-3">
-        <span className="text-[11px] text-gray-500 me-auto">{t("category.queries.picked", { count: picked.length })}</span>
+      <div className="sticky bottom-0 flex items-center gap-2 border-t border-sunken bg-surface px-4 py-3">
+        <span className="text-xs text-stone-500 me-auto">{t("category.queries.picked", { count: picked.length })}</span>
         <button
           type="button"
           onClick={onStart}
           disabled={starting}
-          className="flex items-center gap-1.5 rounded-xl bg-[#5B47FB] px-4 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl bg-signal px-4 py-2 text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:opacity-50"
         >
           {starting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
           {t("category.queries.start")}
@@ -911,34 +916,34 @@ const DetailModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
-      <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-white sm:rounded-2xl">
-        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-[#F3F2FB] bg-white px-4 py-3">
-          <h3 className="truncate text-sm font-black text-gray-900">
+      <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl bg-surface sm:rounded-2xl">
+        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-sunken bg-surface px-4 py-3">
+          <h3 className="truncate text-sm font-semibold text-ink">
             {detail?.term.name ?? "…"}
             {detail?.term.label && (
-              <span className="ms-2 text-[11px] font-normal text-gray-400">{taxonomyLabel(detail.term.taxonomy, detail.term.label)}</span>
+              <span className="ms-2 text-xs font-normal text-muted">{taxonomyLabel(detail.term.taxonomy, detail.term.label)}</span>
             )}
           </h3>
-          <button type="button" onClick={onClose} className="ms-auto rounded-lg p-1 text-gray-400 hover:bg-[#F3F2FB]">
+          <button type="button" onClick={onClose} className="ms-auto rounded-lg p-1 text-muted hover:bg-sunken">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {loading || !detail ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-xs text-gray-400">
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
             <Loader2 className="w-4 h-4 animate-spin" /> {t("category.page.loading")}
           </div>
         ) : (
           <div className="space-y-4 px-4 py-4">
             {published && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#5B47FB]/30 bg-[#EFEDFF] px-3 py-2 text-[11px] leading-6 text-[#5B47FB]">
+              <div className="flex items-start gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-sm leading-6 text-accent">
                 <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
                 {t("category.detail.published")}
               </div>
             )}
 
             {proposed?.uncovered_queries && proposed.uncovered_queries.length > 0 && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-6 text-amber-800">
+              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-800">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
                   {t("category.detail.uncovered", { list: proposed.uncovered_queries.join(", ") })}
@@ -947,45 +952,45 @@ const DetailModal: React.FC<{
             )}
 
             {proposed?.needs_seller_input && proposed.needs_seller_input.length > 0 && (
-              <div className="rounded-xl bg-[#F3F2FB] px-3 py-2 text-[11px] leading-6 text-[#5A5F80]">
+              <div className="rounded-xl bg-sunken px-3 py-2 text-sm leading-6 text-muted">
                 {t("category.detail.sellerInput", { list: proposed.needs_seller_input.join(", ") })}
               </div>
             )}
 
             {detail.current.description && (
-              <details className="rounded-xl border border-[#E4E5F0]">
-                <summary className="cursor-pointer px-3 py-2 text-[11px] font-bold text-[#3B3F5C]">
+              <details className="rounded-xl border border-line">
+                <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-ink-soft">
                   {t("category.detail.current", { count: words(detail.current.description) })}
                 </summary>
                 <div
-                  className="max-w-none px-3 py-2 text-[11px] leading-6 text-gray-600"
+                  className="max-w-none px-3 py-2 text-sm leading-6 text-stone-600"
                   dangerouslySetInnerHTML={{ __html: safeHtml(detail.current.description) }}
                 />
               </details>
             )}
 
             {fieldsFor(detail.term.taxonomy).filter((field) => hasValue(proposed, field)).map((field) => (
-              <div key={field} className="rounded-xl border border-[#E4E5F0]">
-                <label className="flex items-start gap-2 border-b border-[#F3F2FB] px-3 py-2">
+              <div key={field} className="rounded-xl border border-line">
+                <label className="flex items-start gap-2 border-b border-sunken px-3 py-2">
                   {!published && (
                     <input
                       type="checkbox"
                       checked={approved.includes(field)}
                       onChange={() => toggleApprove(field)}
-                      className="mt-0.5 h-4 w-4 accent-[#5B47FB]"
+                      className="mt-0.5 h-4 w-4 accent-signal"
                     />
                   )}
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-gray-900">
+                    <span className="block text-xs font-medium text-ink">
                       {fieldLabel(field)}
                       {proposed?.edited_fields?.includes(field) && (
-                        <span className="ms-2 rounded bg-[#EDE3CF] px-1.5 py-0.5 text-[10px] font-bold text-[#B08D57]">
+                        <span className="ms-2 rounded bg-signal-soft px-1.5 py-0.5 text-xs font-medium text-signal-text">
                           {t("category.detail.yourEdit")}
                         </span>
                       )}
                     </span>
                     {fieldHint(field, detail.term.taxonomy) && (
-                      <span className="mt-0.5 block text-[10px] leading-5 text-gray-400">{fieldHint(field, detail.term.taxonomy)}</span>
+                      <span className="mt-0.5 block text-xs leading-5 text-muted">{fieldHint(field, detail.term.taxonomy)}</span>
                     )}
                   </span>
                 </label>
@@ -1005,14 +1010,14 @@ const DetailModal: React.FC<{
                         onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
                         rows={12}
                         maxLength={CATEGORY_SEO_LIMITS.description}
-                        className="w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 font-mono text-[11px] leading-6 outline-none focus:border-[#5B47FB]"
+                        className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-sm leading-6 outline-none focus:border-accent"
                       />
-                      <details className="rounded-lg bg-[#FAFAFE] px-3 py-2">
-                        <summary className="cursor-pointer text-[11px] font-bold text-[#3B3F5C]">
+                      <details className="rounded-lg bg-surface px-3 py-2">
+                        <summary className="cursor-pointer text-sm font-medium text-ink-soft">
                           {t("category.detail.preview", { count: words(text("description")) })}
                         </summary>
                         <div
-                          className="mt-2 max-w-none text-xs leading-7 text-gray-700 [&_a]:text-[#5B47FB] [&_a]:underline [&_h2]:mt-3 [&_h2]:font-black [&_h3]:mt-2 [&_h3]:font-bold [&_li]:list-disc [&_ul]:ps-5"
+                          className="mt-2 max-w-none text-sm leading-7 text-stone-700 [&_a]:text-accent [&_a]:underline [&_h2]:mt-3 [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:font-medium [&_li]:list-disc [&_ul]:ps-5"
                           dangerouslySetInnerHTML={{ __html: safeHtml(text("description")) }}
                         />
                       </details>
@@ -1025,9 +1030,9 @@ const DetailModal: React.FC<{
                         onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
                         rows={field === "intro" ? 3 : 2}
                         maxLength={maxLengthOf(field)}
-                        className="w-full rounded-lg border border-[#E4E5F0] bg-white px-3 py-2 text-xs leading-6 outline-none focus:border-[#5B47FB]"
+                        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm leading-6 outline-none focus:border-accent"
                       />
-                      <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-400">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                         <span>{t("category.detail.chars", { count: text(field).length })}</span>
                         {field === "seo_title" && <span>{t("category.detail.titleTip")}</span>}
                         {field === "meta_description" && <span>{t("category.detail.metaTip")}</span>}
@@ -1047,13 +1052,13 @@ const DetailModal: React.FC<{
         )}
 
         {!loading && detail && !published && (
-          <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-[#F3F2FB] bg-white px-4 py-3">
-            <span className="text-[11px] text-gray-500 me-auto">{t("category.detail.ticked", { count: approved.length })}</span>
+          <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-sunken bg-surface px-4 py-3">
+            <span className="text-xs text-stone-500 me-auto">{t("category.detail.ticked", { count: approved.length })}</span>
             <button
               type="button"
               onClick={() => void save()}
               disabled={saving || Object.keys(draft).length === 0}
-              className="rounded-xl border border-[#E4E5F0] px-3 py-2 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB] disabled:opacity-50"
+              className="rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-soft hover:bg-sunken disabled:opacity-50"
             >
               {saving ? "…" : t("category.detail.save")}
             </button>
@@ -1061,7 +1066,7 @@ const DetailModal: React.FC<{
               type="button"
               onClick={() => void send()}
               disabled={sending || approved.length === 0}
-              className="flex items-center gap-1.5 rounded-xl bg-[#5B47FB] px-4 py-2 text-[11px] font-black text-white hover:bg-[#4935E0] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-xl bg-signal px-4 py-2 text-sm font-semibold text-on-signal hover:bg-signal-hover disabled:opacity-50"
             >
               {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               {t("category.detail.approve")}
@@ -1080,13 +1085,13 @@ const FaqEditor: React.FC<{
 }> = ({ rows, readOnly, onChange }) => (
   <div className="space-y-2">
     {rows.map((row, index) => (
-      <div key={index} className="rounded-lg border border-[#F3F2FB] bg-[#FAFAFE] px-3 py-2">
+      <div key={index} className="rounded-lg border border-sunken bg-surface px-3 py-2">
         <input
           value={row.question}
           readOnly={readOnly}
           maxLength={CATEGORY_SEO_LIMITS.faq_question}
           onChange={(e) => onChange(rows.map((r, i) => (i === index ? { ...r, question: e.target.value } : r)))}
-          className="w-full bg-transparent text-xs font-bold text-gray-900 outline-none"
+          className="w-full bg-transparent text-sm font-medium text-ink"
         />
         <textarea
           value={row.answer}
@@ -1094,13 +1099,13 @@ const FaqEditor: React.FC<{
           rows={3}
           maxLength={CATEGORY_SEO_LIMITS.faq_answer}
           onChange={(e) => onChange(rows.map((r, i) => (i === index ? { ...r, answer: e.target.value } : r)))}
-          className="mt-1 w-full bg-transparent text-[11px] leading-6 text-gray-600 outline-none"
+          className="mt-1 w-full bg-transparent text-sm leading-6 text-stone-600"
         />
         {!readOnly && (
           <button
             type="button"
             onClick={() => onChange(rows.filter((_, i) => i !== index))}
-            className="text-[10px] font-bold text-rose-600 hover:underline"
+            className="text-sm font-medium text-brick-600 hover:underline"
           >
             {t("category.detail.removeQuestion")}
           </button>
@@ -1112,7 +1117,7 @@ const FaqEditor: React.FC<{
       <button
         type="button"
         onClick={() => onChange([...rows, { question: "", answer: "" }])}
-        className="rounded-lg border border-dashed border-[#E4E5F0] px-3 py-1.5 text-[11px] font-bold text-[#3B3F5C] hover:bg-[#F3F2FB]"
+        className="rounded-lg border border-dashed border-line px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-sunken"
       >
         {t("category.detail.addQuestion")}
       </button>

@@ -1,7 +1,19 @@
 import type en from "../en/auth";
 
 const auth: typeof en = {
+  "signup": {
+    "title": "Crie sua conta",
+    "subtitle": "Comece grátis com seu e-mail do Gmail, Yahoo, Outlook ou iCloud.",
+    "submit": "Criar conta",
+    "button": "Cadastrar-se",
+    "google": "Cadastrar-se com o Google",
+    "passwordHint": "Pelo menos 8 caracteres",
+    "haveAccount": "Já tem uma conta?"
+  },
   "login": {
+    "submit": "Entrar",
+    "google": "Entrar com o Google",
+    "noAccount": "Novo no Sevof?",
     "trustedBy": "Mais de {count} clientes confiam na gente",
     "trustedCount": "1.000",
     "googleSigningIn": "Entrando com o Google…",
@@ -21,6 +33,8 @@ const auth: typeof en = {
     "digitAria": "Dígito {index} de {total}"
   },
   "email": {
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
     "eyebrow": "// Continuar com e-mail",
     "title": "Digite sua senha",
     "forAccount": "para {email}",
@@ -57,7 +71,10 @@ const auth: typeof en = {
     "emailCodeIncomplete": "Digite os 6 dígitos do código.",
     "codeWrong": "Esse código está incorreto.",
     "resendFailed": "Não conseguimos reenviar o código. Tente novamente.",
-    "passwordShort": "Sua senha precisa ter pelo menos 6 caracteres."
+    "passwordShort": "Sua senha precisa ter pelo menos 8 caracteres.",
+    "accountExists": "Já existe uma conta com este e-mail. Entre com sua senha ou com o Google.",
+    "accountMissing": "Não encontramos uma conta com este e-mail. Confira o endereço ou cadastre-se.",
+    "googleUnavailable": "O login do Google não carregou. Verifique sua conexão ou o bloqueador de anúncios e toque no botão de novo."
   },
   "profile": {
     "title": "Sua conta",

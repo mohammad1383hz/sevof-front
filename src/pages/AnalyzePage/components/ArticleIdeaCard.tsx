@@ -105,10 +105,10 @@ export function ArticleIdeaCard({
   };
 
   return (
-    <div className="rounded-2xl border border-[#E4E5F0] bg-[#FAFAFE] p-4 hover:shadow-md transition-all duration-300">
+    <div className="rounded-2xl border border-line bg-surface p-4 hover:shadow-card transition duration-300">
       {/* Title row */}
       <div className="flex items-start justify-between gap-3 mb-2 flex-wrap">
-        <h3 className="text-sm font-black text-[#0D0F23] leading-6 flex-1">{idea.title}</h3>
+        <h3 className="text-sm font-semibold text-ink leading-6 flex-1">{idea.title}</h3>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
@@ -116,87 +116,87 @@ export function ArticleIdeaCard({
             onClick={startEditing}
             title={t("analyze.idea.edit")}
             aria-label={t("analyze.idea.edit")}
-            className="inline-flex items-center gap-1 h-7 rounded-lg border border-[#E4E5F0] px-2 text-[#0D0F23] font-bold hover:bg-[#EFEDFF] transition-colors"
+            className="inline-flex items-center gap-1 h-7 rounded-lg border border-line px-2 text-ink font-medium hover:bg-accent-soft transition-colors"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.862 3.487a2.25 2.25 0 013.182 3.182L8.25 18.463 3.75 19.5l1.037-4.5L16.862 3.487z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15.75 4.5l3.75 3.75" />
             </svg>
-            <span className="text-[11px]">{t("analyze.idea.editShort")}</span>
+            <span className="text-xs">{t("analyze.idea.editShort")}</span>
           </button>
         </div>
       </div>
 
       {isEditing && (
-        <form onSubmit={handleEditSubmit} className="mb-4 rounded-2xl border border-[#E4E5F0] bg-white/60 p-4 space-y-5">
+        <form onSubmit={handleEditSubmit} className="mb-4 rounded-2xl border border-line bg-surface/60 p-4 space-y-5">
           {/* عنوان و هوک */}
           <div className="space-y-3">
-            <label className="block text-xs font-bold text-[#0D0F23]">
+            <label className="block text-sm font-medium text-ink">
               {t("analyze.idea.fields.title")}
               <input
                 value={form.title}
                 onChange={(event) => updateField("title", event.target.value)}
                 required
                 placeholder={t("analyze.idea.fields.titlePlaceholder")}
-                className="mt-1.5 w-full rounded-lg border border-[#E4E5F0] bg-[#FAFAFE] px-3 py-2.5 text-xs font-semibold text-[#0D0F23] outline-none transition-colors focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/10"
+                className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm font-semibold text-ink outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
               />
             </label>
 
-            <label className="block text-xs font-bold text-[#0D0F23]">
+            <label className="block text-sm font-medium text-ink">
               {t("analyze.idea.fields.hook")}
               <input
                 value={form.hook}
                 onChange={(event) => updateField("hook", event.target.value)}
                 placeholder={t("analyze.idea.fields.hookPlaceholder")}
-                className="mt-1.5 w-full rounded-lg border border-[#E4E5F0] bg-[#FAFAFE] px-3 py-2 text-xs outline-none transition-colors focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/10"
+                className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
               />
             </label>
 
-            <label className="block text-xs font-bold text-[#0D0F23]">
+            <label className="block text-sm font-medium text-ink">
               {t("analyze.idea.fields.meta")}
               <input
                 value={form.meta_description}
                 onChange={(event) => updateField("meta_description", event.target.value)}
                 placeholder={t("analyze.idea.fields.metaPlaceholder")}
-                className="mt-1.5 w-full rounded-lg border border-[#E4E5F0] bg-[#FAFAFE] px-3 py-2 text-xs outline-none transition-colors focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/10"
+                className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
               />
             </label>
           </div>
 
           {/* برچسب‌ها */}
-          <label className="block text-xs font-bold text-[#0D0F23]">
-            {t("analyze.idea.fields.tags")} <span className="font-normal text-[#0D0F23]/50">{t("analyze.idea.fields.tagsHint")}</span>
+          <label className="block text-sm font-medium text-ink">
+            {t("analyze.idea.fields.tags")} <span className="font-normal text-muted">{t("analyze.idea.fields.tagsHint")}</span>
             <input
               value={form.tags_input}
               onChange={(event) => updateField("tags_input", event.target.value)}
               placeholder={t("analyze.idea.fields.tagsPlaceholder")}
-              className="mt-1.5 w-full rounded-lg border border-[#E4E5F0] bg-[#FAFAFE] px-3 py-2 text-xs outline-none transition-colors focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/10"
+              className="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
             />
           </label>
 
           {/* لینک‌های داخلی */}
-          <div className="rounded-xl border border-[#E4E5F0] bg-[#FAFAFE] p-3">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#4935E0]">
-              🔗 {t("analyze.idea.fields.links")}
+          <div className="rounded-xl border border-line bg-surface p-3">
+            <p className="mb-2.5 flex items-center gap-1.5 text-sm font-medium text-accent-hover">
+              {t("analyze.idea.fields.links")}
             </p>
 
             {/* لینک اصلی */}
-            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#C8C0FF] bg-[#EFEDFF] px-2.5 py-2">
-              <span className="shrink-0 rounded-md bg-white/60 px-1.5 py-0.5 text-[10px] font-bold text-[#4935E0]">
+            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-accent-line bg-accent-soft px-2.5 py-2">
+              <span className="shrink-0 rounded-md bg-surface/60 px-1.5 py-0.5 text-xs font-medium text-accent-hover">
                 {t("dashboard.keywords.primary")}
               </span>
               <input
                 value={form.target_url_title}
                 onChange={(event) => updateField("target_url_title", event.target.value)}
                 placeholder={t("analyze.idea.fields.linkTitle")}
-                className="min-w-[120px] flex-1 rounded-md border border-[#C8C0FF] bg-[#FAFAFE] px-2 py-1.5 text-xs outline-none focus:border-[#5B47FB]"
+                className="min-w-[120px] flex-1 rounded-md border border-accent-line bg-surface px-2 py-1.5 text-sm outline-none focus:border-accent"
               />
               <input
                 value={form.target_url}
                 onChange={(event) => updateField("target_url", event.target.value)}
                 placeholder="https://..."
                 dir="ltr"
-                className="min-w-[160px] flex-[1.5] rounded-md border border-[#C8C0FF] bg-[#FAFAFE] px-2 py-1.5 text-start text-xs outline-none focus:border-[#5B47FB]"
+                className="min-w-[160px] flex-[1.5] rounded-md border border-accent-line bg-surface px-2 py-1.5 text-start text-sm outline-none focus:border-accent"
               />
             </div>
 
@@ -204,30 +204,30 @@ export function ArticleIdeaCard({
             {relatedLinks.map((link, index) => (
               <div
                 key={index}
-                className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#E4E5F0] bg-[#F3F2FB] px-2.5 py-2"
+                className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-sunken px-2.5 py-2"
               >
-                <span className="shrink-0 rounded-md bg-white/50 px-1.5 py-0.5 text-[10px] font-bold text-[#0D0F23]/60">
+                <span className="shrink-0 rounded-md bg-white/50 px-1.5 py-0.5 text-xs font-medium text-muted">
                   {t("analyze.idea.fields.related")}
                 </span>
                 <input
                   value={link.title}
                   onChange={(event) => updateRelatedLink(index, "title", event.target.value)}
                   placeholder={t("analyze.idea.fields.linkTitle")}
-                  className="min-w-[120px] flex-1 rounded-md border border-[#E4E5F0] bg-[#FAFAFE] px-2 py-1.5 text-xs outline-none focus:border-[#5B47FB]"
+                  className="min-w-[120px] flex-1 rounded-md border border-line bg-surface px-2 py-1.5 text-sm outline-none focus:border-accent"
                 />
                 <input
                   value={link.url}
                   onChange={(event) => updateRelatedLink(index, "url", event.target.value)}
                   placeholder="https://..."
                   dir="ltr"
-                  className="min-w-[160px] flex-[1.5] rounded-md border border-[#E4E5F0] bg-[#FAFAFE] px-2 py-1.5 text-start text-xs outline-none focus:border-[#5B47FB]"
+                  className="min-w-[160px] flex-[1.5] rounded-md border border-line bg-surface px-2 py-1.5 text-start text-sm outline-none focus:border-accent"
                 />
                 <button
                   type="button"
                   onClick={() => removeRelatedLink(index)}
                   title={t("analyze.idea.fields.removeLink")}
                   aria-label={t("analyze.idea.fields.removeLink")}
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#B3453A] transition-colors hover:bg-[#F1D9D6]"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-brick-600 transition-colors hover:bg-brick-200"
                 >
                   ×
                 </button>
@@ -237,38 +237,38 @@ export function ArticleIdeaCard({
             <button
               type="button"
               onClick={addRelatedLink}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5B47FB] transition-colors hover:text-[#4935E0]"
+              className="inline-flex items-center gap-1 text-sm font-medium text-accent transition-colors hover:text-accent-hover"
             >
               + {t("analyze.idea.fields.addLink")}
             </button>
           </div>
 
           {/* {t("analyze.idea.fields.outline")} */}
-          <label className="block text-xs font-bold text-[#0D0F23]">
-            Outline <span className="font-normal text-[#0D0F23]/50">{t("analyze.idea.fields.outlineHint")}</span>
+          <label className="block text-sm font-medium text-ink">
+            Outline <span className="font-normal text-muted">{t("analyze.idea.fields.outlineHint")}</span>
             <textarea
               rows={4}
               value={form.outline}
               onChange={(event) => updateField("outline", event.target.value)}
-              className="mt-1.5 w-full resize-y rounded-lg border border-[#E4E5F0] bg-[#FAFAFE] px-3 py-2 text-xs leading-5 outline-none transition-colors focus:border-[#5B47FB] focus:ring-2 focus:ring-[#5B47FB]/10"
+              className="mt-1.5 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm leading-5 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/10"
             />
           </label>
 
-          {editError && <p className="text-xs font-semibold text-[#B3453A]">{editError}</p>}
+          {editError && <p className="text-sm font-semibold text-brick-600">{editError}</p>}
 
-          <div className="flex items-center justify-end gap-2 border-t border-[#E4E5F0] pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
               disabled={saving}
-              className="rounded-lg border border-[#E4E5F0] px-3 py-2 text-xs font-bold text-[#0D0F23] hover:bg-[#FAFAFE] disabled:opacity-50"
+              className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink hover:bg-surface disabled:opacity-50"
             >
               {t("common.actions.cancel")}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#5B47FB] px-4 py-2 text-xs font-bold text-white hover:bg-[#4935E0] disabled:opacity-50"
+              className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
             >
               {saving ? t("common.status.saving") : t("analyze.idea.save")}
             </button>
@@ -282,18 +282,18 @@ export function ArticleIdeaCard({
         </div>
       )}
 
-      {idea.hook && <p className="text-xs text-[#5B47FB] font-medium leading-5 mb-2">{idea.hook}</p>}
-      {idea.meta_description && <p className="text-xs text-[#0D0F23] leading-5 mb-3">{idea.meta_description}</p>}
+      {idea.hook && <p className="text-sm text-accent font-medium leading-5 mb-2">{idea.hook}</p>}
+      {idea.meta_description && <p className="text-sm text-ink leading-5 mb-3">{idea.meta_description}</p>}
 
       {/* Entity badge */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
-          idea.entity.scope === "primary" ? "bg-[#EFEDFF] text-[#4935E0]" : "bg-[#F3F2FB] text-[#0D0F23]"
+        <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
+          idea.entity.scope === "primary" ? "bg-accent-soft text-accent-hover" : "bg-sunken text-ink"
         }`}>
           {idea.entity.name}
         </span>
         {idea.entity.type && (
-          <span className="text-[11px] text-[#0D0F23]/70 border border-[#E4E5F0] rounded-full px-2 py-0.5">
+          <span className="text-xs text-ink-soft border border-line rounded-full px-2 py-0.5">
             {idea.entity.type}
           </span>
         )}
@@ -304,16 +304,16 @@ export function ArticleIdeaCard({
   <div className="flex items-center gap-1.5 mb-3 flex-wrap">
     {idea.category && (
       <>
-        <span className="text-[11px] font-bold text-[#8A6A2F] shrink-0">{t("analyze.idea.category")}</span>
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EDE3CF] text-[#8A6A2F] border border-[#E3D4B4]">
-          📁 {idea.category.name}
+        <span className="text-xs font-medium text-ink-soft shrink-0">{t("analyze.idea.category")}</span>
+        <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-sunken text-ink-soft border border-line">
+          {idea.category.name}
         </span>
       </>
     )}
     {idea.tags?.map((tag) => (
       <span
         key={tag.id}
-        className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F3F2FB] text-[#0D0F23]/70 border border-[#E4E5F0]"
+        className="text-xs font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-soft border border-line"
       >
         #{tag.name}
       </span>
@@ -325,8 +325,8 @@ export function ArticleIdeaCard({
       {idea.outline?.length > 0 && (
         <ul className="space-y-1 mb-3">
           {idea.outline.map((o, i) => (
-            <li key={i} className="text-xs text-[#0D0F23] flex items-start gap-2">
-              <span className="mt-1.5 h-1 w-1 rounded-full bg-[#E4E5F0] shrink-0" />
+            <li key={i} className="text-sm text-ink flex items-start gap-2">
+              <span className="mt-1.5 h-1 w-1 rounded-full bg-line shrink-0" />
               {o}
             </li>
           ))}
@@ -335,14 +335,14 @@ export function ArticleIdeaCard({
 
       {/* Score breakdown */}
       {isScored && showBreakdown && breakdown && (
-        <div className="mb-3 rounded-xl bg-[#F3F2FB] border border-[#E4E5F0] p-3 space-y-2.5">
+        <div className="mb-3 rounded-xl bg-sunken border border-line p-3 space-y-2.5">
           {breakdown.entity_relevance && <ScoreRow label={t("analyze.idea.score.entity")} data={breakdown.entity_relevance} />}
           {breakdown.search_intent && <ScoreRow label={t("analyze.idea.score.intent")} data={breakdown.search_intent} extra={breakdown.search_intent.detected_intent} />}
           {breakdown.business_value && <ScoreRow label={t("analyze.idea.score.business")} data={breakdown.business_value} />}
           {breakdown.serp_opportunity && <ScoreRow label={t("analyze.idea.score.serp")} data={breakdown.serp_opportunity} />}
           {breakdown.overall_recommendation && (
-            <p className="text-xs text-[#0D0F23] leading-5 pt-1.5 border-t border-[#E4E5F0]">
-              <strong className="text-[#0D0F23]">{t("analyze.idea.score.summary")} </strong>
+            <p className="text-sm text-ink leading-5 pt-1.5 border-t border-line">
+              <strong className="text-ink">{t("analyze.idea.score.summary")} </strong>
               {breakdown.overall_recommendation}
             </p>
           )}
@@ -364,7 +364,7 @@ export function ArticleIdeaCard({
 
   if (allLinks.length === 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-[#8A6A2F] font-semibold bg-[#EDE3CF] rounded-lg px-2.5 py-1.5">
+      <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft font-semibold bg-sunken rounded-lg px-2.5 py-1.5">
         {t("analyze.idea.noLinks")}
       </span>
     );
@@ -373,33 +373,33 @@ export function ArticleIdeaCard({
   return (
     <>
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-xs font-bold text-[#4935E0] shrink-0">🔗 {t("analyze.idea.linksLabel")}</span>
+        <span className="text-xs font-medium text-accent-hover shrink-0">{t("analyze.idea.linksLabel")}</span>
         {allLinks.map((link) => (
           <a
             key={link.key}
             href={link.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center text-xs text-[#4935E0] font-semibold bg-[#EFEDFF] rounded-lg px-2.5 py-1.5"
+            className="inline-flex items-center text-sm text-accent-hover font-semibold bg-accent-soft rounded-lg px-2.5 py-1.5"
           >
             {link.title}
           </a>
         ))}
       </div>
-      <p className="mt-1.5 text-[10px] font-bold text-[#8A6A2F]">
-        ✨ {t("analyze.idea.linksHint")}
+      <p className="mt-1.5 text-sm font-medium text-ink-soft">
+        {t("analyze.idea.linksHint")}
       </p>
     </>
   );
 })()}
       {/* دکمه تولید مقاله / مشاهده مقاله */}
-      <div className="mt-3 pt-3 border-t border-[#E4E5F0] flex justify-end">
+      <div className="mt-3 pt-3 border-t border-line flex justify-end">
         {hasArticle ? (
           <button
             type="button"
             onClick={onViewArticle}
             title={t("analyze.idea.viewArticleHint")}
-            className="inline-flex items-center gap-1.5 rounded-xl text-xs font-bold px-4 py-2 transition-all duration-300 bg-[#EFEDFF] text-[#4935E0] hover:bg-[#DDD8FF] shadow-none"
+            className="inline-flex items-center gap-1.5 rounded-xl text-sm font-medium px-4 py-2 transition duration-300 bg-accent-soft text-accent-hover hover:bg-accent-line shadow-none"
           >
             {t("analyze.idea.viewArticle")}
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -413,11 +413,11 @@ export function ArticleIdeaCard({
             onClick={onWrite}
             disabled={isGenerating}
             title={isGenerating ? t("analyze.idea.generatingHint") : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-xl text-xs font-bold px-4 py-2 transition-all duration-300 ${
-              isGenerating
-                ? "bg-[#F3F2FB] text-[#9A9DB8] cursor-not-allowed shadow-none"
-                : "bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] text-white hover:from-[#6C5BFF] hover:to-[#5B47FB] shadow-md shadow-[#5B47FB]/20"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-xl text-sm font-medium px-4 py-2 transition duration-300 ${
+ isGenerating
+ ? "bg-sunken text-muted cursor-not-allowed shadow-none"
+ : "bg-action hover:bg-action-hover text-on-action shadow-card"
+ }`}
           >
             {isGenerating ? t("analyze.ideasBar.generating") : t("dashboard.opportunities.generate")}
             {!isGenerating && (

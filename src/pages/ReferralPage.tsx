@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
+import Layout from "../components/Layout";
+import { getLastSite } from "../utils/lastSite";
 import { useNavigate } from "react-router-dom";
 import { referralService, type ReferralInfo, type ReferralRequestItem } from "../services/api";
-import { t, tMaybe, formatDate as fmtDate } from "../i18n";
+import { t, tMaybe, formatNumber, formatDate as fmtDate } from "../i18n";
 
 const DESCRIPTION_MIN = 20;
 const DESCRIPTION_MAX = 2000;
@@ -85,20 +87,20 @@ const ReferralPage: React.FC = () => {
   };
 
   const inputClass = (field: string) =>
-    `w-full rounded-xl border bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-[#5B47FB] ${errors[field] ? "border-[#E3C4BC]" : "border-[#E4E5F0]"}`;
+    `w-full rounded-xl border bg-surface px-3 py-2.5 text-sm outline-none transition-colors focus:border-accent ${errors[field] ? "border-brick-200" : "border-line"}`;
 
   return (
-    // صفحه‌ی مستقل مثل صفحه‌ی پلن‌ها (بدون سایدبار): به سایت انتخاب‌شده وابسته نیست و آن را عوض نمی‌کند
-    <div dir="rtl" className="min-h-screen bg-[#F6F6FB] pb-6">
-      <div className="sticky top-0 z-20 border-b border-[#E6E5F1] bg-[#F6F6FB]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center px-4 py-2">
+    <Layout activeView="plans" onChangeView={() => {}} siteId={getLastSite()}>
+    <div className="bg-canvas pb-6">
+      <div>
+        <div className="mx-auto flex max-w-3xl items-center px-3 pt-3 sm:px-4 sm:pt-4">
           <button
             type="button"
             onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/subscription", { replace: true }))}
-            className="flex items-center gap-1.5 rounded-lg border border-[#E4E5F0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3B3F5C] shadow-sm transition-colors hover:bg-[#F3F3FA] sm:px-3.5 sm:py-2 sm:text-[13px]"
+            className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft shadow-sm transition-colors hover:bg-sunken sm:px-3.5 sm:py-2 sm:text-[13px]"
           >
-            <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true">
-              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform="rotate(180 10 10)" />
+            <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100 sm:h-4 sm:w-4" aria-hidden="true">
+              <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             {t("growth.referral.back")}
           </button>
@@ -106,27 +108,27 @@ const ReferralPage: React.FC = () => {
       </div>
 
       <div className="mx-auto max-w-3xl space-y-4 p-3 sm:p-4 lg:p-5">
-        <div className="rounded-2xl bg-gradient-to-r rtl:bg-gradient-to-l from-[#5B47FB] to-[#9B5CFF] p-5 text-white sm:p-6">
-          <h1 className="text-lg font-black sm:text-xl">{t("billing.referral.title")}</h1>
-          <p className="mt-2 text-xs leading-7 text-white/85 sm:text-sm">
+        <div className="pt-2">
+          <h1 className="page-title">{t("billing.referral.title")}</h1>
+          <p className="mt-2 text-sm leading-7 text-muted ">
             {t("growth.referral.intro")}
           </p>
         </div>
 
         <ol className="grid gap-2 sm:grid-cols-3">
           {steps().map((step, i) => (
-            <li key={step.title} className="rounded-2xl border border-[#E4E5F0] bg-white p-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFEDFF] text-xs font-black text-[#4935E0]">{(i + 1).toLocaleString("fa-IR")}</span>
-              <p className="mt-2 text-xs font-bold text-[#0D0F23] sm:text-sm">{step.title}</p>
-              <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">{step.text}</p>
+            <li key={step.title} className="rounded-2xl border border-line bg-surface p-3">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-signal-soft text-xs font-semibold text-signal-text">{formatNumber(i + 1)}</span>
+              <p className="mt-2 text-sm font-medium text-ink ">{step.title}</p>
+              <p className="mt-1 text-sm leading-5 text-muted">{step.text}</p>
             </li>
           ))}
         </ol>
 
-        {loading && <div className="h-64 animate-pulse rounded-2xl bg-[#F3F2FB] motion-reduce:animate-none" aria-busy="true" />}
+        {loading && <div className="h-64 animate-pulse rounded-2xl bg-sunken motion-reduce:animate-none" aria-busy="true" />}
 
         {!loading && loadError && (
-          <div role="alert" className="rounded-2xl border border-[#E3C4BC] bg-[#F7EEEA] p-4 text-xs text-[#B3453A] sm:text-sm">
+          <div role="alert" className="rounded-2xl border border-brick-200 bg-brick-50 p-4 text-sm text-brick-600 ">
             {loadError}
           </div>
         )}
@@ -134,30 +136,30 @@ const ReferralPage: React.FC = () => {
         {!loading && info && current && !showForm && (
           <div
             className={`rounded-2xl border p-4 sm:p-5 ${
-              current.status === "approved" ? "border-[#5B47FB]/30 bg-[#EFEDFF]/50" : current.status === "rejected" ? "border-[#E4E5F0] bg-white" : "border-[#F0DDAA] bg-[#FFF8E6]"
+              current.status === "approved" ? "border-accent/30 bg-accent-soft/50" : current.status === "rejected" ? "border-line bg-surface" : "border-amber-300 bg-amber-100"
             }`}
             role="status"
           >
-            <p className="text-sm font-black text-[#0D0F23]">
+            <p className="text-sm font-semibold text-ink">
               {current.status === "approved" && t("growth.referral.approvedTitle")}
               {current.status === "pending" && t("growth.referral.pendingTitle")}
               {current.status === "rejected" && t("growth.referral.rejectedTitle")}
             </p>
-            <p className="mt-1.5 text-xs leading-6 text-[#3B3F5C]">
+            <p className="mt-1.5 text-sm leading-6 text-ink-soft">
               {current.status === "approved" && t("growth.referral.approvedBody")}
               {current.status === "pending" && t("growth.referral.pendingBody", { phone: current.phone })}
               {current.status === "rejected" && t("growth.referral.rejectedBody")}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {current.channels.map((c) => (
-                <span key={c} className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-[#3B3F5C]">
+                <span key={c} className="rounded-full bg-surface/80 px-2.5 py-1 text-xs text-ink-soft">
                   {info.channels[c] ?? c}
                 </span>
               ))}
             </div>
-            {current.created_at && <p className="mt-2 text-[11px] text-[#9A9DB8]">{t("growth.referral.submittedOn", { date: formatDate(current.created_at) })}</p>}
+            {current.created_at && <p className="mt-2 text-sm text-muted">{t("growth.referral.submittedOn", { date: formatDate(current.created_at) })}</p>}
             {current.status === "rejected" && (
-              <button type="button" onClick={() => setShowForm(true)} className="mt-3 rounded-xl bg-[#5B47FB] px-4 py-2 text-xs font-black text-white hover:bg-[#4935E0]">
+              <button type="button" onClick={() => setShowForm(true)} className="mt-3 rounded-xl bg-signal px-4 py-2 text-sm font-semibold text-on-signal hover:bg-signal-hover">
                 {t("growth.referral.newRequest")}
               </button>
             )}
@@ -165,11 +167,11 @@ const ReferralPage: React.FC = () => {
         )}
 
         {!loading && info && canSubmitNew && (!current || showForm) && (
-          <form onSubmit={submit} noValidate className="space-y-4 rounded-2xl border border-[#E4E5F0] bg-white p-4 sm:p-5">
-            <h2 className="text-sm font-black text-[#0D0F23] sm:text-base">{t("growth.referral.formTitle")}</h2>
+          <form onSubmit={submit} noValidate className="space-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-ink sm:text-base">{t("growth.referral.formTitle")}</h2>
 
             <div>
-              <label htmlFor="referral-phone" className="mb-1.5 block text-xs font-bold text-[#0D0F23]">
+              <label htmlFor="referral-phone" className="mb-1.5 block text-sm font-medium text-ink">
                 {t("growth.referral.phone")}
               </label>
               <input
@@ -186,23 +188,23 @@ const ReferralPage: React.FC = () => {
                 className={`${inputClass("phone")} text-left`}
               />
               {errors.phone && (
-                <p id="referral-phone-error" className="mt-1 text-[11px] text-[#B3453A]">
+                <p id="referral-phone-error" className="mt-1 text-sm text-brick-600">
                   {errors.phone}
                 </p>
               )}
             </div>
 
             <fieldset>
-              <legend className="mb-1.5 text-xs font-bold text-[#0D0F23]">{t("growth.referral.where")}</legend>
+              <legend className="mb-1.5 text-sm font-medium text-ink">{t("growth.referral.where")}</legend>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(info.channels).map(([key, label]) => {
                   const checked = channels.includes(key);
                   return (
                     <label
                       key={key}
-                      className={`cursor-pointer rounded-xl border px-3 py-2 text-xs transition-colors ${
-                        checked ? "border-[#5B47FB] bg-[#EFEDFF] font-bold text-[#4935E0]" : "border-[#E4E5F0] bg-white text-[#3B3F5C] hover:border-[#5B47FB]/50"
-                      }`}
+                      className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors ${
+ checked ? "border-signal bg-accent-soft font-medium text-accent-hover" : "border-line bg-surface text-ink-soft hover:border-accent/50"
+ }`}
                     >
                       <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleChannel(key)} />
                       {tMaybe(`growth.referral.channel.${key}`, label)}
@@ -210,12 +212,12 @@ const ReferralPage: React.FC = () => {
                   );
                 })}
               </div>
-              {errors.channels && <p className="mt-1 text-[11px] text-[#B3453A]">{errors.channels}</p>}
+              {errors.channels && <p className="mt-1 text-sm text-brick-600">{errors.channels}</p>}
             </fieldset>
 
             <div>
-              <label htmlFor="referral-audience" className="mb-1.5 block text-xs font-bold text-[#0D0F23]">
-                {t("growth.referral.audience")} <span className="font-normal text-[#9A9DB8]">({t("growth.referral.optional")})</span>
+              <label htmlFor="referral-audience" className="mb-1.5 block text-sm font-medium text-ink">
+                {t("growth.referral.audience")} <span className="font-normal text-muted">({t("growth.referral.optional")})</span>
               </label>
               <select id="referral-audience" value={audience} onChange={(e) => setAudience(e.target.value)} className={inputClass("audience")}>
                 <option value="">{t("growth.referral.choose")}</option>
@@ -228,7 +230,7 @@ const ReferralPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="referral-description" className="mb-1.5 block text-xs font-bold text-[#0D0F23]">
+              <label htmlFor="referral-description" className="mb-1.5 block text-sm font-medium text-ink">
                 {t("growth.referral.description")}
               </label>
               <textarea
@@ -242,17 +244,17 @@ const ReferralPage: React.FC = () => {
                 aria-describedby="referral-description-hint"
                 className={`${inputClass("description")} leading-7`}
               />
-              <div id="referral-description-hint" className="mt-1 flex justify-between gap-2 text-[11px]">
-                <span className="text-[#B3453A]">{errors.description}</span>
-                <span className="shrink-0 text-[#9A9DB8]">
-                  {description.trim().length.toLocaleString("fa-IR")} / {DESCRIPTION_MAX.toLocaleString("fa-IR")}
+              <div id="referral-description-hint" className="mt-1 flex justify-between gap-2 text-sm">
+                <span className="text-brick-600">{errors.description}</span>
+                <span className="shrink-0 text-muted">
+                  {formatNumber(description.trim().length)} / {formatNumber(DESCRIPTION_MAX)}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">{t("growth.referral.descriptionHint")}</p>
+              <p className="mt-1 text-sm leading-5 text-muted">{t("growth.referral.descriptionHint")}</p>
             </div>
 
             {errors.form && (
-              <p role="alert" className="rounded-xl border border-[#E3C4BC] bg-[#F7EEEA] p-2.5 text-xs text-[#B3453A]">
+              <p role="alert" className="rounded-xl border border-brick-200 bg-brick-50 p-2.5 text-sm text-brick-600">
                 {errors.form}
               </p>
             )}
@@ -260,7 +262,7 @@ const ReferralPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl bg-[#5B47FB] px-4 py-3 text-sm font-black text-white shadow-sm shadow-[#5B47FB]/25 hover:bg-[#4935E0] disabled:opacity-60 sm:w-auto"
+              className="w-full rounded-xl bg-signal px-4 py-3 text-sm font-semibold text-on-signal shadow-sm hover:bg-signal-hover disabled:opacity-60 sm:w-auto"
             >
               {submitting ? t("growth.referral.submitting") : t("growth.referral.submit")}
             </button>
@@ -268,6 +270,7 @@ const ReferralPage: React.FC = () => {
         )}
       </div>
     </div>
+    </Layout>
   );
 };
 

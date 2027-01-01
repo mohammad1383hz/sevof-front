@@ -5,29 +5,24 @@ interface StatisticsGridProps {
   statistics: DashboardStatistics;
 }
 
+/** Totals under the article list. "Published" is left out: the Autopilot card above already counts it. */
 const StatisticsGrid: React.FC<StatisticsGridProps> = ({ statistics }) => {
   const items = [
     { label: t("dashboard.stats.totalArticles"), value: statistics.total_articles },
-    { label: t("dashboard.stats.published"), value: statistics.published, cls: "text-[#5B47FB]" },
-    { label: t("dashboard.stats.generating"), value: statistics.generating, cls: "text-[#B08D57]" },
-    { label: t("dashboard.stats.failed"), value: statistics.failed, cls: "text-rose-600" },
-    { label: t("dashboard.stats.totalWords"), value: formatNumber(statistics.total_words) },
+    { label: t("dashboard.stats.totalWords"), value: statistics.total_words },
+    { label: t("dashboard.stats.generating"), value: statistics.generating, cls: "text-amber-700" },
+    { label: t("dashboard.stats.failed"), value: statistics.failed, cls: "text-brick-600" },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-line bg-surface p-4 shadow-card sm:grid-cols-4 sm:px-6">
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="bg-white border border-[#E4E5F0] rounded-2xl p-3 sm:p-4 text-center shadow-sv"
-        >
-          <p className={`text-lg sm:text-xl font-black tracking-tight ${item.cls ?? "text-[#0D0F23]"} truncate`}>
-            {item.value}
-          </p>
-          <p className="text-[11px] font-bold text-[#6C7193] mt-1 leading-4">{item.label}</p>
+        <div key={item.label} className="flex flex-col-reverse">
+          <dt className="text-sm text-muted">{item.label}</dt>
+          <dd className={`text-lg font-semibold tabular-nums ${item.value && item.cls ? item.cls : "text-ink"}`}>{formatNumber(item.value)}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 };
 

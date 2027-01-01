@@ -24,7 +24,7 @@ export function SummaryBubble({
       {/* Niche badge */}
       {niche && (
         <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#EDE3CF] text-[#8A6A2F] border border-[#EDE3CF] px-3 py-1.5 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-signal-soft text-signal-text border border-signal/30 px-3 py-1.5 rounded-full">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z" />
             </svg>
@@ -32,7 +32,7 @@ export function SummaryBubble({
           </span>
           <a href={siteUrl} target="_blank" rel="noreferrer"
             dir="ltr"
-            className="inline-flex items-center gap-1 text-xs text-[#5B47FB] hover:underline">
+            className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
             </svg>
@@ -44,7 +44,7 @@ export function SummaryBubble({
       {/* Summary markdown */}
       <MarkdownView text={streaming ? streamedText : text} />
       {streaming && (
-        <span className="inline-block w-2 h-4 bg-[#5B47FB] animate-pulse rounded-sm align-middle ms-1" />
+        <span className="inline-block w-2 h-4 bg-signal animate-pulse rounded-sm align-middle ms-1" />
       )}
     </AiBubble>
   );

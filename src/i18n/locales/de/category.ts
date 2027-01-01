@@ -47,7 +47,7 @@ const category: typeof en = {
     "sending": "Wird an Ihre Website gesendet."
   },
   "page": {
-    "title": "SEO für Kategorien und Marken",
+    "title": "Kategorie- und Markenseiten",
     "intro": "Für jede Kategorie-, Kollektions- oder Markenseite schreibt Sevof SEO-Text, einen Google-Titel und eine Meta-Beschreibung sowie FAQs – auf Basis der enthaltenen Produkte und der Suchanfragen, für die Google die Seite bereits anzeigt. Nichts geht ohne Ihre Freigabe live.",
     "freeTrial": "Im kostenlosen Tarif können Sie das bei {count} Kategorien ausprobieren",
     "freeLeft": " (noch {count})",

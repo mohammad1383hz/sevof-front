@@ -4,10 +4,19 @@ const dashboard: typeof en = {
   "view": "Ver",
   "noResults": "No hay resultados para tu búsqueda.",
   "page": {
-    "title": "Panel de artículos",
-    "subtitle": "Lo que tu agente de IA está haciendo en este sitio",
+    "subtitle": "Lo que Sevof está haciendo por este sitio",
     "noSiteTitle": "Todavía no has añadido ningún sitio",
-    "noSiteBody": "Añade un sitio para ver sus ideas, artículos y la actividad del piloto automático."
+    "noSiteBody": "Añade un sitio para ver sus ideas, artículos y la actividad del piloto automático.",
+    "tabs": "Secciones del piloto automático",
+    "tabOverview": "Resumen",
+    "tabTopics": "Próximos temas",
+    "tabGoogle": "Resultados en Google",
+    "tabConnection": "Conexión del sitio",
+    "notConnectedTitle": "Tu sitio aún no está conectado",
+    "notConnectedBody": "Sevof puede escribir, pero necesita una conexión para publicar en tu sitio.",
+    "connect": "Conectar tu sitio",
+    "connected": "Conectado",
+    "needsConnecting": "Sin conectar"
   },
   "errors": {
     "load": "No pudimos cargar el panel.",
@@ -161,7 +170,7 @@ const dashboard: typeof en = {
       "wordpress": "Publicación en WordPress con un clic"
     },
     "pipeline": {
-      "badge": "Flujo de contenidos",
+      "badge": "Cómo funciona el piloto automático",
       "intro": "El piloto automático completa estos cuatro pasos uno tras otro, sin que tengas que hacer nada.",
       "keywordsTitle": "Encontrar palabras clave",
       "keywordsDesc": "Analiza tu sitio y detecta las palabras clave que importan",

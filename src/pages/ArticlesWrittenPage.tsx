@@ -34,8 +34,8 @@ const statusStyles: Record<
   ArticleRow["status"],
   { label: string; cls: string }
 > = {
-  published: { label: "dashboard.publishStatus.published", cls: "bg-[#EFEDFF] text-[#5B47FB]" },
-  draft: { label: "dashboard.publishStatus.draft", cls: "bg-[#EDE3CF] text-[#B08D57]" },
+  published: { label: "dashboard.publishStatus.published", cls: "bg-moss-50 text-moss-700" },
+  draft: { label: "dashboard.publishStatus.draft", cls: "bg-sunken text-ink-soft" },
 };
 
 const ArticlesWrittenPage: React.FC = () => {
@@ -100,7 +100,7 @@ const ArticlesWrittenPage: React.FC = () => {
         const status = statusStyles[value as ArticleRow["status"]];
         return (
           <span
-            className={`text-[11px] font-black rounded-full px-2.5 py-1 ${status.cls}`}
+            className={`text-xs font-semibold rounded-full px-2.5 py-1 ${status.cls}`}
           >
             {t(status.label)}
           </span>
@@ -112,7 +112,7 @@ const ArticlesWrittenPage: React.FC = () => {
   return (
     <Layout activeView="articles" onChangeView={() => {}} siteId={siteId}>
       {error && (
-        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-rose-600">
+        <div className="max-w-6xl mx-auto px-4 pt-4 text-sm text-brick-600">
           {error}
         </div>
       )}

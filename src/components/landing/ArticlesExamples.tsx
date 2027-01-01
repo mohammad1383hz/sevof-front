@@ -46,7 +46,7 @@ const articles = [
 
 export default function ArticlesExamples() {
   return (
-    <section className="border-t border-gray-100 bg-gray-50/70 py-20">
+    <section className="border-t border-line bg-stone-50/70 py-20">
       <div className="container-app">
         <div className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow justify-center">// Article Examples</span>
@@ -64,14 +64,14 @@ export default function ArticlesExamples() {
               transition={{ duration: 0.4, delay: (i % 4) * 0.08 }}
               className="card group flex flex-col gap-3 p-6"
             >
-              <span className="w-fit rounded-full bg-brand-50 px-3 py-1 text-[11px] font-bold text-brand-700">
+              <span className="w-fit rounded-full bg-pine-50 px-3 py-1 text-xs font-medium text-accent-hover">
                 {a.tag}
               </span>
-              <h3 className="text-sm font-bold leading-6 text-ink-900 group-hover:text-brand-600">
+              <h3 className="text-sm font-medium leading-6 text-ink group-hover:text-accent-hover">
                 {a.title}
               </h3>
-              <p className="text-xs leading-6 text-gray-500">{a.desc}</p>
-              <span className="mt-auto flex items-center gap-1 text-xs font-bold text-brand-600">
+              <p className="text-xs leading-6 text-stone-500">{a.desc}</p>
+              <span className="mt-auto flex items-center gap-1 text-xs font-medium text-accent-hover">
                 Read more
                 <ArrowUpLeft className="h-3.5 w-3.5" />
               </span>

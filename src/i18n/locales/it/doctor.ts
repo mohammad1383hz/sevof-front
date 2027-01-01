@@ -24,7 +24,7 @@ const doctor: typeof en = {
     "reviewSingle": "✓ Vedi prima il suggerimento e puoi modificarlo; nulla cambia finché non fai clic su «Applica al sito». Dopo l'applicazione si annulla con un clic.",
     "reviewBulk": "✓ Vengono preparati suggerimenti per {count} elementi; dopo averli rivisti, «Applica tutto» li invia al tuo sito. Ogni modifica può essere annullata singolarmente.",
     "starting": "Avvio…",
-    "buildAi": "✨ Crea con l'IA",
+    "buildAi": "Crea con l'IA",
     "start": "Avvia la correzione",
     "cost": "Circa {credits} crediti",
     "cancel": "Annulla"
@@ -44,7 +44,7 @@ const doctor: typeof en = {
     "version": "La tua versione attuale è {current}; tutte le correzioni richiedono la versione {required} o successiva.",
     "downloadNew": "Scarica la nuova versione del plugin",
     "download": "Scarica il plugin Sevof Connector",
-    "downloadButton": "⬇ Scarica il plugin",
+    "downloadButton": "Scarica il plugin",
     "install": "Installalo in WordPress",
     "installBody": "Bacheca → Plugin → Aggiungi nuovo → Carica plugin → scegli il file e «Installa ora» → «Attiva».",
     "installReplace": " Se ti viene chiesto di sostituirlo, scegli «Sostituisci la versione attuale con quella caricata»; collegamento e impostazioni vengono mantenuti.",
@@ -77,7 +77,6 @@ const doctor: typeof en = {
     },
     "pagesIssues": "{pages} pagine · {issues} problemi",
     "reversible": "Reversibile",
-    "result": "Esito del check-up",
     "summary": "Il Sevof Doctor ha controllato {pages} e ha trovato {issues}.",
     "pages": {
       "one": "{count} pagina",
@@ -86,7 +85,7 @@ const doctor: typeof en = {
     "better": "▲ {count} punti in più rispetto all'ultima analisi",
     "worse": "▼ {count} punti in meno rispetto all'ultima analisi",
     "same": "Uguale all'ultima analisi",
-    "basicsTitle": "🚨 Perché potrebbe non apparire su Google nemmeno il nome del tuo sito",
+    "basicsTitle": "Perché potrebbe non apparire su Google nemmeno il nome del tuo sito",
     "weFix": "Sevof lo corregge",
     "stoppedEarly": "L'analisi è terminata in anticipo:",
     "unresponsive": "Il tuo sito non ha risposto in tempo (12–20 secondi) per diverse pagine di fila. È il problema più importante del tuo sito; anche Google nota questa lentezza. Sono state controllate {count} pagine.",
@@ -100,11 +99,8 @@ const doctor: typeof en = {
     "coverageMore": ". Avvia un'analisi più ampia per trovare i problemi nelle altre.",
     "fullScan": "Analisi completa di tutte le pagine",
     "scanPages": "Analizza {count} pagine",
-    "fullScanLocked": "🔒 Analisi completa con un piano",
-    "autoFix": "🤖 Questi li corregge Sevof da solo",
-    "autoFixReady": "Con un clic, senza conoscenze SEO",
-    "autoFixConnect": "Con un clic, una volta collegato il tuo sito a Sevof",
-    "guided": "🧭 Con guide IA passo passo",
+    "fullScanLocked": "Analisi completa con un piano",
+    "guided": "Con guide IA passo passo",
     "guidedBody": "Cose come hosting, velocità e tema; ti diciamo esattamente cosa fare →"
   },
   "checks": {
@@ -162,7 +158,7 @@ const doctor: typeof en = {
     "maxPages": "Fino a {count} pagine",
     "needPlan": "Analizzare più di {count} pagine richiede un piano ·",
     "enterRange": "Inserisci un numero tra {min} e {max}.",
-    "start": "✨ Avvia il check-up gratuito",
+    "start": "Avvia il check-up gratuito",
     "freeNote": "Gratis · nessun piano necessario · {time}",
     "checksTitle": "Cosa controllo",
     "polite": "Il robots.txt del tuo sito viene rispettato e analizzo con delicatezza per non sovraccaricare il server. Sul tuo sito non cambia nulla finché non approvi una correzione."
@@ -198,10 +194,10 @@ const doctor: typeof en = {
     "notices": "Suggerimenti",
     "broken": "Pagine non funzionanti",
     "avg": "Risposta media",
-    "timeouts": "⚠️ Il tuo sito non ha risposto in tempo (12–20 secondi) per {count} pagine. Se continua, terminerò l'analisi in anticipo e segnalerò questa lentezza come il problema più importante; non serve aspettare.",
+    "timeouts": "Il tuo sito non ha risposto in tempo (12–20 secondi) per {count} pagine. Se continua, terminerò l'analisi in anticipo e segnalerò questa lentezza come il problema più importante; non serve aspettare.",
     "feed": "Registro del crawler in tempo reale",
     "stopping": "Arresto…",
-    "stop": "⏹ Ferma e vedi i risultati per {count} pagine",
+    "stop": "Ferma e vedi i risultati per {count} pagine",
     "cancel": "Annulla analisi",
     "stopHint": "Le pagine lette finora vengono analizzate; non serve aspettare il resto.",
     "polite": "Il robots.txt viene rispettato e le richieste sono distanziate per non sovraccaricare il server. Puoi chiudere la pagina; l'analisi continua in background."
@@ -268,7 +264,7 @@ const doctor: typeof en = {
     "arabicMeta": " e nel titolo/descrizione SEO",
     "apply": "Applica al sito",
     "dismiss": "Ignora",
-    "regenerate": "✨ Nuovo testo con l'IA (consuma crediti)",
+    "regenerate": "Nuovo testo con l'IA (consuma crediti)",
     "coveredBy": "Corretto insieme a un altro elemento di questa pagina",
     "applied": "Applicato al tuo sito",
     "revert": "Annulla",
@@ -298,8 +294,8 @@ const doctor: typeof en = {
       "other": "{count} prodotti → correggi in SEO delle pagine prodotto"
     },
     "waiting": {
-      "one": "✨ Sevof corregge {count} elemento da solo",
-      "other": "✨ Sevof corregge {count} elementi da solo"
+      "one": "Sevof corregge {count} elemento da solo",
+      "other": "Sevof corregge {count} elementi da solo"
     },
     "connectFirst": "Collega prima il plugin",
     "connectShopifyFirst": "Collega prima il negozio Shopify",
@@ -309,7 +305,7 @@ const doctor: typeof en = {
     "prev": "Precedente",
     "pageOf": "Pagina {current} di {last}",
     "next": "Successiva",
-    "title": "SEO Doctor 🩺",
+    "title": "SEO Doctor",
     "subtitle": "Troviamo e analizziamo i problemi SEO del tuo sito e ne correggiamo da soli il più possibile.",
     "rescan": "Analizza di nuovo",
     "pagesShort": {
@@ -323,22 +319,18 @@ const doctor: typeof en = {
     "scanFailed": "L'analisi non è stata completata",
     "close": "Chiudi",
     "ok": "OK",
-    "startHere": "🎯 Inizia da qui: il maggiore impatto sul punteggio",
+    "startHere": "Inizia da qui: il maggiore impatto sul punteggio",
     "guide": "Guida IA",
     "allIssues": "Tutti i problemi",
     "byImportance": "· per importanza",
-    "noneInCategory": "Nessun problema trovato in questa categoria. 🎉"
+    "noneInCategory": "Nessun problema trovato in questa categoria."
   },
   "results": {
     "ringAria": "Punteggio di salute SEO {score} su 100",
-    "of100": "su 100",
     "unknown": "Sconosciuto",
     "healthy": "OK",
     "hasIssue": "Ha un problema",
     "score": "Punteggio di salute SEO del sito",
-    "summary": "Sono stati controllati {pages} pagine, {images} immagini e {links} link esterni e sono stati trovati {issues} problemi.",
-    "noChange": "Nessun cambiamento dall'ultima analisi",
-    "fewer": " · {count} problemi in meno",
     "pagesChecked": "Pagine controllate",
     "robotsBlocked": "{count} pagine bloccate da robots",
     "indexable": "Indicizzabili su Google",
@@ -357,9 +349,10 @@ const doctor: typeof en = {
     "sitemapSlow": "Il sito non ha risposto in tempo; verrà ricontrollato alla prossima analisi",
     "real404": "Una vera pagina 404 per gli URL errati",
     "unknownChecks": "Non è stato possibile controllare i reindirizzamenti per questo sito.",
-    "all": "🩺 Tutti i problemi",
+    "all": "Tutti i problemi",
     "inCategories": "in 5 categorie",
-    "noIssues": "Nessun problema"
+    "noIssues": "Nessun problema",
+    "details": "Report completo"
   },
   "category": {
     "technical": "Tecnico",
@@ -377,7 +370,7 @@ const doctor: typeof en = {
     "howMany": "Quante pagine controllare?",
     "sizeAria": "Ampiezza dell'analisi",
     "last": "Ultima analisi",
-    "withPlan": "🔒 Con un piano",
+    "withPlan": "Con un piano",
     "custom": "Numero personalizzato",
     "example": "ad es. {count}",
     "pagesWord": "pagine",
@@ -418,7 +411,7 @@ const doctor: typeof en = {
     "noCredit": "I crediti sono finiti e l'agente si è fermato",
     "failed": "L'agente si è fermato per un errore",
     "stopped": "Trattamento interrotto su tua richiesta",
-    "done": "Il trattamento del tuo sito è terminato 🎉",
+    "done": "Il trattamento del tuo sito è terminato",
     "applied": {
       "one": "{count} modifica applicata",
       "other": "{count} modifiche applicate"
@@ -475,7 +468,7 @@ const doctor: typeof en = {
     "request": "Guida IA per questo problema",
     "cost": "· circa {credits} crediti",
     "generating": "Il Sevof Doctor sta controllando questa pagina e scrivendo una soluzione…",
-    "title": "✨ Guida IA",
+    "title": "Guida IA",
     "code": "Codice pronto all'uso",
     "copied": "Copiato ✓",
     "copy": "Copia"

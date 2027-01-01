@@ -22,40 +22,40 @@ const getState = (idea: IdeaWithArticle): IdeaState => {
   return "progress";
 };
 
-const outline = (c: string) => `border ${c} bg-white hover:bg-[#F3F2FB]`;
+const outline = (c: string) => `border ${c} bg-surface hover:bg-sunken`;
 
 const UI: Record<IdeaState, { card: string; badge?: string; text?: string; button: string; label: string }> = {
   new: {
-    card: "border-[#E4E5F0] bg-[#FAFAFE] hover:border-[#5B47FB]/50 hover:shadow-md",
-    button: "bg-[#5B47FB] text-white hover:bg-[#4935E0]",
+    card: "border-line bg-surface hover:border-accent/50 hover:shadow-card",
+    button: "bg-action text-on-action hover:bg-action-hover",
     get label() { return t("dashboard.opportunities.generate"); },
   },
   progress: {
-    card: "border-[#5B47FB]/40 bg-[#F4F9F7]",
-    badge: "bg-[#EFEDFF] text-[#4935E0]",
+    card: "border-signal/40 bg-surface",
+    badge: "bg-signal-soft text-signal-text",
     get text() { return t("analyze.ideasBar.generating"); },
-    button: outline("border-[#5B47FB] text-[#5B47FB]"),
+    button: outline("border-line-strong text-ink"),
     get label() { return t("product.idea.viewProgress"); },
   },
   completed: {
-    card: "border-[#5B47FB]/40 bg-[#F1F8F5]",
-    badge: "bg-[#5B47FB] text-white",
+    card: "border-line bg-surface",
+    badge: "bg-moss-50 text-moss-700",
     get text() { return t("product.idea.generated"); },
-    button: outline("border-[#5B47FB] text-[#5B47FB]"),
+    button: outline("border-line-strong text-ink"),
     get label() { return t("analyze.idea.viewArticle"); },
   },
   failed: {
-    card: "border-rose-200 bg-rose-50/60",
-    badge: "bg-rose-100 text-rose-700",
+    card: "border-brick-200 bg-brick-50/60",
+    badge: "bg-brick-100 text-brick-700",
     get text() { return t("product.idea.failed"); },
-    button: outline("border-rose-300 text-rose-600"),
+    button: outline("border-brick-300 text-brick-600"),
     get label() { return t("product.idea.viewRetry"); },
   },
   paused: {
-    card: "border-amber-200 bg-amber-50/60",
-    badge: "bg-amber-100 text-amber-700",
+    card: "border-line bg-surface",
+    badge: "bg-signal-soft text-signal-text",
     get text() { return t("product.idea.paused"); },
-    button: outline("border-amber-300 text-amber-700"),
+    button: outline("border-line text-ink-soft"),
     get label() { return t("analyze.idea.viewArticle"); },
   },
 };
@@ -113,11 +113,11 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, loading = false, onSelect }) 
     <article className={`flex h-full flex-col gap-3 rounded-2xl border p-4 transition sm:p-5 ${ui.card}`}>
       {/* نشان‌ها */}
       <div className="flex min-h-[28px] items-center justify-between gap-2">
-        <span className="rounded-full bg-[#F3F2FB] px-2.5 py-1 text-[11px] font-bold text-[#5B47FB]">
+        <span className="rounded-full bg-sunken px-2.5 py-1 text-xs font-medium text-accent">
           {STYLE_LABELS[idea.content_style] || idea.content_style}
         </span>
         {ui.badge && (
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${ui.badge}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${ui.badge}`}>
             {state === "progress" && <Spinner className="h-3 w-3" />}
             {state === "completed" && <Icon d={CHECK} />}
             {ui.text}
@@ -127,8 +127,8 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, loading = false, onSelect }) 
 
       {/* عنوان (۲ خط ثابت) و دسته‌ها (۱ خط) */}
       <div>
-        <h4 className="line-clamp-2 min-h-[56px] text-[15px] font-black leading-7 text-[#0D0F23]">{idea.title}</h4>
-        <p className="mt-1 h-4 truncate text-[11px] text-[#6C7193]">{categories}</p>
+        <h4 className="line-clamp-2 min-h-[56px] text-[15px] font-semibold leading-7 text-ink">{idea.title}</h4>
+        <p className="mt-1 h-4 truncate text-sm text-muted">{categories}</p>
       </div>
 
       {/* همه‌ی محصولات؛ این بخش فضای اضافه را می‌گیرد تا لینک و دکمه هم‌تراز پایین بمانند */}
@@ -136,31 +136,31 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, loading = false, onSelect }) 
         {products.map((p) => {
           const thumb = thumbOf(p);
           return (
-            <li key={p.id} className="flex items-center gap-2.5 rounded-xl bg-white/60 p-1.5 ring-1 ring-[#E4E5F0]/60">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F3F2FB] text-[#9AA39D]">
+            <li key={p.id} className="flex items-center gap-2.5 rounded-xl bg-surface/60 p-1.5 ring-1 ring-line/60">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sunken text-stone-400">
                 {thumb ? (
                   <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
                   <Icon d={BOX} className="h-4 w-4" />
                 )}
               </span>
-              <span className="line-clamp-2 text-xs leading-5 text-[#3B3F5C]">{p.name}</span>
+              <span className="line-clamp-2 text-xs leading-5 text-ink-soft">{p.name}</span>
             </li>
           );
         })}
       </ul>
 
       {/* لینک داخلی: عنوان + آدرس (ارتفاع ثابت) */}
-      <div className="h-[68px] rounded-xl border border-[#5B47FB]/20 bg-[#EAF4F1]/70 px-3 py-2">
-        <p className="flex items-center gap-1.5 text-[10px] font-bold text-[#5B47FB]">
+      <div className="h-[68px] rounded-xl border border-accent/20 bg-accent-soft px-3 py-2">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-accent">
           <Icon d={LINK} className="h-3 w-3 shrink-0" />
           {t("product.idea.internalLink")}
         </p>
-        <p className="mt-0.5 truncate text-xs font-black text-[#0D0F23]">{linkTitle || "—"}</p>
+        <p className="mt-0.5 truncate text-sm font-semibold text-ink">{linkTitle || "—"}</p>
         <p
           dir="ltr"
           title={url}
-          className={`truncate text-start text-[11px] ${url ? "text-[#6C7193]" : "text-amber-700"}`}
+          className={`truncate text-start text-sm ${url ? "text-muted" : "text-amber-700"}`}
         >
           {url ? prettyUrl(url) : "—"}
         </p>
@@ -171,7 +171,7 @@ const IdeaCard: React.FC<IdeaCardProps> = ({ idea, loading = false, onSelect }) 
         type="button"
         onClick={() => onSelect(idea)}
         disabled={loading}
-        className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-xs font-black transition active:scale-[0.98] disabled:opacity-60 ${ui.button}`}
+        className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60 ${ui.button}`}
       >
         {loading ? (
           <>

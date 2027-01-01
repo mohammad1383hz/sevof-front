@@ -32,7 +32,7 @@ const integrations = [
 
 export default function Integrations() {
   return (
-    <section id="integrations" className="border-t border-gray-100 bg-gray-50/70 py-20">
+    <section id="integrations" className="border-t border-line bg-stone-50/70 py-20">
       <div className="container-app">
         <div className="mx-auto max-w-2xl text-center">
           <span className="section-eyebrow justify-center">
@@ -51,10 +51,10 @@ export default function Integrations() {
               transition={{ duration: 0.4, delay: (i % 6) * 0.06 }}
               className="card flex flex-col items-center gap-3 p-6 text-center"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-ink-900 ring-1 ring-gray-200">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-ink ring-1 ring-stone-200">
                 <it.icon className="h-5 w-5" />
               </span>
-              <span className="text-xs font-semibold text-gray-600">
+              <span className="text-xs font-semibold text-stone-600">
                 {it.name}
               </span>
             </motion.div>
@@ -66,7 +66,7 @@ export default function Integrations() {
             Try it now
             <ArrowUpLeft className="h-5 w-5" />
           </a>
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-muted">
             Plans start at $49/month
           </span>
         </div>

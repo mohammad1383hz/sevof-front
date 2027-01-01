@@ -45,18 +45,17 @@ const isFifteenMinuteOffer =
     <div
       className={`mb-5 flex flex-col items-center gap-3 rounded-2xl border px-4 py-3.5 text-center transition-colors sm:flex-row sm:justify-between sm:text-start ${
         urgent
-          ? "border-rose-300 bg-rose-50"
-          : "border-[#B08D57]/40 bg-gradient-to-r rtl:bg-gradient-to-l from-[#FBF3E6] to-[#F5EBD8]"
+          ? "border-brick-300 bg-brick-50"
+          : "bg-signal-soft border-signal/30"
       }`}
     >
       <div className="flex items-center gap-2.5">
-        <span className="text-xl">🎁</span>
         <div>
-          <p className="text-[12.5px] font-bold text-[#0D0F23]">
+          <p className="text-sm font-medium text-ink">
             {t("billing.discount.offJustForYou", { percent: formatPercent(discount.percentage) })}
           </p>
           {isFifteenMinuteOffer && (
-            <p className="mt-0.5 text-[11px] font-bold text-[#0D0F23]">
+            <p className="mt-0.5 text-sm font-medium text-ink">
               {t("billing.discount.fifteenMinutes")}
             </p>
           )}
@@ -68,21 +67,21 @@ const isFifteenMinuteOffer =
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded-lg border border-dashed border-[#B08D57] bg-white px-3 py-1.5 font-mono text-[13px] font-bold tracking-widest text-[#0D0F23] transition-colors hover:bg-[#FBF3E6]"
+            className="flex items-center gap-1.5 rounded-lg border border-dashed border-signal/30 bg-surface px-3 py-1.5 font-mono text-[13px] font-medium text-ink transition-colors hover:bg-signal-soft"
           >
             {discount.code}
             <CopyIcon />
           </button>
           <span
-            className={`rounded-lg px-2.5 py-1.5 text-[12px] font-bold tabular-nums text-white ${
-              urgent ? "bg-rose-500" : "bg-[#5B47FB]"
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium tabular-nums ${
+              urgent ? "bg-brick-600 text-white" : "bg-signal text-on-signal"
             }`}
           >
             {formatCountdown(secondsLeft)}
           </span>
         </div>
         {copied && (
-          <span className="text-[10.5px] font-medium text-[#5B47FB]">{t("billing.discount.copied")}</span>
+          <span className="text-xs font-medium text-accent">{t("billing.discount.copied")}</span>
         )}
       </div>
     </div>

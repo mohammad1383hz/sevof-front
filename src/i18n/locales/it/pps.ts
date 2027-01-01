@@ -1,7 +1,7 @@
 import type en from "../en/pps";
 
 const pps: typeof en = {
-  "title": "SEO delle schede prodotto",
+  "title": "Schede prodotto",
   "subtitle": "Scegli i prodotti: troviamo e completiamo ciò che manca. Tu controlli, modifichi e approvi tutto prima che venga salvato qualcosa.",
   "fields": {
     "short_description": "Descrizione breve",

@@ -7,8 +7,8 @@ import type { Ticket, TicketAttachment } from "../services/api";
 import { t, formatDate } from "../i18n";
 const STATUS_LABEL: Record<Ticket["status"], { text: string; className: string }> = {
   open: { text: "support.status.open", className: "bg-amber-50 text-amber-600 border-amber-200" },
-  answered: { text: "support.status.answered", className: "bg-emerald-50 text-emerald-600 border-emerald-200" },
-  closed: { text: "support.status.closed", className: "bg-gray-100 text-gray-500 border-gray-200" },
+  answered: { text: "support.status.answered", className: "bg-moss-50 text-moss-600 border-moss-200" },
+  closed: { text: "support.status.closed", className: "bg-stone-100 text-stone-500 border-line" },
 };
 
 const MAX_IMAGES = 5;
@@ -23,7 +23,7 @@ function unwrap<T>(res: any): T | null {
 const BackButton: React.FC<{ className?: string; onClick: () => void }> = ({ className, onClick }) => (
   <button
     onClick={onClick}
-    className={`group inline-flex items-center gap-1.5 text-xs font-medium text-[#5B47FB] bg-white border border-[#E4E5F0] rounded-full px-3.5 py-2 hover:bg-[#F7F6FF] hover:border-[#5B47FB]/40 hover:gap-2.5 transition-all duration-200 shadow-sm ${className || ""}`}
+    className={`group inline-flex items-center gap-1.5 text-sm font-medium text-accent bg-surface border border-line rounded-full px-3.5 py-2 hover:bg-accent-soft hover:border-accent/40 hover:gap-2.5 transition duration-200 shadow-sm ${className || ""}`}
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 transition-transform duration-200 rtl:-scale-x-100 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5">
       <path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.56l3.72 3.72a.75.75 0 1 1-1.06 1.06l-5-5a.75.75 0 0 1 0-1.06l5-5a.75.75 0 1 1 1.06 1.06L5.56 9.25H16.25A.75.75 0 0 1 17 10Z" clipRule="evenodd" />
@@ -252,23 +252,23 @@ const TicketDetailPage: React.FC = () => {
 
         {loading && (
           <div className="flex justify-center items-center py-10">
-            <div className="h-8 w-8 border-2 border-[#E4E5F0] border-t-[#5B47FB] rounded-full animate-spin motion-reduce:animate-none" />
+            <div className="h-8 w-8 border-2 border-line border-t-accent rounded-full animate-spin motion-reduce:animate-none" />
           </div>
         )}
 
         {error && !loading && (
-          <div className="mx-3 sm:mx-4 lg:mx-5 bg-rose-50 border border-rose-200 text-rose-600 p-4 rounded-xl text-sm">
+          <div className="mx-3 sm:mx-4 lg:mx-5 bg-brick-50 border border-brick-200 text-brick-600 p-4 rounded-xl text-sm">
             {error}
           </div>
         )}
 
         {ticket && !loading && (
           <div className="flex flex-col">
-            <div className="sticky top-0 z-20 bg-[#F6F6FB]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F6F6FB]/80 px-3 sm:px-4 lg:px-5 py-3">
-              <div className="bg-white border border-[#E4E5F0] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+            <div className="sticky top-0 z-20 bg-canvas/95 supports-[backdrop-filter]:bg-canvas/80 px-3 sm:px-4 lg:px-5 py-3">
+              <div className="bg-surface border border-line rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
                 <div className="min-w-0">
-                  <h1 className="text-base font-bold text-[#0D0F23] truncate">{ticket.subject}</h1>
-                  <p className="text-xs text-[#9A9DB8] mt-0.5">
+                  <h1 className="text-base font-medium text-ink truncate">{ticket.subject}</h1>
+                  <p className="text-sm text-muted mt-0.5">
                     {formatDate(ticket.created_at)}
                   </p>
                 </div>
@@ -284,15 +284,15 @@ const TicketDetailPage: React.FC = () => {
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                       reply.is_staff_reply
-                        ? "bg-white border border-[#E4E5F0] text-[#0D0F23]"
-                        : "bg-[#5B47FB] text-white"
+                        ? "bg-surface border border-line text-ink"
+                        : "bg-night theme-dark text-white"
                     }`}
                   >
                     {reply.message && <p className="whitespace-pre-wrap leading-relaxed">{reply.message}</p>}
 
                     <AttachmentGrid attachments={reply.attachments} onOpen={setLightboxUrl} />
 
-                    <p className={`text-[10px] mt-1.5 ${reply.is_staff_reply ? "text-[#9A9DB8]" : "text-white/70"}`}>
+                    <p className={`text-sm mt-1.5 ${reply.is_staff_reply ? "text-muted" : "text-white/70"}`}>
                       {reply.is_staff_reply ? t("support.reply.staff") : t("support.reply.you")} ·{" "}
                       {formatDate(reply.created_at, { hour: "2-digit", minute: "2-digit" })}
                     </p>
@@ -302,21 +302,21 @@ const TicketDetailPage: React.FC = () => {
               <div ref={bottomRef} />
             </div>
 
-            <div className="sticky bottom-0 z-20 bg-[#F6F6FB]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F6F6FB]/80 px-3 sm:px-4 lg:px-5 py-3">
+            <div className="sticky bottom-0 z-20 bg-canvas/95 supports-[backdrop-filter]:bg-canvas/80 px-3 sm:px-4 lg:px-5 py-3">
               {ticket.status === "closed" ? (
                 <div className="space-y-2">
-                  <div className="text-center text-xs text-[#9A9DB8] bg-[#F6F6FB] border border-[#E4E5F0] rounded-xl py-3">
+                  <div className="text-center text-sm text-muted bg-canvas border border-line rounded-xl py-3">
                     {t("support.closedNotice")}
                   </div>
                   <BackButton onClick={() => navigate(backToListPath)} className="sm:hidden w-fit" />
                 </div>
               ) : (
-                <form onSubmit={handleSendReply} className="bg-white border border-[#E4E5F0] rounded-2xl p-3 space-y-2 shadow-sm">
+                <form onSubmit={handleSendReply} className="bg-surface border border-line rounded-2xl p-3 space-y-2 shadow-sm">
                   {/* پیش‌نمایش عکس‌های انتخاب‌شده قبل از ارسال */}
                   {imagePreviews.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {imagePreviews.map((url, idx) => (
-                        <div key={url} className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#E4E5F0]">
+                        <div key={url} className="relative w-16 h-16 rounded-lg overflow-hidden border border-line">
                           <img src={url} alt={t("support.attachment", { index: idx + 1 })} className="w-full h-full object-cover" />
                           <button
                             type="button"
@@ -335,17 +335,17 @@ const TicketDetailPage: React.FC = () => {
                     onChange={(e) => setReplyText(e.target.value)}
                     rows={3}
                     placeholder={composerPlaceholder}
-                    className="w-full border border-[#E4E5F0] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B47FB]/30 resize-none"
+                    className="w-full border border-line rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 resize-none"
                   />
 
-                  {sendError && <p className="text-xs text-rose-600">{sendError}</p>}
+                  {sendError && <p className="text-sm text-brick-600">{sendError}</p>}
 
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
                       <button
                         type="submit"
                         disabled={!canSend}
-                        className="bg-[#5B47FB] hover:bg-[#4935E0] disabled:opacity-60 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+                        className="bg-signal hover:bg-signal-hover disabled:opacity-60 text-on-signal text-sm font-medium px-4 py-2 rounded-xl transition-colors"
                       >
                         {sending ? t("common.status.submitting") : composerLabel}
                       </button>
@@ -355,7 +355,7 @@ const TicketDetailPage: React.FC = () => {
                         onClick={handlePickImages}
                         disabled={selectedImages.length >= MAX_IMAGES}
                         title={t("support.form.addImage")}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#5B47FB] border border-[#E4E5F0] rounded-xl px-3 py-2 hover:bg-[#F7F6FF] disabled:opacity-50 transition-colors"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-accent border border-line rounded-xl px-3 py-2 hover:bg-accent-soft disabled:opacity-50 transition-colors"
                       >
                         <PaperclipIcon className="h-4 w-4" />
                         {selectedImages.length > 0 ? `${selectedImages.length}/${MAX_IMAGES}` : t("support.reply.photo")}
@@ -376,7 +376,7 @@ const TicketDetailPage: React.FC = () => {
                         type="button"
                         onClick={handleClose}
                         disabled={closing}
-                        className="text-xs font-bold text-rose-600 hover:text-rose-700 disabled:opacity-60 transition-colors"
+                        className="text-sm font-medium text-brick-600 hover:text-brick-700 disabled:opacity-60 transition-colors"
                       >
                         {closing ? t("support.reply.closing") : t("support.reply.close")}
                       </button>

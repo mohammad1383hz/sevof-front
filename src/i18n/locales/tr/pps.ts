@@ -1,7 +1,7 @@
 import type en from "../en/pps";
 
 const pps: typeof en = {
-  "title": "Ürün sayfası SEO'su",
+  "title": "Ürün sayfaları",
   "subtitle": "Ürünleri seçin; eksikleri bulup tamamlayalım. Hiçbir şey kaydedilmeden önce her şeyi siz inceler, düzenler ve onaylarsınız.",
   "fields": {
     "short_description": "Kısa açıklama",

@@ -66,16 +66,16 @@ const ManualKeywordsCard: React.FC = () => {
   };
 
   return (
-    <div className="mb-4 rounded-xl border border-[#E4E5F0]/70 bg-[#F6F6FB]/60 p-3">
+    <div className="mb-4 rounded-xl border border-line/70 bg-canvas/60 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-[#0D0F23]">{t("dashboard.keywords.manualTitle")}</p>
+        <p className="text-sm font-medium text-ink">{t("dashboard.keywords.manualTitle")}</p>
         {list && (
-          <span className="text-[11px] text-[#6C7193]">
+          <span className="text-xs text-muted">
             {t("dashboard.keywords.stats", { count: toFa(list.keywords.length), max: toFa(list.max), pending: toFa(pending) })}
           </span>
         )}
       </div>
-      <p className="mt-1 text-[11px] leading-5 text-[#6C7193]">
+      <p className="mt-1 text-sm leading-5 text-muted">
         {t("dashboard.keywords.body")}
       </p>
 
@@ -84,7 +84,7 @@ const ManualKeywordsCard: React.FC = () => {
         onChange={(e) => setText(e.target.value)}
         rows={4}
         placeholder={t("dashboard.keywords.placeholder")}
-        className="mt-2 w-full rounded-lg border border-[#E4E5F0] bg-white p-2 text-xs leading-6 outline-none focus:border-[#5B47FB]"
+        className="mt-2 w-full rounded-lg border border-line bg-surface p-2 text-sm leading-6 outline-none focus:border-accent"
         aria-label={t("dashboard.keywords.aria")}
       />
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -92,12 +92,12 @@ const ManualKeywordsCard: React.FC = () => {
           type="button"
           onClick={add}
           disabled={busy || keywords.length === 0}
-          className="rounded-lg bg-[#5B47FB] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {busy ? t("dashboard.keywords.saving") : keywords.length > 0 ? t("dashboard.keywords.addCount", { count: keywords.length }) : t("dashboard.keywords.add")}
         </button>
         {message && (
-          <span role="status" className={`text-[11px] ${message.ok ? "text-emerald-700" : "text-rose-600"}`}>
+          <span role="status" className={`text-xs ${message.ok ? "text-moss-700" : "text-brick-600"}`}>
             {message.text}
           </span>
         )}
@@ -108,16 +108,16 @@ const ManualKeywordsCard: React.FC = () => {
           {list.keywords.map((k) => (
             <li
               key={k.id}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] ${
-                k.used ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#E4E5F0] bg-white text-[#0D0F23]"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
+                k.used ? "border-moss-200 bg-moss-50 text-moss-800" : "border-line bg-surface text-ink"
               }`}
             >
               <span>{k.keyword}</span>
-              <span className="text-[10px] text-[#6C7193]">{k.used ? t("dashboard.keywords.written") : t("dashboard.keywords.queued")}</span>
+              <span className="text-xs text-muted">{k.used ? t("dashboard.keywords.written") : t("dashboard.keywords.queued")}</span>
               <button
                 type="button"
                 onClick={() => remove(k.id)}
-                className="text-[#6C7193] hover:text-rose-600"
+                className="text-muted hover:text-brick-600"
                 aria-label={t("dashboard.keywords.remove", { keyword: k.keyword })}
               >
                 ×

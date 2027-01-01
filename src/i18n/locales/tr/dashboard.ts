@@ -4,10 +4,19 @@ const dashboard: typeof en = {
   "view": "Görüntüle",
   "noResults": "Aramanızla eşleşen sonuç yok.",
   "page": {
-    "title": "Makale paneli",
-    "subtitle": "Yapay zekâ asistanınızın bu sitede yaptıkları",
+    "subtitle": "Sevof'un bu site için yaptıkları",
     "noSiteTitle": "Henüz site eklenmedi",
-    "noSiteBody": "Fikirleri, makaleleri ve otomatik pilot etkinliğini görmek için bir site ekleyin."
+    "noSiteBody": "Fikirleri, makaleleri ve otomatik pilot etkinliğini görmek için bir site ekleyin.",
+    "tabs": "Otomatik pilot bölümleri",
+    "tabOverview": "Genel bakış",
+    "tabTopics": "Sıradaki konular",
+    "tabGoogle": "Google sonuçları",
+    "tabConnection": "Site bağlantısı",
+    "notConnectedTitle": "Siteniz henüz bağlı değil",
+    "notConnectedBody": "Sevof yazabilir, ancak sitenizde yayınlamak için bağlantıya ihtiyaç duyar.",
+    "connect": "Sitenizi bağlayın",
+    "connected": "Bağlı",
+    "needsConnecting": "Bağlı değil"
   },
   "errors": {
     "load": "Panel yüklenemedi.",
@@ -161,7 +170,7 @@ const dashboard: typeof en = {
       "wordpress": "Tek tıkla WordPress'te yayınlama"
     },
     "pipeline": {
-      "badge": "İçerik akışı",
+      "badge": "Otomatik pilot nasıl çalışır",
       "intro": "Otomatik pilot bu dört adımı sırayla tamamlar; sizin hiçbir şey yapmanıza gerek kalmaz.",
       "keywordsTitle": "Anahtar kelimeleri bul",
       "keywordsDesc": "Sitenizi tarar ve önemli anahtar kelimeleri belirler",

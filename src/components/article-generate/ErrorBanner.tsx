@@ -21,30 +21,30 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ article, onRetry, retr
         wrap: "border-amber-200 bg-amber-50",
         title: "text-amber-700",
         text: "text-amber-600",
-        subtext: "text-amber-400",
+        subtext: "text-amber-700",
         btn: "bg-amber-600 hover:bg-amber-700",
       }
     : {
-        wrap: "border-rose-200 bg-rose-50",
-        title: "text-rose-700",
-        text: "text-rose-600",
-        subtext: "text-rose-400",
-        btn: "bg-rose-600 hover:bg-rose-700",
+        wrap: "border-brick-200 bg-brick-50",
+        title: "text-brick-700",
+        text: "text-brick-600",
+        subtext: "text-brick-600",
+        btn: "bg-brick-600 hover:bg-brick-700",
       };
 
   return (
     // در embedded، این banner داخل timeline همان session است و نباید sticky دوم بسازد.
     <div className={embedded ? "relative z-0" : "sticky top-2 z-30"}>
-      <div className={`rounded-2xl border p-5 shadow-lg ${palette.wrap}`}>
+      <div className={`rounded-2xl border p-5 shadow-card ${palette.wrap}`}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="min-w-0">
-            <h3 className={`text-sm font-black mb-1 ${palette.title}`}>
+            <h3 className={`text-sm font-semibold mb-1 ${palette.title}`}>
               {isPausedCredit ? t("article.error.pausedCredit") : t("article.error.paused")}
             </h3>
-            <p className={`text-xs leading-6 break-words ${palette.text}`}>
+            <p className={`text-sm leading-6 break-words ${palette.text}`}>
               {article.error_message ?? t("common.errors.generic")}
             </p>
-            <p className={`text-[11px] mt-1 ${palette.subtext}`}>
+            <p className={`text-sm mt-1 ${palette.subtext}`}>
               {isPausedCredit ? t("article.error.savedCredit") : t("article.error.savedRetry")}
             </p>
           </div>
@@ -53,7 +53,7 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ article, onRetry, retr
             {isPausedCredit && (
               <a
                 href="/subscription" // ← مسیر واقعی صفحه‌ی خرید/تمدید کریدیت رو این‌جا بگذار
-                className="inline-flex items-center rounded-xl border border-amber-600 px-5 py-2.5 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-colors"
+                className="inline-flex items-center rounded-xl border border-amber-600 px-5 py-2.5 text-sm font-medium text-amber-700 hover:bg-amber-100 transition-colors"
               >
                  {t("article.error.buyCredits")}
               </a>
@@ -63,9 +63,9 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ article, onRetry, retr
               type="button"
               onClick={onRetry}
               disabled={retrying}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white transition-colors disabled:opacity-60 ${palette.btn}`}
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white transition-colors disabled:opacity-60 ${palette.btn}`}
             >
-              {retrying && <Spinner className="h-3.5 w-3.5 text-white" />}
+              {retrying && <Spinner className="h-3.5 w-3.5 text-current" />}
               {isPausedCredit ? t("article.error.resume") : t("analyze.ideas.retry")}
             </button>
           </div>
